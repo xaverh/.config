@@ -54,9 +54,6 @@ ClickTime 10
 # Always use solid window moving
 OpaqueMoveSize -1
 
-# Window placement
-# Style "*" DumbPlacement
-
 # border width 7 seems to be a good approximation of 4dwm,
 # althought fvwm doesn't do the nice 4dwm dither of the 3d bevels.
 Style "*" BorderWidth 7, HandleWidth 7
