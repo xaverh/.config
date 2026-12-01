@@ -448,6 +448,30 @@ Terminal=false
       (description "Official Mozilla Firefox binary, patched with patchelf 0.19.")
       (license mpl2.0))))
 
+
+;; Custom startx that defaults to fvwm3 when called with no arguments,
+;; otherwise runs the provided client command.
+(define custom-startx
+  (let ((fvwm-pkg (specification->package "fvwm3"))
+        (xinit-pkg (specification->package "xinit")))
+    (program-file "startx"
+      #~(begin
+          (use-modules (ice-9 match))
+          (let ((xinit #$(file-append xinit-pkg "/bin/xinit"))
+                (fvwm  #$(file-append fvwm-pkg "/bin/fvwm"))
+                (X     #$(xorg-wrapper (xorg-configuration)))
+                (args  (cdr (command-line))))
+            (apply execl
+                   xinit xinit
+                   (append (if (null? args)
+                               (list fvwm)
+                               args)
+                           (list "--"
+                                 X
+                                 ":0"
+                                 (string-append "vt" (or (getenv "XDG_VTNR") "1"))
+                                 "-keeptty"))))))))
+
 (operating-system
   (kernel linux)
   (initrd microcode-initrd)
@@ -487,8 +511,25 @@ Terminal=false
                                  (substitute-urls (list "https://substitutes.nonguix.org"))
                                  (authorized-keys (list (plain-file "non-guix.pub"
               "(public-key (ecc (curve Ed25519) (q #C1FD53E5D4CE971933EC50C9F307AE2171A2D3B52C804642A7A35F84F3A4EA98#)))")))))
-      (service startx-command-service-type
-               (xorg-configuration))
+      (simple-service 'custom-startx
+                      profile-service-type
+                      (list (package
+                              (name "custom-startx")
+                              (version "0")
+                              (source custom-startx)
+                              (build-system trivial-build-system)
+                              (arguments
+                               (list #:builder
+                                     #~(begin
+                                         (use-modules (guix build utils))
+                                         (let ((bin (string-append #$output "/bin")))
+                                           (mkdir-p bin)
+                                           (symlink #$(package-source this-package)
+                                                    (string-append bin "/startx"))))))
+                              (home-page #f)
+                              (synopsis "Custom startx that defaults to fvwm")
+                              (description "Custom startx that defaults to fvwm")
+                              (license #f))))
       (simple-service 'guix-artwork
                       profile-service-type
                       %base-packages-artwork)
@@ -526,5 +567,6 @@ Terminal=false
                          (device (uuid "A176-94B5"
                                        'fat32))
                          (type "vfat")) %base-file-systems)))
+
 
 
