@@ -1,7 +1,14 @@
-;;; unified-theme.el --- Unified parametrized theme with almond, marble, and obsidian variants -*- lexical-binding: t -*-
+;;; unified-theme.el --- Unified parametrized face settings (embeddable in init.el)
+;;;
+;;; Uses custom-set-faces so the whole file can be copied into init.el
+;;; or loaded directly. Colors are defined upfront. Fonts follow the
+;;; original obsidian theme (Monaspace Neon Var + Radon Var for comments).
+;;;
+;;; Choose the variant by setting unified-theme-variant before loading,
+;;; or call (unified-theme-apply 'almond) later.
 
-;; Define all color palettes upfront and systematically.
-;; Uses Monaspace Neon Var for default and Monaspace Radon Var for comments (as in original obsidian).
+(defvar unified-theme-variant 'obsidian
+  "Which color variant to apply: 'almond, 'marble or 'obsidian.")
 
 (defconst unified-theme-palettes
   '((almond
@@ -43,18 +50,23 @@
      (trailing       . "#5e1f20")
      (warning        . "#c0b080")
      (mode-line-box  . "#727272")))
-  "Color palettes for the unified theme variants.
-Each palette is an alist of role symbols to hex color strings.")
+  "Color palettes. Each is an alist of role symbols to hex strings.")
 
 (defun unified-theme-color (palette key)
-  "Get color for KEY from PALETTE alist."
+  "Return the color for KEY from PALETTE."
   (or (cdr (assq key palette))
       (error "Color key %s not found in palette" key)))
 
-(defun unified-theme-set-faces (theme-name palette-key)
-  "Set all faces for THEME-NAME using the palette named by PALETTE-KEY."
-  (let* ((palette (alist-get palette-key unified-theme-palettes))
-         (c (lambda (key) (unified-theme-color palette key)))
+(defun unified-theme-apply (&optional variant)
+  "Apply faces for VARIANT (or `unified-theme-variant') using `custom-set-faces'."
+  (interactive
+   (list (intern (completing-read "Variant: "
+                                  '("almond" "marble" "obsidian")
+                                  nil t nil nil
+                                  (symbol-name unified-theme-variant)))))
+  (let* ((key (or variant unified-theme-variant))
+         (palette (alist-get key unified-theme-palettes))
+         (c (lambda (k) (unified-theme-color palette k)))
          (fg (funcall c 'fg))
          (bg (funcall c 'bg))
          (cursor (funcall c 'cursor))
@@ -67,8 +79,10 @@ Each palette is an alist of role symbols to hex color strings.")
          (trailing (funcall c 'trailing))
          (warning (funcall c 'warning))
          (mode-line-box (funcall c 'mode-line-box)))
-    (custom-theme-set-faces
-     theme-name
+    (unless palette
+      (error "Unknown variant: %s" key))
+    (setq unified-theme-variant key)
+    (custom-set-faces
      ;; Default face with Monaspace Neon Var
      `(default ((t (:family "Monaspace Neon Var"
                             :foundry "UKWN"
@@ -102,7 +116,7 @@ Each palette is an alist of role symbols to hex color strings.")
      `(font-lock-bracket-face ((t (:foreground ,fg))))
      `(font-lock-builtin-face ((t (:foreground ,shadow :inherit (bold-italic)))))
      `(font-lock-comment-delimiter-face ((t (:foreground ,comment :inherit (italic)))))
-     ;; Comment face uses Monaspace Radon Var (Obsidian style)
+     ;; Comment face uses Monaspace Radon Var
      `(font-lock-comment-face ((t (:family "Monaspace Radon Var"
                                            :foundry "UKWN"
                                            :width normal
@@ -155,20 +169,12 @@ Each palette is an alist of role symbols to hex color strings.")
      `(lazy-highlight ((t (:foreground ,shadow :inherit (underline italic)))))
      `(match ((t (:foreground ,shadow :background ,secondary-bg))))
      `(next-error ((t (:background ,highlight))))
-     `(query-replace ((t (:inherit (isearch))))))))
+     `(query-replace ((t (:inherit (isearch))))))
+    (message "Applied unified theme variant: %s" key)))
 
-;; Define the three themes
-(deftheme almond "Warm light theme (almond variant of unified theme). Created 2026-12-01, parametrized.")
-(unified-theme-set-faces 'almond 'almond)
-(provide-theme 'almond)
-
-(deftheme marble "Neutral light theme (marble variant of unified theme). Created 2026-12-01, parametrized.")
-(unified-theme-set-faces 'marble 'marble)
-(provide-theme 'marble)
-
-(deftheme obsidian "Dark theme (obsidian variant of unified theme). Created 2026-12-01, parametrized.")
-(unified-theme-set-faces 'obsidian 'obsidian)
-(provide-theme 'obsidian)
+;; Apply immediately when the file is loaded / the forms are evaluated.
+;; Change `unified-theme-variant' above or call (unified-theme-apply 'marble) later.
+(unified-theme-apply)
 
 (provide 'unified-theme)
 ;;; unified-theme.el ends here
