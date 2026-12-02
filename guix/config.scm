@@ -272,7 +272,7 @@ hardware in the Linux kernel.")
              (method url-fetch)
              (uri "https://github.com/joanbm/broadcom-wl-linux-mainline/archive/337e6e38b1a60ad783206dc09762f9981421ba73.tar.gz")
              (sha256
-              (base32 "xqmbeqdviybxmooav6cbpfbsgxak5wkmwebikaid54xjz6maf4ia"))
+              (base32 "041gh3wrqbpg0c0qa0mi9kcsxh1m6aa1g15gq0wpc0s6fm01465w"))
              (file-name "wl-patches"))))
     (home-page "https://www.broadcom.com/support/802.11")
     (synopsis "Broadcom 802.11 Linux STA wireless driver (wl)")
