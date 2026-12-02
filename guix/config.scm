@@ -248,7 +248,7 @@ hardware in the Linux kernel.")
               (method url-fetch/tarbomb)
               (uri "https://docs.broadcom.com/docs-and-downloads/docs/linux_sta/hybrid-v35_64-nodebug-pcoem-6_30_223_271.tar.gz")
               (sha256
-               (base32 "0da4aj0hpj6xn9vfb0k7mznndv53ihbv3mhjz71skwmy1vbibay7"))))
+               (base32 "l54xotk353epoy3llhapwb5ageeo54pd7uzeky4leccyy4kbis7a"))))
     (build-system linux-module-build-system)
     (arguments
      (list #:linux linux
@@ -279,7 +279,7 @@ hardware in the Linux kernel.")
                         "wl-kmod-035_kernel_6.17_adaptation_fix_functions_prototypes.patch"
                         "wl-kmod-036_kernel_7.1_adaptation_replace_net_device_struct_with_wireless_dev_struct.patch"
                         "wl-kmod-038_kernel_7.2_adaptation_remove_strncpy_function.patch"))))))))
-    (native-inputs (list git))
+    (native-inputs (list (@@ (gnu packages version-control) git)))
     (home-page "https://www.broadcom.com/support/802.11")
     (synopsis "Broadcom 802.11 Linux STA wireless driver (wl)")
     (description "Proprietary hybrid Linux driver for Broadcom BCM43xx chips,
