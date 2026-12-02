@@ -259,7 +259,7 @@ hardware in the Linux kernel.")
                  (lambda* (#:key inputs #:allow-other-keys)
                    ;; Patches are fetched by Guix as a fixed input (no network in build)
                    (let* ((patches-root (assoc-ref inputs "wl-kmod-patches"))
-                          (patches (find-files patches-root "\.patch$"))
+                          (patches (find-files patches-root "[.]patch$"))
                           (wanted '("wl-kmod-028_kernel_6.12_adaptation.patch"
                                     "wl-kmod-029_kernel_6.13_adaptation.patch"
                                     "wl-kmod-030_kernel_6.14_adaptation.patch"
