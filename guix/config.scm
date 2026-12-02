@@ -257,45 +257,30 @@ hardware in the Linux kernel.")
            #~(modify-phases %standard-phases
                (add-after 'unpack 'apply-patches
                  (lambda* (#:key inputs #:allow-other-keys)
-                   ;; The origin is delivered as a tarball; unpack it ourselves.
-                   (let* ((tarball (assoc-ref inputs "wl-kmod-patches"))
+                   ;; Patches from joanbm/broadcom-wl-linux-mainline (used by Gentoo for 7.3)
+                   (let* ((tarball (assoc-ref inputs "wl-patches"))
                           (dest (string-append (getcwd) "/wl-patches")))
                      (mkdir-p dest)
                      (invoke "tar" "xf" tarball "-C" dest)
-                     (let* ((patches (find-files dest "[.]patch$"))
-                            (wanted '("wl-kmod-028_kernel_6.12_adaptation.patch"
-                                      "wl-kmod-029_kernel_6.13_adaptation.patch"
-                                      "wl-kmod-030_kernel_6.14_adaptation.patch"
-                                      "wl-kmod-031_replace_EXTRA_CFLAGS_EXTRA_LDFLAGS_with_ccflags-y_ldflags-y.patch"
-                                      "wl-kmod-034_kernel_6.15_adaptation_replace_del_timer_with_timer_delete.patch"
-                                      "wl-kmod-035_kernel_6.17_adaptation_fix_functions_prototypes.patch"
-                                      "wl-kmod-036_kernel_7.1_adaptation_replace_net_device_struct_with_wireless_dev_struct.patch"
-                                      "wl-kmod-038_kernel_7.2_adaptation_remove_strncpy_function.patch")))
+                     (let ((patches (sort (find-files dest "[.]patch$") string<?)))
                        (for-each
-                        (lambda (name)
-                          (let loop ((lst patches))
-                            (cond
-                             ((null? lst)
-                              (error "patch not found:" name))
-                             ((string=? name (basename (car lst)))
-                              ;; Some later patches partially fail against this source;
-                              ;; continue so the build can proceed. Critical earlier
-                              ;; patches will still abort if they fail completely.
-                              (system* "patch" "-p1" "--forward" "--input" (car lst)))
-                             (else (loop (cdr lst))))))
-                        wanted))))))))
+                        (lambda (p)
+                          (system* "patch" "-p1" "--forward" "--input" p))
+                        patches))))))))
     (native-inputs
      (list (origin
              (method url-fetch)
-             (uri "https://github.com/rpmfusion/wl-kmod/archive/9cbf5bf8d48fcdd05b46e777a0f66e54500ea2be.tar.gz")
+             (uri "https://github.com/joanbm/broadcom-wl-linux-mainline/archive/337e6e38b1a60ad783206dc09762f9981421ba73.tar.gz")
              (sha256
-              (base32 "11sjpqp20g89dn8z48q3rjhq1p100z2avi7nakv1pxhdxppxrgv5"))
-             (file-name "wl-kmod-patches"))))
+              (base32 "xqmbeqdviybxmooav6cbpfbsgxak5wkmwebikaid54xjz6maf4ia"))
+             (file-name "wl-patches"))))
     (home-page "https://www.broadcom.com/support/802.11")
     (synopsis "Broadcom 802.11 Linux STA wireless driver (wl)")
     (description "Proprietary hybrid Linux driver for Broadcom BCM43xx chips,
 including the BCM4360 found in the 2013 Mac Pro.  This is the usual working
-solution when the in-tree b43/brcmfmac drivers do not support the hardware.")
+solution when the in-tree b43/brcmfmac drivers do not support the hardware.
+Patches are from joanbm/broadcom-wl-linux-mainline (the set Gentoo uses for
+kernel 7.3).")
     (license (nonfree "https://www.broadcom.com/support/802.11"))
     (supported-systems '("x86_64-linux"))))
 
