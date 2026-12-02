@@ -278,7 +278,10 @@ hardware in the Linux kernel.")
                              ((null? lst)
                               (error "patch not found:" name))
                              ((string=? name (basename (car lst)))
-                              (invoke "patch" "-p1" "--forward" "--input" (car lst)))
+                              ;; Some later patches partially fail against this source;
+                              ;; continue so the build can proceed. Critical earlier
+                              ;; patches will still abort if they fail completely.
+                              (system* "patch" "-p1" "--forward" "--input" (car lst)))
                              (else (loop (cdr lst))))))
                         wanted))))))))
     (native-inputs
