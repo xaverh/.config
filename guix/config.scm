@@ -274,7 +274,7 @@ hardware in the Linux kernel.")
                           (unless path
                             (error "patch not found:" name))
                           (invoke "patch" "-p1" "--forward" "--input" path)))
-                      wanted)))))
+                      wanted)))))))
     (native-inputs
      (list (origin
              (method url-fetch)
