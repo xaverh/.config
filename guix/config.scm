@@ -2,6 +2,7 @@
              (guix build-system trivial)
              (guix build-system gnu)
              (guix build-system copy)
+             (guix build-system linux-module)
              (guix download)
              (guix git-download)
              (guix licenses)
@@ -236,6 +237,56 @@ hardware in the Linux kernel.")
      (nonfree
       (string-append "https://git.kernel.org/pub/scm/linux/kernel/git/"
                      "firmware/linux-firmware.git/plain/LICENSE.amd-ucode")))))
+
+
+;; --- broadcom-sta (wl) proprietary kernel module for BCM4360 etc. ---
+(define broadcom-sta
+  (package
+    (name "broadcom-sta")
+    (version "6.30.223.271")
+    (source (origin
+              (method url-fetch/tarbomb)
+              (uri "https://docs.broadcom.com/docs-and-downloads/docs/linux_sta/hybrid-v35_64-nodebug-pcoem-6_30_223_271.tar.gz")
+              (sha256
+               (base32 "l54xotk353epoy3llhapwb5ageeo54pd7uzeky4leccyy4kbis7a"))))
+    (build-system linux-module-build-system)
+    (arguments
+     (list #:linux linux
+           #:tests? #f
+           #:phases
+           #~(modify-phases %standard-phases
+               (add-after 'unpack 'apply-patches
+                 (lambda _
+                   ;; Apply recent compatibility patches from rpmfusion/wl-kmod
+                   ;; (pinned commit, fetched at build time)
+                   (let ((patches-dir (string-append (getcwd) "/wl-patches"))
+                         (commit "9cbf5bf8d48fcdd05b46e777a0f66e54500ea2be"))
+                     (mkdir-p patches-dir)
+                     (invoke "git" "clone" "--depth=1"
+                             "https://github.com/rpmfusion/wl-kmod.git"
+                             patches-dir)
+                     (with-directory-excursion patches-dir
+                       (invoke "git" "checkout" commit))
+                     (for-each
+                      (lambda (p)
+                        (invoke "patch" "-p1" "--forward" "--input"
+                                (string-append patches-dir "/" p)))
+                      '("wl-kmod-028_kernel_6.12_adaptation.patch"
+                        "wl-kmod-029_kernel_6.13_adaptation.patch"
+                        "wl-kmod-030_kernel_6.14_adaptation.patch"
+                        "wl-kmod-031_replace_EXTRA_CFLAGS_EXTRA_LDFLAGS_with_ccflags-y_ldflags-y.patch"
+                        "wl-kmod-034_kernel_6.15_adaptation_replace_del_timer_with_timer_delete.patch"
+                        "wl-kmod-035_kernel_6.17_adaptation_fix_functions_prototypes.patch"
+                        "wl-kmod-036_kernel_7.1_adaptation_replace_net_device_struct_with_wireless_dev_struct.patch"
+                        "wl-kmod-038_kernel_7.2_adaptation_remove_strncpy_function.patch"))))))))
+    (native-inputs (list git))
+    (home-page "https://www.broadcom.com/support/802.11")
+    (synopsis "Broadcom 802.11 Linux STA wireless driver (wl)")
+    (description "Proprietary hybrid Linux driver for Broadcom BCM43xx chips,
+including the BCM4360 found in the 2013 Mac Pro.  This is the usual working
+solution when the in-tree b43/brcmfmac drivers do not support the hardware.")
+    (license (nonfree "https://www.broadcom.com/support/802.11"))
+    (supported-systems '("x86_64-linux"))))
 
 ;; --- Microcode initrd (self-contained, no nonguix modules) ---
 
@@ -542,6 +593,8 @@ Terminal=false
   (kernel linux)
   (initrd microcode-initrd)
   (firmware (list linux-firmware))
+  (kernel-arguments '("modprobe.blacklist=brcmfmac,brcmsmac,bcma,ssb,b43,b43legacy,bcm43xx"))
+  (kernel-loadable-modules (list broadcom-sta))
   (locale "C.utf8")
   (timezone "Europe/Berlin")
   (keyboard-layout (keyboard-layout "us" "altgr-intl"))
