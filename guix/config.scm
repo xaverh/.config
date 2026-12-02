@@ -259,19 +259,22 @@ hardware in the Linux kernel.")
                  (lambda* (#:key inputs #:allow-other-keys)
                    ;; Patches are fetched by Guix as a fixed input (no network in build)
                    (let* ((patches-root (assoc-ref inputs "wl-kmod-patches"))
-                          (patches-dir (string-append patches-root "/wl-kmod-9cbf5bf8d48fcdd05b46e777a0f66e54500ea2be")))
+                          (patches (find-files patches-root "\.patch$"))
+                          (wanted '("wl-kmod-028_kernel_6.12_adaptation.patch"
+                                    "wl-kmod-029_kernel_6.13_adaptation.patch"
+                                    "wl-kmod-030_kernel_6.14_adaptation.patch"
+                                    "wl-kmod-031_replace_EXTRA_CFLAGS_EXTRA_LDFLAGS_with_ccflags-y_ldflags-y.patch"
+                                    "wl-kmod-034_kernel_6.15_adaptation_replace_del_timer_with_timer_delete.patch"
+                                    "wl-kmod-035_kernel_6.17_adaptation_fix_functions_prototypes.patch"
+                                    "wl-kmod-036_kernel_7.1_adaptation_replace_net_device_struct_with_wireless_dev_struct.patch"
+                                    "wl-kmod-038_kernel_7.2_adaptation_remove_strncpy_function.patch")))
                      (for-each
-                      (lambda (p)
-                        (invoke "patch" "-p1" "--forward" "--input"
-                                (string-append patches-dir "/" p)))
-                      '("wl-kmod-028_kernel_6.12_adaptation.patch"
-                        "wl-kmod-029_kernel_6.13_adaptation.patch"
-                        "wl-kmod-030_kernel_6.14_adaptation.patch"
-                        "wl-kmod-031_replace_EXTRA_CFLAGS_EXTRA_LDFLAGS_with_ccflags-y_ldflags-y.patch"
-                        "wl-kmod-034_kernel_6.15_adaptation_replace_del_timer_with_timer_delete.patch"
-                        "wl-kmod-035_kernel_6.17_adaptation_fix_functions_prototypes.patch"
-                        "wl-kmod-036_kernel_7.1_adaptation_replace_net_device_struct_with_wireless_dev_struct.patch"
-                        "wl-kmod-038_kernel_7.2_adaptation_remove_strncpy_function.patch"))))))))
+                      (lambda (name)
+                        (let ((path (find (lambda (p) (string-suffix? name p)) patches)))
+                          (unless path
+                            (error "patch not found:" name))
+                          (invoke "patch" "-p1" "--forward" "--input" path)))
+                      wanted)))))
     (native-inputs
      (list (origin
              (method url-fetch)
