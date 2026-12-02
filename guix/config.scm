@@ -248,7 +248,7 @@ hardware in the Linux kernel.")
               (method url-fetch/tarbomb)
               (uri "https://docs.broadcom.com/docs-and-downloads/docs/linux_sta/hybrid-v35_64-nodebug-pcoem-6_30_223_271.tar.gz")
               (sha256
-               (base32 "1gj485qqr190idilacpxwgqyw21il03zph2rddizgj7fbd6pfyaz"))))
+               (base32 "l54xotk353epoy3llhapwb5ageeo54pd7uzeky4leccyy4kbis7a"))))
     (build-system linux-module-build-system)
     (arguments
      (list #:linux linux
@@ -256,17 +256,10 @@ hardware in the Linux kernel.")
            #:phases
            #~(modify-phases %standard-phases
                (add-after 'unpack 'apply-patches
-                 (lambda _
-                   ;; Apply recent compatibility patches from rpmfusion/wl-kmod
-                   ;; (pinned commit, fetched at build time)
-                   (let ((patches-dir (string-append (getcwd) "/wl-patches"))
-                         (commit "9cbf5bf8d48fcdd05b46e777a0f66e54500ea2be"))
-                     (mkdir-p patches-dir)
-                     (invoke "git" "clone" "--depth=1"
-                             "https://github.com/rpmfusion/wl-kmod.git"
-                             patches-dir)
-                     (with-directory-excursion patches-dir
-                       (invoke "git" "checkout" commit))
+                 (lambda* (#:key inputs #:allow-other-keys)
+                   ;; Patches are fetched by Guix as a fixed input (no network in build)
+                   (let* ((patches-root (assoc-ref inputs "wl-kmod-patches"))
+                          (patches-dir (string-append patches-root "/wl-kmod-9cbf5bf8d48fcdd05b46e777a0f66e54500ea2be")))
                      (for-each
                       (lambda (p)
                         (invoke "patch" "-p1" "--forward" "--input"
@@ -279,7 +272,13 @@ hardware in the Linux kernel.")
                         "wl-kmod-035_kernel_6.17_adaptation_fix_functions_prototypes.patch"
                         "wl-kmod-036_kernel_7.1_adaptation_replace_net_device_struct_with_wireless_dev_struct.patch"
                         "wl-kmod-038_kernel_7.2_adaptation_remove_strncpy_function.patch"))))))))
-    (native-inputs (list (@@ (gnu packages version-control) git)))
+    (native-inputs
+     (list (origin
+             (method url-fetch)
+             (uri "https://github.com/rpmfusion/wl-kmod/archive/9cbf5bf8d48fcdd05b46e777a0f66e54500ea2be.tar.gz")
+             (sha256
+              (base32 "mw75z37nbx3bx5su63ck3rahedoibiomamr7felnbe6salv6kkdq"))
+             (file-name "wl-kmod-patches"))))
     (home-page "https://www.broadcom.com/support/802.11")
     (synopsis "Broadcom 802.11 Linux STA wireless driver (wl)")
     (description "Proprietary hybrid Linux driver for Broadcom BCM43xx chips,
@@ -287,6 +286,8 @@ including the BCM4360 found in the 2013 Mac Pro.  This is the usual working
 solution when the in-tree b43/brcmfmac drivers do not support the hardware.")
     (license (nonfree "https://www.broadcom.com/support/802.11"))
     (supported-systems '("x86_64-linux"))))
+
+
 
 ;; --- Microcode initrd (self-contained, no nonguix modules) ---
 
