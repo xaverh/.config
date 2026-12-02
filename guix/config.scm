@@ -277,7 +277,7 @@ hardware in the Linux kernel.")
                            ((string=? name (basename (car lst)))
                             (invoke "patch" "-p1" "--forward" "--input" (car lst)))
                            (else (loop (cdr lst))))))
-                      wanted)))))
+                      wanted)))))))
     (native-inputs
      (list (origin
              (method url-fetch)
