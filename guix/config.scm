@@ -270,11 +270,14 @@ hardware in the Linux kernel.")
                                     "wl-kmod-038_kernel_7.2_adaptation_remove_strncpy_function.patch")))
                      (for-each
                       (lambda (name)
-                        (let ((path (find (lambda (p) (string-suffix? name p)) patches)))
-                          (unless path
+                        (let loop ((lst patches))
+                          (cond
+                           ((null? lst)
                             (error "patch not found:" name))
-                          (invoke "patch" "-p1" "--forward" "--input" path)))
-                      wanted)))))))
+                           ((string=? name (basename (car lst)))
+                            (invoke "patch" "-p1" "--forward" "--input" (car lst)))
+                           (else (loop (cdr lst))))))
+                      wanted)))))
     (native-inputs
      (list (origin
              (method url-fetch)
