@@ -277,7 +277,7 @@ hardware in the Linux kernel.")
              (method url-fetch)
              (uri "https://github.com/rpmfusion/wl-kmod/archive/9cbf5bf8d48fcdd05b46e777a0f66e54500ea2be.tar.gz")
              (sha256
-              (base32 "1gj485qqr190idilacpxwgqyw21il03zph2rddizgj7fbd6pfyay"))
+              (base32 "11sjpqp20g89dn8z48q3rjhq1p100z2avi7nakv1pxhdxppxrgv5"))
              (file-name "wl-kmod-patches"))))
     (home-page "https://www.broadcom.com/support/802.11")
     (synopsis "Broadcom 802.11 Linux STA wireless driver (wl)")
