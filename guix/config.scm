@@ -26,13 +26,45 @@
   "Return a nonfree license object."
   (license "nonfree" uri #f))
 
-(define linux
-  (let ((freedo linux-libre)
-        (name "linux")
-        (configs "")
-        (defconfig "nonguix_defconfig")
-        (modconfig #f))
-;; TODO: This very directly depends on guix internals.
+(define (linux-url version)
+  "Return a URL for Linux VERSION."
+  (string-append "mirror://kernel.org"
+                 "/linux/kernel/v" (version-major version) ".x"
+                 "/linux-" version ".tar.xz"))
+
+(define-public (nonguix-extra-linux-options linux-or-version)
+  "Return a list containing additional options that nonguix sets by default
+for a corrupted linux package of specified version."
+  (define linux-version
+    (if (package? linux-or-version)
+        (package-version linux-or-version)
+        linux-or-version))
+
+  (reverse (fold (lambda (opt opts)
+                   (if (version>=? linux-version (car opt))
+                       (cons* (cdr opt) opts)
+                       opts))
+                 '()
+                 '(
+                   ;; Driver for MT7612U-based wireless USB 3.0 dongles.
+                   ("3.10" . "CONFIG_MT76x2U=m")
+                   ;; Enable support for CIK (Sea Islands) asics
+                   ("3.10" . "CONFIG_DRM_AMDGPU_CIK=y")
+                   ("3.10" . "CONFIG_DRM_AMDGPU_SI=y")
+                   ;; Driver for MediaTek mt7921e wireless chipset
+                   ("5.15" . "CONFIG_MT7921E=m")
+                   ;; Activate driver module for RT1318/RT713 (Lunar Lake)
+                   ("6.12" . "CONFIG_SND_SOC_INTEL_USER_FRIENDLY_LONG_NAMES=y")
+                   ("6.12" . "CONFIG_SND_SOC_INTEL_SOUNDWIRE_SOF_MACH=m")))))
+
+(define* (corrupt-linux freedo
+                        #:key
+                        (name "linux")
+                        (configs "")
+                        (defconfig "nonguix_defconfig")
+                        (get-extra-configs nonguix-extra-linux-options)
+                        modconfig)
+  ;; TODO: This very directly depends on guix internals.
   (define gexp-inputs (@@ (guix gexp) gexp-inputs))
   (define linux-srcarch
     (@@ (gnu packages linux) linux-srcarch))
@@ -51,9 +83,7 @@
           '()
           inputs))
   (let* ((version (package-version freedo))
-         (url (string-append "mirror://kernel.org"
-                            "/linux/kernel/v" (version-major version) ".x"
-                            "/linux-" version ".tar.xz"))
+         (url (linux-url version))
          (pristine-source (package-source freedo))
          (inputs (map gexp-input-thing (extract-gexp-inputs pristine-source)))
          (sources (extract-sources inputs))
@@ -75,29 +105,13 @@
              ((#:phases phases '%standard-phases)
               #~(modify-phases #$phases
                   (add-before 'configure 'nonguix-configure
-                    (λ args
+                    (lambda args
                       (let ((defconfig
                              (format #f "arch/~a/configs/nonguix_defconfig"
                                      #$(linux-srcarch))))
                         (apply (assoc-ref #$phases 'configure) args)
                         (modify-defconfig
-                         ".config" '#$(let ((linux-version (package-version this-package)))
-                                        (reverse (fold (λ (opt opts)
-                                                         (if (version>=? linux-version (car opt))
-                                                             (cons* (cdr opt) opts)
-                                                             opts))
-                                                       '()
-                                                       '(
-                                                         ;; Driver for MT7612U-based wireless USB 3.0 dongles.
-                                                         ("3.10" . "CONFIG_MT76x2U=m")
-                                                         ;; Enable support for CIK (Sea Islands) asics
-                                                         ("3.10" . "CONFIG_DRM_AMDGPU_CIK=y")
-                                                         ("3.10" . "CONFIG_DRM_AMDGPU_SI=y")
-                                                         ;; Driver for MediaTek mt7921e wireless chipset
-                                                         ("5.15" . "CONFIG_MT7921E=m")
-                                                         ;; Activate driver module for RT1318/RT713 (Lunar Lake)
-                                                         ("6.12" . "CONFIG_SND_SOC_INTEL_USER_FRIENDLY_LONG_NAMES=y")
-                                                         ("6.12" . "CONFIG_SND_SOC_INTEL_SOUNDWIRE_SOF_MACH=m"))))))
+                         ".config" '#$(get-extra-configs this-package))
                         (invoke "make" "savedefconfig")
                         (rename-file "defconfig" defconfig)))))))))
         #:source (origin
@@ -113,7 +127,11 @@
       (description
        "The unmodified Linux kernel, including nonfree blobs, for running Guix System
 on hardware which requires nonfree software to function."))))
-)
+
+(define linux
+  (corrupt-linux linux-libre))
+
+;; --- Firmware ---
 
 (define linux-firmware
   (package
@@ -135,13 +153,13 @@ on hardware which requires nonfree software to function."))))
            #:phases
            #~(modify-phases %standard-phases
                (add-after 'unpack 'patch-out-check_whence.py
-                 (λ _
+                 (lambda _
                    (substitute* "copy-firmware.sh"
                      (("./check_whence.py")
                       "true"))))
                (delete 'configure)
                (replace 'install
-                 (λ* (#:key (parallel-build? #t) (make-flags '())
+                 (lambda* (#:key (parallel-build? #t) (make-flags '())
                            #:allow-other-keys)
                    (let ((num-jobs (if parallel-build?
                                        (number->string (parallel-job-count))
@@ -160,6 +178,17 @@ hardware in the Linux kernel.")
      (nonfree
       (string-append "https://git.kernel.org/pub/scm/linux/kernel/git/"
                      "firmware/linux-firmware.git/plain/WHENCE")))))
+
+(define (select-firmware keep)
+  "Modify linux-firmware copy list to retain only files matching KEEP regex."
+  #~(lambda _
+      (use-modules (ice-9 regex))
+      (substitute* "WHENCE"
+        (("^(File|RawFile): *([^ ]*)(.*)" _ type file rest)
+         (string-append (if (string-match #$keep file) type "Skip") ": " file rest))
+        (("^Link: *(.*) *-> *(.*)" _ file target)
+         (string-append (if (string-match #$keep target) "Link" "Skip")
+                        ": " file " -> " target)))))
 
 (define intel-microcode
   (package
@@ -190,6 +219,27 @@ hardware in the Linux kernel.")
     (description "Updated system processor microcode for Intel processors.")
     (license (nonfree "file://license"))))
 
+(define amd-microcode
+  (package
+    (inherit linux-firmware)
+    (name "amd-microcode")
+    (arguments
+     (cons* #:license-file-regexp "LICENSE.amd-ucode"
+            (substitute-keyword-arguments (package-arguments linux-firmware)
+              ((#:phases phases #~%standard-phases)
+               #~(modify-phases #$phases
+                   (add-after 'unpack 'select-firmware
+                     #$(select-firmware "^amd-ucode/")))))))
+    (synopsis "Processor microcode firmware for AMD CPUs")
+    (description "Updated system processor microcode for AMD x86-64 processors.")
+    (license
+     (nonfree
+      (string-append "https://git.kernel.org/pub/scm/linux/kernel/git/"
+                     "firmware/linux-firmware.git/plain/LICENSE.amd-ucode")))))
+
+;; --- Microcode initrd (self-contained, no nonguix modules) ---
+
+
 ;; Only import Guix/GNU modules; exclude the one that pulls in (gcrypt hash)
 (define (import-microcode-module? module)
   "Return true if MODULE is a Guix or GNU module that is safe for the initrd.
@@ -202,11 +252,11 @@ hardware in the Linux kernel.")
   #~(define (concatenate-files files result)
       "Make RESULT the concatenation of all of FILES (binary-safe)."
       (call-with-output-file result
-        (λ (out)
+        (lambda (out)
           (for-each
-           (λ (file)
+           (lambda (file)
              (call-with-input-file file
-               (λ (in)
+               (lambda (in)
                  (let loop ()
                    (let ((bv (get-bytevector-some in)))
                      (unless (eof-object? bv)
@@ -219,41 +269,52 @@ hardware in the Linux kernel.")
 (define* (microcode-initrd file-systems
                            #:key
                            (initrd base-initrd)
-                           (microcode-packages (list intel-microcode))
+                           (microcode-packages (list amd-microcode
+                                                     intel-microcode))
                            #:allow-other-keys
                            #:rest rest)
   "Build INITRD, extended to include x86 processor microcode from
 MICROCODE-PACKAGES."
   (let ((args (strip-keyword-arguments '(#:initrd #:microcode-packages) rest)))
-    (combined-initrd (let ()
-                       (define builder
-                         (with-imported-modules (source-module-closure
-                                                 '((gnu build linux-initrd)
-                                                   (guix build utils))
-                                                 #:select? import-microcode-module?)
-                           #~(begin
-                               (use-modules (gnu build linux-initrd)
-                                            (guix build utils)
-                                            (ice-9 binary-ports))
-                               #$(concatenate-files-gexp)
-                               (let* ((initrd (string-append #$output "/initrd.cpio"))
-                                      (dest-dir "kernel/x86/microcode")
-                                      (intel-bin (string-append dest-dir "/GenuineIntel.bin")))
-                                 (mkdir-p dest-dir)
-                                 (for-each
-                                  (λ (package)
-                                    (let ((intel-ucode (string-append package
-                                                                      "/lib/firmware/intel-ucode")))
-                                      (when (directory-exists? intel-ucode)
-                                        (concatenate-files (find-files intel-ucode ".*")
-                                                           intel-bin)))))
-                                  '#$microcode-packages)
-                                 (mkdir-p #$output)
-                                 (write-cpio-archive initrd "kernel" #:compress? #f)))))
-                       (file-append (computed-file "microcode-initrd" builder)
-                                    "/initrd.cpio"))
+    (combined-initrd (microcode-initrd* microcode-packages)
                      (apply initrd file-systems
                             args))))
+
+(define (microcode-initrd* microcode-packages)
+  "Build an uncompressed initrd containing x86 processor microcode."
+  (define builder
+    (with-imported-modules (source-module-closure
+                            '((gnu build linux-initrd)
+                              (guix build utils))
+                            #:select? import-microcode-module?)
+      #~(begin
+          (use-modules (gnu build linux-initrd)
+                       (guix build utils)
+                       (ice-9 binary-ports))
+          #$(concatenate-files-gexp)
+          (let* ((initrd (string-append #$output "/initrd.cpio"))
+                 (dest-dir "kernel/x86/microcode")
+                 (amd-bin   (string-append dest-dir "/AuthenticAMD.bin"))
+                 (intel-bin (string-append dest-dir "/GenuineIntel.bin")))
+            (mkdir-p dest-dir)
+            (for-each
+             (lambda (package)
+               (let ((intel-ucode (string-append package
+                                                 "/lib/firmware/intel-ucode"))
+                     (amd-ucode (string-append package
+                                               "/lib/firmware/amd-ucode")))
+                 (when (directory-exists? intel-ucode)
+                   (concatenate-files (find-files intel-ucode ".*")
+                                      intel-bin))
+                 (when (directory-exists? amd-ucode)
+                   (concatenate-files (find-files amd-ucode
+                                                  "^microcode_amd.*\\.bin$")
+                                      amd-bin))))
+             '#$microcode-packages)
+            (mkdir-p #$output)
+            (write-cpio-archive initrd "kernel" #:compress? #f)))))
+  (file-append (computed-file "microcode-initrd" builder)
+               "/initrd.cpio"))
 
 (define (combined-initrd . initrds)
   "Return a combined initrd by concatenating INITRDS."
@@ -284,6 +345,8 @@ MICROCODE-PACKAGES."
               (concatenate-files references new-references))))))
   (file-append (computed-file "combined-initrd" builder)
                "/initrd.img"))
+
+;; --- Original user packages: patchelf and firefox-bin ---
 
 (define patchelf-0.19
   (let* ((gcc     (@@ (gnu packages gcc) gcc))
@@ -316,6 +379,8 @@ MICROCODE-PACKAGES."
   (let* ((glibc         (@@ (gnu packages base) glibc))
          (gtk+          (@@ (gnu packages gtk) gtk+))
          (gtk+-2        (@@ (gnu packages gtk) gtk+-2))
+         (glib          (@@ (gnu packages glib) glib))
+	 (at-spi2-core  (@@ (gnu packages gtk) at-spi2-core))
          (pango         (@@ (gnu packages gtk) pango))
          (cairo         (@@ (gnu packages gtk) cairo))
          (freetype      (@@ (gnu packages fontutils) freetype))
@@ -326,19 +391,28 @@ MICROCODE-PACKAGES."
          (mesa          (@@ (gnu packages gl) mesa))
          (libx11        (@@ (gnu packages xorg) libx11))
          (libxtst       (@@ (gnu packages xorg) libxtst))
+	 (libxcb        (@@ (gnu packages xorg) libxcb))
          (libxcomposite (@@ (gnu packages xorg) libxcomposite))
          (libxdamage    (@@ (gnu packages xorg) libxdamage))
+	 (libxcursor    (@@ (gnu packages xorg) libxcursor))
          (libxext       (@@ (gnu packages xorg) libxext))
+	 (libxi         (@@ (gnu packages xorg) libxi))
          (libxfixes     (@@ (gnu packages xorg) libxfixes))
+	 (libxrandr     (@@ (gnu packages xorg) libxrandr))
          (libxrender    (@@ (gnu packages xorg) libxrender))
          (gcc           (@@ (gnu packages gcc) gcc))
          (tar           (@@ (gnu packages base) tar))
          (xz            (@@ (gnu packages compression) xz))
          (patchelf      patchelf-0.19)
-         (coreutils     (@@ (gnu packages base) coreutils)))
+         (coreutils     (@@ (gnu packages base) coreutils))
+         (gdk-pixbuf    (@@ (gnu packages gtk) gdk-pixbuf))
+         (librsvg       (@@ (gnu packages gnome) librsvg))
+         (adwaita-icon-theme (@@ (gnu packages gnome) adwaita-icon-theme))
+         (desktop-file-utils (@@ (gnu packages freedesktop) desktop-file-utils))
+         (gsettings-desktop-schemas (@@ (gnu packages gnome) gsettings-desktop-schemas)))
     (package
       (name "firefox-bin")
-      (version "160.0")
+      (version "161.0.1")
       (source
        (origin
          (method url-fetch)
@@ -346,7 +420,7 @@ MICROCODE-PACKAGES."
                              version "/linux-x86_64/en-US/firefox-"
                              version ".tar.xz"))
          (sha256
-          (base32 "1kazyc24qdifzcgr8msc4hdnmgwjnl6j3v059i9pi23wfplp9rzx"))))
+          (base32 "1sciby7imjrqp44zd8hnabrx79kl7bp2sqrxi5rjnpbybmpb78ly"))))
       (build-system trivial-build-system)
       (arguments
        (list
@@ -363,8 +437,12 @@ MICROCODE-PACKAGES."
                    (rpath        (string-join
                                   (list (string-append #$glibc "/lib")
                                         (string-append gcc-lib "/lib")
+                                        (string-append #$glib "/lib")
                                         (string-append #$gtk+ "/lib")
                                         (string-append #$gtk+-2 "/lib")
+					(string-append #$at-spi2-core "/lib")
+                                        (string-append #$gdk-pixbuf "/lib")
+                                        (string-append #$librsvg "/lib")
                                         (string-append #$pango "/lib")
                                         (string-append #$cairo "/lib")
                                         (string-append #$freetype "/lib")
@@ -374,11 +452,15 @@ MICROCODE-PACKAGES."
                                         (string-append #$alsa-lib "/lib")
                                         (string-append #$mesa "/lib")
                                         (string-append #$libx11 "/lib")
+					(string-append #$libxcb "/lib")
+					(string-append #$libxi "/lib")
                                         (string-append #$libxtst "/lib")
                                         (string-append #$libxcomposite "/lib")
                                         (string-append #$libxdamage "/lib")
+                                        (string-append #$libxcursor "/lib")
                                         (string-append #$libxext "/lib")
                                         (string-append #$libxfixes "/lib")
+					(string-append #$libxrandr "/lib")
                                         (string-append #$libxrender "/lib"))
                                   ":")))
               (setenv "PATH" (string-append #$coreutils "/bin:"
@@ -388,9 +470,10 @@ MICROCODE-PACKAGES."
               (chdir "firefox")
               (define executables
                 '("firefox" "firefox-bin" "plugin-container" "updater"
-                  "crashreporter" "webapprt-stub" "glxtest" "vaapitest"))
+                  "crashreporter" "webapprt-stub" "glxtest" "vaapitest"
+                  "gfxtest"))               ; added
               (for-each
-               (λ (file)
+               (lambda (file)
                  (when (file-exists? file)
                    (invoke patchelf-bin
                            "--no-clobber-old-sections"
@@ -402,7 +485,7 @@ MICROCODE-PACKAGES."
                            file)))
                executables)
               (for-each
-               (λ (file)
+               (lambda (file)
                  (when (and (string-suffix? ".so" file)
                             (file-exists? file))
                    (invoke patchelf-bin
@@ -421,7 +504,7 @@ MICROCODE-PACKAGES."
               (mkdir-p (string-append out "/share/applications"))
               (call-with-output-file
                   (string-append out "/share/applications/firefox.desktop")
-                (λ (port)
+                (lambda (port)
                   (format port "\
 [Desktop Entry]
 Name=Firefox
@@ -435,11 +518,18 @@ Terminal=false
 " out)))))))
       (inputs
        (list glibc
-             (list gcc "lib")
-             gtk+ gtk+-2 pango cairo freetype fontconfig
-             dbus pulseaudio alsa-lib mesa
-             libx11 libxtst libxcomposite libxdamage
-             libxext libxfixes libxrender))
+             (list gcc "lib") glib
+             gtk+ gtk+-2 pango cairo freetype fontconfig at-spi2-core
+             dbus pulseaudio alsa-lib mesa libx11 libxcb libxi libxtst libxcomposite libxdamage
+             libxcursor libxext libxfixes libxrandr libxrender))
+      (propagated-inputs
+       (list gdk-pixbuf
+             librsvg
+             adwaita-icon-theme
+             dbus                      ; provides dbus-launch
+             desktop-file-utils        ; provides update-desktop-database
+             gsettings-desktop-schemas ; GSettings schemas
+             gtk+))
       (native-inputs
        (list tar xz patchelf coreutils))
       (supported-systems '("x86_64-linux"))
@@ -448,30 +538,6 @@ Terminal=false
       (description "Official Mozilla Firefox binary, patched with patchelf 0.19.")
       (license mpl2.0))))
 
-
-;; Custom startx that defaults to fvwm3 when called with no arguments,
-;; otherwise runs the provided client command.
-(define custom-startx
-  (let ((fvwm-pkg (specification->package "fvwm3"))
-        (xinit-pkg (specification->package "xinit")))
-    (program-file "startx"
-      #~(begin
-          (use-modules (ice-9 match))
-          (let ((xinit #$(file-append xinit-pkg "/bin/xinit"))
-                (fvwm  #$(file-append fvwm-pkg "/bin/fvwm"))
-                (X     #$(xorg-wrapper (xorg-configuration)))
-                (args  (cdr (command-line))))
-            (apply execl
-                   xinit xinit
-                   (append (if (null? args)
-                               (list fvwm)
-                               args)
-                           (list "--"
-                                 X
-                                 ":0"
-                                 (string-append "vt" (or (getenv "XDG_VTNR") "1"))
-                                 "-keeptty"))))))))
-
 (operating-system
   (kernel linux)
   (initrd microcode-initrd)
@@ -479,7 +545,7 @@ Terminal=false
   (locale "C.utf8")
   (timezone "Europe/Berlin")
   (keyboard-layout (keyboard-layout "us" "altgr-intl"))
-  (host-name "aaliyah")
+  (host-name "azealia")
   (users (cons* (user-account
                   (name "xha")
                   (comment "Xaver Hellauer")
@@ -489,16 +555,23 @@ Terminal=false
                 %base-user-accounts))
   (packages (append (list (specification->package "alacritty")
                           (specification->package "alsa-utils")
-                          (specification->package "emacs-motif")
+                          (specification->package "emacs-lucid")
+                          (specification->package "emacs-guix")
+                          (specification->package "font-open-sans")
                           (specification->package "fvwm3")
+                          (specification->package "gimp")
                           (specification->package "git")
                           (specification->package "htop")
                           firefox-bin
-                          (specification->package "firefox")
+                          (specification->package "nnn")
+                          (specification->package "openssh")
                           (specification->package "ratpoison")
                           (specification->package "tmux")
                           (specification->package "vim")
+                          (specification->package "xsetroot")
+                          (specification->package "xterm")
                           (specification->package "zsh")
+                          (specification->package "zutty")
                           (specification->package "fastfetch-minimal")
                           (specification->package "font-google-noto")
                           (specification->package "font-google-noto-emoji")
@@ -506,30 +579,9 @@ Terminal=false
                     %base-packages))
   (services
     (cons*
-       (simple-service 'nonguix-substitutes guix-service-type
-                               (guix-extension
-                                 (substitute-urls (list "https://substitutes.nonguix.org"))
-                                 (authorized-keys (list (plain-file "non-guix.pub"
-              "(public-key (ecc (curve Ed25519) (q #C1FD53E5D4CE971933EC50C9F307AE2171A2D3B52C804642A7A35F84F3A4EA98#)))")))))
-      (simple-service 'custom-startx
-                      profile-service-type
-                      (list (package
-                              (name "custom-startx")
-                              (version "0")
-                              (source custom-startx)
-                              (build-system trivial-build-system)
-                              (arguments
-                               (list #:builder
-                                     #~(begin
-                                         (use-modules (guix build utils))
-                                         (let ((bin (string-append #$output "/bin")))
-                                           (mkdir-p bin)
-                                           (symlink #$(package-source this-package)
-                                                    (string-append bin "/startx"))))))
-                              (home-page #f)
-                              (synopsis "Custom startx that defaults to fvwm")
-                              (description "Custom startx that defaults to fvwm")
-                              (license #f))))
+      (service startx-command-service-type
+               (xorg-configuration
+		(keyboard-layout keyboard-layout)))
       (simple-service 'guix-artwork
                       profile-service-type
                       %base-packages-artwork)
@@ -550,23 +602,30 @@ Terminal=false
       (service ntp-service-type)
       (service x11-socket-directory-service-type)
       (service alsa-service-type)
+      (simple-service 'mozilla-system-env
+		      session-environment-service-type
+		      '(("MOZ_LEGACY_PROFILES" . "1"))) ; prevent firefox from creating new profiles after udpates
       %base-services))
-  (bootloader (bootloader-configuration
-                (bootloader grub-efi-bootloader)
-                (targets (list "/boot/efi"))
-                (keyboard-layout keyboard-layout)))
-  (file-systems (cons* (file-system
-                         (mount-point "/")
-                         (options "subvol=/@guix,compress=zstd:5")
-                         (device (uuid
-                                  "8627cce6-a6df-4f9d-ad38-4978b04d5716"
-                                  'btrfs))
-                         (type "btrfs"))
-                       (file-system
-                         (mount-point "/boot/efi")
-                         (device (uuid "A176-94B5"
-                                       'fat32))
-                         (type "vfat")) %base-file-systems)))
+ (bootloader (bootloader-configuration
+              (bootloader grub-efi-bootloader)
+              (targets (list "/boot/efi"))
+              (keyboard-layout keyboard-layout)))
 
+ (swap-devices (list (swap-space
+                      (target (uuid
+                               "c47cc434-f51a-47ee-8723-39bbf281a2e7")))))
 
-
+ ;; The list of file systems that get "mounted".  The unique
+ ;; file system identifiers there ("UUIDs") can be obtained
+ ;; by running 'blkid' in a terminal.
+ (file-systems (cons* (file-system
+                       (mount-point "/boot/efi")
+                       (device (uuid "D11E-7442"
+                                     'fat32))
+                       (type "vfat"))
+                      (file-system
+                       (mount-point "/")
+                       (device (uuid
+                                "af8585c9-9c76-4268-84a1-2a26d89e0f52"
+                                'xfs))
+                       (type "xfs")) %base-file-systems)))
