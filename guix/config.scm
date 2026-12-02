@@ -144,7 +144,7 @@ on hardware which requires nonfree software to function."))))
                                   "linux-firmware-" version ".tar.xz"))
               (sha256
                (base32
-                "0da4aj0hpj6xn9vfb0k7mznndv53ihbv3mhjz71skwmy1vbibay6"))))
+                "1jnl1kblhpkrvc0dz9nzplk6qsciwq9z6z4c5sllpizjpasil3d1"))))
     (build-system gnu-build-system)
     (arguments
      (list #:tests? #f
