@@ -248,7 +248,7 @@ hardware in the Linux kernel.")
               (method url-fetch/tarbomb)
               (uri "https://docs.broadcom.com/docs-and-downloads/docs/linux_sta/hybrid-v35_64-nodebug-pcoem-6_30_223_271.tar.gz")
               (sha256
-               (base32 "l54xotk353epoy3llhapwb5ageeo54pd7uzeky4leccyy4kbis7a"))))
+               (base32 "1gj485qqr190idilacpxwgqyw21il03zph2rddizgj7fbd6pfyaz"))))
     (build-system linux-module-build-system)
     (arguments
      (list #:linux linux
