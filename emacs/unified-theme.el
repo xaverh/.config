@@ -10,7 +10,7 @@
 ;;;
 ;;; All variants use the same role structure.
 ;;; bg-red is always trailing, fg-yellow is always warning.
-;;; mies colors are adjusted to fit this pattern.
+;;; Semantic colors use role-based names: error, success, success-bg, changed-bg.
 
 (defvar unified-theme-variant 'obsidian
   "Which color variant to apply: 'almond, 'marble, 'obsidian or 'mies.")
@@ -29,10 +29,10 @@
      (trailing       . "#f4bbc7")   ; used as bg-red
      (warning        . "#704000")   ; used as fg-yellow
      (mode-line-box  . "#c9a3b4")
-     (fg-red         . "#a00040")
-     (fg-green       . "#006730")
-     (bg-green       . "#aeddd4")
-     (bg-yellow      . "#e2daa0"))
+     (error          . "#a00040")
+     (success        . "#006730")
+     (success-bg     . "#aeddd4")
+     (changed-bg     . "#e2daa0"))
     (marble
      (fg             . "#202020")
      (bg             . "#ededed")
@@ -46,10 +46,10 @@
      (trailing       . "#e3bebc")   ; used as bg-red
      (warning        . "#60400f")   ; used as fg-yellow
      (mode-line-box  . "#9a9a9a")
-     (fg-red         . "#a01010")
-     (fg-green       . "#106710")
-     (bg-green       . "#b3dec2")
-     (bg-yellow      . "#e6d490"))
+     (error          . "#a01010")
+     (success        . "#106710")
+     (success-bg     . "#b3dec2")
+     (changed-bg     . "#e6d490"))
     (obsidian
      (fg             . "#e7e7e7")
      (bg             . "#181818")
@@ -63,10 +63,10 @@
      (trailing       . "#5e1f20")   ; used as bg-red
      (warning        . "#c0b080")   ; used as fg-yellow
      (mode-line-box  . "#727272")
-     (fg-red         . "#eca28f")
-     (fg-green       . "#b9d0aa")
-     (bg-green       . "#1f492e")
-     (bg-yellow      . "#504432"))
+     (error          . "#eca28f")
+     (success        . "#b9d0aa")
+     (success-bg     . "#1f492e")
+     (changed-bg     . "#504432"))
     (mies
      ;; Dark monochrome Bauhaus palette inspired by Mies.vim
      ;; Adjusted so trailing = bg-red and warning = fg-yellow (same as other themes)
@@ -82,10 +82,10 @@
      (trailing       . "#5F1F1F")   ; used as bg-red (adjusted from #D70000)
      (warning        . "#D7AF00")   ; used as fg-yellow
      (mode-line-box  . "#767676")
-     (fg-red         . "#D70000")
-     (fg-green       . "#00af5f")
-     (bg-green       . "#1F3F2F")
-     (bg-yellow      . "#3F3A1F")))
+     (error          . "#D70000")
+     (success        . "#00af5f")
+     (success-bg     . "#1F3F2F")
+     (changed-bg     . "#3F3A1F")))
   "Color palettes. Each is an alist of role symbols to hex strings.")
 
 (defun unified-theme-color (palette key)
@@ -115,12 +115,12 @@
          (trailing (funcall c 'trailing))
          (warning (funcall c 'warning))
          (mode-line-box (funcall c 'mode-line-box))
-         (fg-red (funcall c 'fg-red))
+         (error (funcall c 'error))
          (bg-red trailing)          ; always trailing
-         (fg-green (funcall c 'fg-green))
-         (bg-green (funcall c 'bg-green))
+         (success (funcall c 'success))
+         (success-bg (funcall c 'success-bg))
          (fg-yellow warning)        ; always warning
-         (bg-yellow (funcall c 'bg-yellow)))
+         (changed-bg (funcall c 'changed-bg)))
     (unless palette
       (error "Unknown variant: %s" key))
     (setq unified-theme-variant key)
@@ -217,8 +217,8 @@
      `(org-level-2 ((t (:foreground ,prompt :inherit (bold)))))
      `(org-level-3 ((t (:foreground ,prompt))))
      `(org-level-4 ((t (:foreground ,shadow :inherit (italic)))))
-     `(org-todo ((t (:foreground ,fg-red :inherit (bold)))))
-     `(org-done ((t (:foreground ,fg-green :inherit (bold)))))
+     `(org-todo ((t (:foreground ,error :inherit (bold)))))
+     `(org-done ((t (:foreground ,success :inherit (bold)))))
      `(org-date ((t (:foreground ,comment :inherit (underline)))))
      `(org-link ((t (:foreground ,comment :inherit (underline)))))
      `(org-block ((t (:background ,secondary-bg))))
@@ -230,8 +230,8 @@
      `(org-agenda-date ((t (:foreground ,prompt :inherit (bold)))))
      `(org-agenda-date-today ((t (:foreground ,prompt :inherit (bold) :underline t))))
      `(org-agenda-structure ((t (:foreground ,prompt))))
-     `(org-scheduled ((t (:foreground ,fg-green))))
-     `(org-scheduled-today ((t (:foreground ,fg-green :inherit (bold)))))
+     `(org-scheduled ((t (:foreground ,success))))
+     `(org-scheduled-today ((t (:foreground ,success :inherit (bold)))))
      `(org-warning ((t (:foreground ,fg-yellow :inherit (bold)))))
      ;; Completion faces
      `(vertico-current ((t (:background ,highlight :extend t))))
@@ -245,19 +245,19 @@
      `(completions-common-part ((t (:foreground ,prompt :inherit (bold)))))
      `(completions-first-difference ((t (:foreground ,comment :inherit (bold)))))
      ;; Diff faces
-     `(diff-added ((t (:foreground ,fg-green :background ,bg-green))))
-     `(diff-removed ((t (:foreground ,fg-red :background ,bg-red))))
-     `(diff-changed ((t (:foreground ,fg-yellow :background ,bg-yellow))))
+     `(diff-added ((t (:foreground ,success :background ,success-bg))))
+     `(diff-removed ((t (:foreground ,error :background ,bg-red))))
+     `(diff-changed ((t (:foreground ,fg-yellow :background ,changed-bg))))
      `(diff-header ((t (:foreground ,prompt :inherit (bold)))))
      `(diff-file-header ((t (:foreground ,prompt :inherit (bold)))))
      `(diff-hunk-header ((t (:foreground ,shadow :background ,secondary-bg))))
-     `(diff-indicator-added ((t (:foreground ,fg-green))))
-     `(diff-indicator-removed ((t (:foreground ,fg-red))))
+     `(diff-indicator-added ((t (:foreground ,success))))
+     `(diff-indicator-removed ((t (:foreground ,error))))
      `(diff-indicator-changed ((t (:foreground ,fg-yellow))))
      `(diff-context ((t (:foreground ,shadow))))
-     `(diff-refine-added ((t (:background ,bg-green :inherit (bold)))))
+     `(diff-refine-added ((t (:background ,success-bg :inherit (bold)))))
      `(diff-refine-removed ((t (:background ,bg-red :inherit (bold)))))
-     `(diff-refine-changed ((t (:background ,bg-yellow :inherit (bold))))))
+     `(diff-refine-changed ((t (:background ,changed-bg :inherit (bold))))))
     (message "Applied unified theme variant: %s" key)))
 
 ;; Apply immediately when the file is loaded / the forms are evaluated.
