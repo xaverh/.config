@@ -32,34 +32,35 @@
 (define hosts-with-broadcom-sta '("azealia"))
 
 
-(define* (corrupt-linux freedo
-                        #:key
-                        (name "linux")
-                        (configs "")
-                        (defconfig "nonguix_defconfig")
-                        modconfig)
+(define linux
+  ;; Inlined from the former single-use corrupt-linux.
   ;; TODO: This very directly depends on guix internals.
-  (define gexp-inputs (@@ (guix gexp) gexp-inputs))
-  (define linux-srcarch
-    (@@ (gnu packages linux) linux-srcarch))
-  (define extract-gexp-inputs
-    (compose gexp-inputs force origin-uri))
-  (define (origin->input-things origin)
-    (map gexp-input-thing (extract-gexp-inputs origin)))
-  (define (extract-sources inputs)
-    (fold (λ (input sources)
-            (if (origin? input)
-                (if (string? (origin-uri input))
-                    (acons (origin-uri input) (origin-hash input) sources)
-                    (append sources
-                            (extract-sources (origin->input-things input))))
-                sources))
-          '()
-          inputs))
-  (let* ((version (package-version freedo))
+  (let* ((freedo linux-libre)
+         (name "linux")
+         (configs "")
+         (defconfig "nonguix_defconfig")
+         (modconfig #f)
+         (gexp-inputs (@@ (guix gexp) gexp-inputs))
+         (linux-srcarch (@@ (gnu packages linux) linux-srcarch))
+         (extract-gexp-inputs (compose gexp-inputs force origin-uri))
+         (origin->input-things
+          (lambda (origin)
+            (map gexp-input-thing (extract-gexp-inputs origin))))
+         (extract-sources
+          (lambda (inputs)
+            (fold (λ (input sources)
+                    (if (origin? input)
+                        (if (string? (origin-uri input))
+                            (acons (origin-uri input) (origin-hash input) sources)
+                            (append sources
+                                    (extract-sources (origin->input-things input))))
+                        sources))
+                  '()
+                  inputs)))
+         (version (package-version freedo))
          (url (string-append "mirror://kernel.org"
-                    "/linux/kernel/v" (version-major version) ".x"
-                    "/linux-" version ".tar.xz"))
+                             "/linux/kernel/v" (version-major version) ".x"
+                             "/linux-" version ".tar.xz"))
          (pristine-source (package-source freedo))
          (inputs (map gexp-input-thing (extract-gexp-inputs pristine-source)))
          (sources (extract-sources inputs))
@@ -113,9 +114,6 @@
       (description
        "The unmodified Linux kernel, including nonfree blobs, for running Guix System
 on hardware which requires nonfree software to function."))))
-
-(define linux
-  (corrupt-linux linux-libre))
 
 ;; --- Firmware ---
 
