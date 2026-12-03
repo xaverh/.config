@@ -1,7 +1,21 @@
-# TODO: convert to infostore
-SetEnv	FVWM_TERMINAL          "zutty"
-SetEnv	FVWM_TERMINAL_EXEC_CMD "-c"
-SetEnv FVWM_DESKTOP_UPPERBOUND 2
+InfoStoreAdd terminal "zutty"
+InfoStoreAdd terminal_exec_cmd "-c"
+InfoStoreAdd desktop_upperbound 2
+
+######
+#  Colorsets
+#
+#   0 - Default
+#   1 - Inactive Windows
+#   2 - Active Window
+#   3 - Inactive Windows Borders
+#   4 - Active Windows Borders
+#   5 - Menu - Inactive Item
+#   6 - Menu - Active Item
+#   7 - Menu - Grayed Item
+#   8 - Menu - Title
+#  10+ Modules
+###########
 
 EwmhNumberOfDesktops 3 0
 DesktopName 0 🌐
@@ -17,12 +31,10 @@ DesktopName 9 🏜️
 DesktopName 10 🦄
 DesktopSize 2x2
 
-ClickTime 250
 MoveThreshold 3
 EdgeScroll 10 10
 EdgeResistance 2
 EdgeThickness 2
-OpaqueMoveSize unlimited
 
 Style * ResizeOpaque, \
 	SnapAttraction 5 SameType ScreenAll, \
@@ -158,9 +170,9 @@ AddToMenu Window-Ops2
 AddToMenu SysMenu
 	+	"File Manager"	Exec exec exo-open --launch FileManager
 	Test (x pavucontrol)  +	"PulseAudio Control Panel" Exec exec pavucontrol
-	Test (x alsamixer)    +	"ALSA Mixer" Exec exec $FVWM_TERMINAL $FVWM_TERMINAL_EXEC_CMD alsamixer
+	Test (x alsamixer)    +	"ALSA Mixer" Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] alsamixer
 	+	"" 			Nop
-	+	"Restart FVWM"	Restart fvwm2
+	+	"Restart FVWM"	Restart
 	+ 	"Exit"		Popup ExitMenu
 
 #------- "Exit" menu ------------#
@@ -195,7 +207,7 @@ AddToMenu MusicMenu
 
 AddToMenu RootMenu
 	+ "Workspace Menu "  Title
-	+ "Terminal " exec $FVWM_TERMINAL &
+	+ "Terminal " Exec exec $[infostore.terminal]
 	+ "" 			Nop
 	+ "Internet "	Popup SurfMenu
 	+ "Graphics "	Popup GfxMenu
@@ -224,7 +236,7 @@ Style FvwmButtons Title, !Handles, !Button 1, !Button 2, !Button 4, Sticky, !Sti
 *Toolchest: (Right, Title (Side, Left) "Music ", Icon toolIcon.xpm, Action (Mouse 1) \
     	`Menu MusicMenu rectangle $widthx$height+$left+$top  +$widthp-5p +1p`)
 *Toolchest: (Right, Title (Side, Left) "Terminal ", Action (Mouse 1) \
-    	`exec $FVWM_TERMINAL &`)
+    	`exec $[infostore.terminal] &`)
 
 
 IconFont              "-*-helvetica-medium-r-*-*-14-*-*-*-*-*-*-*"
@@ -366,13 +378,11 @@ Key Right	A	C4	GotoDesk  1 0 2
 # Key Tab A 4 WindowList Root c c NoDeskSort, SelectOnRelease Super_L, SelectOnRelease Alt_L, CurrentAtEnd, IconifiedAtEnd
 Key Tab A M WindowList Root c c NoDeskSort, SelectOnRelease Alt_L, CurrentAtEnd, IconifiedAtEnd
 
-# Fast page switch (Super+{1..6})
+# Fast page switch (Super+{1..4})
 Key	1	A	S4	GotoPage 0 0
 Key	2	A	S4	GotoPage 1 0
 Key	3	A	S4	GotoPage 0 1
 Key	4	A	S4	GotoPage 1 1
-Key	5	A	S4	GotoPage 0 2
-Key	6	A	S4	GotoPage 1 2
 
 # Fast desktop switch (Shift+Super+{1..9)
 Key	1	A	4	GotoDesk 0 0
@@ -445,12 +455,12 @@ MenuStyle * MenuColorset 11
 Style * IconBackgroundColorset 17
 
 AddToFunc "InitFunction"
-+ I Module FvwmPager 0 $[FVWM_DESKTOP_UPPERBOUND]
++ I Module FvwmPager 0 $[infostore.desktop_upperbound]
 + I Module FvwmButtons Toolchest
 
 # Restart Toolchest and Pager on WM restart
 AddToFunc "RestartFunction"
-+ I Module FvwmPager 0 $[FVWM_DESKTOP_UPPERBOUND]
++ I Module FvwmPager 0 $[infostore.desktop_upperbound]
 + I Module FvwmButtons Toolchest
 
 # add enhancement apps that don't need to have their own desktop files
