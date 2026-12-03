@@ -38,30 +38,21 @@
                  "/linux/kernel/v" (version-major version) ".x"
                  "/linux-" version ".tar.xz"))
 
-(define-public (nonguix-extra-linux-options linux-or-version)
+(define-public (nonguix-extra-linux-options . _)
   "Return a list containing additional options that nonguix sets by default
-for a corrupted linux package of specified version."
-  (define linux-version
-    (if (package? linux-or-version)
-        (package-version linux-or-version)
-        linux-or-version))
-
-  (reverse (fold (lambda (opt opts)
-                   (if (version>=? linux-version (car opt))
-                       (cons* (cdr opt) opts)
-                       opts))
-                 '()
-                 '(
-                   ;; Driver for MT7612U-based wireless USB 3.0 dongles.
-                   ("3.10" . "CONFIG_MT76x2U=m")
-                   ;; Enable support for CIK (Sea Islands) asics
-                   ("3.10" . "CONFIG_DRM_AMDGPU_CIK=y")
-                   ("3.10" . "CONFIG_DRM_AMDGPU_SI=y")
-                   ;; Driver for MediaTek mt7921e wireless chipset
-                   ("5.15" . "CONFIG_MT7921E=m")
-                   ;; Activate driver module for RT1318/RT713 (Lunar Lake)
-                   ("6.12" . "CONFIG_SND_SOC_INTEL_USER_FRIENDLY_LONG_NAMES=y")
-                   ("6.12" . "CONFIG_SND_SOC_INTEL_SOUNDWIRE_SOF_MACH=m")))))
+for a corrupted linux package.  Version checks are omitted; the options are
+assumed to always match the kernel."
+  '(
+    ;; Driver for MT7612U-based wireless USB 3.0 dongles.
+    "CONFIG_MT76x2U=m"
+    ;; Enable support for CIK (Sea Islands) asics
+    "CONFIG_DRM_AMDGPU_CIK=y"
+    "CONFIG_DRM_AMDGPU_SI=y"
+    ;; Driver for MediaTek mt7921e wireless chipset
+    "CONFIG_MT7921E=m"
+    ;; Activate driver module for RT1318/RT713 (Lunar Lake)
+    "CONFIG_SND_SOC_INTEL_USER_FRIENDLY_LONG_NAMES=y"
+    "CONFIG_SND_SOC_INTEL_SOUNDWIRE_SOF_MACH=m"))
 
 (define* (corrupt-linux freedo
                         #:key
