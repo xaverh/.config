@@ -23,10 +23,6 @@
 
 (use-service-modules cups dbus desktop networking ssh sound xorg)
 
-(define (nonfree uri)
-  "Return a nonfree license object."
-  (license "nonfree" uri #f))
-
 ;; Hosts that should get the proprietary Broadcom STA (wl) module.
 ;; Manually set to '("azealia") for the 2013 Mac Pro or '("aaliyah") for the other machine.
 (define hosts-with-broadcom-sta '("azealia"))
@@ -159,9 +155,10 @@ on hardware which requires nonfree software to function."))))
     (description "Nonfree firmware blobs for enabling support for various
 hardware in the Linux kernel.")
     (license
-     (nonfree
-      (string-append "https://git.kernel.org/pub/scm/linux/kernel/git/"
-                     "firmware/linux-firmware.git/plain/WHENCE")))))
+     (license "nonfree"
+              (string-append "https://git.kernel.org/pub/scm/linux/kernel/git/"
+                             "firmware/linux-firmware.git/plain/WHENCE")
+              #f)))
 
 (define (select-firmware keep)
   "Modify linux-firmware copy list to retain only files matching KEEP regex."
@@ -201,7 +198,7 @@ hardware in the Linux kernel.")
      "https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files")
     (synopsis "Processor microcode firmware for Intel CPUs")
     (description "Updated system processor microcode for Intel processors.")
-    (license (nonfree "file://license"))))
+    (license (license "nonfree" "file://license" #f))))
 
 (define amd-microcode
   (package
@@ -217,9 +214,10 @@ hardware in the Linux kernel.")
     (synopsis "Processor microcode firmware for AMD CPUs")
     (description "Updated system processor microcode for AMD x86-64 processors.")
     (license
-     (nonfree
-      (string-append "https://git.kernel.org/pub/scm/linux/kernel/git/"
-                     "firmware/linux-firmware.git/plain/LICENSE.amd-ucode")))))
+     (license "nonfree"
+              (string-append "https://git.kernel.org/pub/scm/linux/kernel/git/"
+                             "firmware/linux-firmware.git/plain/LICENSE.amd-ucode")
+              #f)))
 
 
 ;; --- broadcom-sta (wl) proprietary kernel module for BCM4360 etc. ---
@@ -264,7 +262,7 @@ including the BCM4360 found in the 2013 Mac Pro.  This is the usual working
 solution when the in-tree b43/brcmfmac drivers do not support the hardware.
 Patches are from joanbm/broadcom-wl-linux-mainline (the set Gentoo uses for
 kernel 7.3).")
-    (license (nonfree "https://www.broadcom.com/support/802.11"))
+    (license (license "nonfree" "https://www.broadcom.com/support/802.11" #f))
     (supported-systems '("x86_64-linux"))))
 
 
