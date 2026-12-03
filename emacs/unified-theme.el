@@ -10,7 +10,9 @@
 ;;;
 ;;; All variants use the same role structure.
 ;;; bg-red is always trailing, fg-yellow is always warning.
-;;; Semantic colors use role-based names: error, success, success-bg, changed-bg.
+;;; Semantic colors: error, success, success-bg, changed-bg,
+;;; neutral, neutral-bg, accent, accent-bg, info, info-bg,
+;;; special, special-bg, note, note-bg.
 
 (defvar unified-theme-variant 'obsidian
   "Which color variant to apply: 'almond, 'marble, 'obsidian or 'mies.")
@@ -32,7 +34,18 @@
      (error          . "#a00040")
      (success        . "#006730")
      (success-bg     . "#aeddd4")
-     (changed-bg     . "#e2daa0"))
+     (changed-bg     . "#e2daa0")
+     ;; Additional semantic roles (from doric-almond)
+     (neutral        . "#4e4053")
+     (neutral-bg     . "#dfd9de")
+     (accent         . "#3a3068")
+     (accent-bg      . "#bfb4b6")
+     (info           . "#203080")
+     (info-bg        . "#bbcce8")
+     (special        . "#800060")
+     (special-bg     . "#e0c0e7")
+     (note           . "#005560")
+     (note-bg        . "#c2e7f8"))
     (marble
      (fg             . "#202020")
      (bg             . "#ededed")
@@ -49,7 +62,18 @@
      (error          . "#a01010")
      (success        . "#106710")
      (success-bg     . "#b3dec2")
-     (changed-bg     . "#e6d490"))
+     (changed-bg     . "#e6d490")
+     ;; Additional semantic roles (from doric-marble)
+     (neutral        . "#4a4a4a")
+     (neutral-bg     . "#cdcdcd")
+     (accent         . "#592323")
+     (accent-bg      . "#d0a0af")
+     (info           . "#103077")
+     (info-bg        . "#c4cfe8")
+     (special        . "#700d50")
+     (special-bg     . "#e2c2ef")
+     (note           . "#005355")
+     (note-bg        . "#c1ebe4"))
     (obsidian
      (fg             . "#e7e7e7")
      (bg             . "#181818")
@@ -66,26 +90,49 @@
      (error          . "#eca28f")
      (success        . "#b9d0aa")
      (success-bg     . "#1f492e")
-     (changed-bg     . "#504432"))
+     (changed-bg     . "#504432")
+     ;; Additional semantic roles (from doric-obsidian)
+     (neutral        . "#bcbcbc")
+     (neutral-bg     . "#3a3a3a")
+     (accent         . "#f6c6f6")
+     (accent-bg      . "#7f4f7f")
+     (info           . "#9fbfe7")
+     (info-bg        . "#223567")
+     (special        . "#e9acbf")
+     (special-bg     . "#603254")
+     (note           . "#a0c0d0")
+     (note-bg        . "#2f4f54"))
     (mies
      ;; Dark monochrome Bauhaus palette inspired by Mies.vim
+     ;; Upstream colors preserved where possible (chicago* palette)
      ;; Adjusted so trailing = bg-red and warning = fg-yellow (same as other themes)
-     (fg             . "#D0D0D0")
-     (bg             . "#121212")
+     (fg             . "#D0D0D0")   ; chicagoWhite1
+     (bg             . "#121212")   ; chicagoBlack2
      (cursor         . "#D0D0D0")
-     (comment        . "#767676")
+     (comment        . "#767676")   ; chicagoGray3
      (prompt         . "#D0D0D0")
-     (shadow         . "#949494")
-     (highlight      . "#262626")
-     (region-bg      . "#49483E")
-     (secondary-bg   . "#1c1c1c")
-     (trailing       . "#5F1F1F")   ; used as bg-red (adjusted from #D70000)
-     (warning        . "#D7AF00")   ; used as fg-yellow
-     (mode-line-box  . "#767676")
-     (error          . "#D70000")
-     (success        . "#00af5f")
+     (shadow         . "#949494")   ; chicagoGray4
+     (highlight      . "#262626")   ; chicagoBlack4
+     (region-bg      . "#49483E")   ; chicagoGray2
+     (secondary-bg   . "#1c1c1c")   ; chicagoBlack3
+     (trailing       . "#5F1F1F")   ; used as bg-red
+     (warning        . "#D7AF00")   ; chicagoGold2
+     (mode-line-box  . "#767676")   ; chicagoGray3
+     (error          . "#D70000")   ; chicagoRed
+     (success        . "#00af5f")   ; chicagoGreen2
      (success-bg     . "#1F3F2F")
-     (changed-bg     . "#3F3A1F")))
+     (changed-bg     . "#3F3A1F")
+     ;; Additional semantic roles (derived from chicago palette)
+     (neutral        . "#949494")   ; chicagoGray4
+     (neutral-bg     . "#1c1c1c")   ; chicagoBlack3
+     (accent         . "#B0B0B0")   ; chicagoGray5
+     (accent-bg      . "#3E3D32")   ; chicagoGray1
+     (info           . "#5F8787")   ; chicagoBlue
+     (info-bg        . "#1F2F2F")
+     (special        . "#8E700B")   ; chicagoGold1
+     (special-bg     . "#2F2A1F")
+     (note           . "#C6C6C6")   ; chicagoGray6
+     (note-bg        . "#262626"))) ; chicagoBlack4
   "Color palettes. Each is an alist of role symbols to hex strings.")
 
 (defun unified-theme-color (palette key)
@@ -120,7 +167,17 @@
          (success (funcall c 'success))
          (success-bg (funcall c 'success-bg))
          (fg-yellow warning)        ; always warning
-         (changed-bg (funcall c 'changed-bg)))
+         (changed-bg (funcall c 'changed-bg))
+         (neutral (funcall c 'neutral))
+         (neutral-bg (funcall c 'neutral-bg))
+         (accent (funcall c 'accent))
+         (accent-bg (funcall c 'accent-bg))
+         (info (funcall c 'info))
+         (info-bg (funcall c 'info-bg))
+         (special (funcall c 'special))
+         (special-bg (funcall c 'special-bg))
+         (note (funcall c 'note))
+         (note-bg (funcall c 'note-bg)))
     (unless palette
       (error "Unknown variant: %s" key))
     (setq unified-theme-variant key)
@@ -233,6 +290,8 @@
      `(org-scheduled ((t (:foreground ,success))))
      `(org-scheduled-today ((t (:foreground ,success :inherit (bold)))))
      `(org-warning ((t (:foreground ,fg-yellow :inherit (bold)))))
+     `(org-special-keyword ((t (:foreground ,special))))
+     `(org-drawer ((t (:foreground ,neutral :inherit (italic)))))
      ;; Completion faces
      `(vertico-current ((t (:background ,highlight :extend t))))
      `(vertico-group-title ((t (:foreground ,comment :inherit (bold)))))
@@ -257,7 +316,16 @@
      `(diff-context ((t (:foreground ,shadow))))
      `(diff-refine-added ((t (:background ,success-bg :inherit (bold)))))
      `(diff-refine-removed ((t (:background ,bg-red :inherit (bold)))))
-     `(diff-refine-changed ((t (:background ,changed-bg :inherit (bold))))))
+     `(diff-refine-changed ((t (:background ,changed-bg :inherit (bold)))))
+     ;; Additional semantic uses
+     `(info-title-1 ((t (:foreground ,info :inherit (bold)))))
+     `(info-title-2 ((t (:foreground ,info))))
+     `(message-header-subject ((t (:foreground ,accent :inherit (bold)))))
+     `(message-header-to ((t (:foreground ,accent))))
+     `(diary-face ((t (:foreground ,note))))
+     `(calendar-today ((t (:foreground ,info :inherit (bold)))))
+     `(success ((t (:foreground ,success))))
+     `(error ((t (:foreground ,error :inherit (bold))))))
     (message "Applied unified theme variant: %s" key)))
 
 ;; Apply immediately when the file is loaded / the forms are evaluated.
