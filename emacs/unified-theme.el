@@ -6,9 +6,10 @@
 ;;;
 ;;; Choose the variant by setting unified-theme-variant before loading,
 ;;; or call (unified-theme-apply 'almond) later.
+;;; Variants: almond, marble, obsidian, mies
 
 (defvar unified-theme-variant 'obsidian
-  "Which color variant to apply: 'almond, 'marble or 'obsidian.")
+  "Which color variant to apply: 'almond, 'marble, 'obsidian or 'mies.")
 
 (defconst unified-theme-palettes
   '((almond
@@ -49,7 +50,22 @@
      (secondary-bg   . "#2f2f2f")
      (trailing       . "#5e1f20")
      (warning        . "#c0b080")
-     (mode-line-box  . "#727272")))
+     (mode-line-box  . "#727272"))
+    (mies
+     ;; Dark monochrome Bauhaus palette inspired by Mies.vim
+     ;; (https://github.com/jaredgorski/Mies.vim)
+     (fg             . "#D0D0D0")
+     (bg             . "#121212")
+     (cursor         . "#D0D0D0")
+     (comment        . "#767676")
+     (prompt         . "#D0D0D0")
+     (shadow         . "#949494")
+     (highlight      . "#262626")
+     (region-bg      . "#49483E")
+     (secondary-bg   . "#1c1c1c")
+     (trailing       . "#D70000")
+     (warning        . "#D7AF00")
+     (mode-line-box  . "#767676")))
   "Color palettes. Each is an alist of role symbols to hex strings.")
 
 (defun unified-theme-color (palette key)
@@ -61,7 +77,7 @@
   "Apply faces for VARIANT (or `unified-theme-variant') using `custom-set-faces'."
   (interactive
    (list (intern (completing-read "Variant: "
-                                  '("almond" "marble" "obsidian")
+                                  '("almond" "marble" "obsidian" "mies")
                                   nil t nil nil
                                   (symbol-name unified-theme-variant)))))
   (let* ((key (or variant unified-theme-variant))
@@ -173,7 +189,7 @@
     (message "Applied unified theme variant: %s" key)))
 
 ;; Apply immediately when the file is loaded / the forms are evaluated.
-;; Change `unified-theme-variant' above or call (unified-theme-apply 'marble) later.
+;; Change `unified-theme-variant' above or call (unified-theme-apply 'mies) later.
 (unified-theme-apply)
 
 (provide 'unified-theme)
