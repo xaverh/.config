@@ -5,6 +5,10 @@ Xft.antialias: true
 Xft.rgba: rgb
 Xft.lcdfilter: lcddefault
 
+Emacs.pane.menubar.background: darkslateGrey
+Emacs.pane.menubar.foreground: navajoWhite
+Emacs*shadowThickness: 1
+
 xclock*update:            1
 xclock*analog:            true
 xclock*Foreground:        #e5e6e6
