@@ -8,7 +8,9 @@
 ;;; or call (unified-theme-apply 'almond) later.
 ;;; Variants: almond, marble, obsidian, mies
 ;;;
-;;; All variants define the same semantic roles consistently.
+;;; All variants use the same role structure.
+;;; bg-red is always trailing, fg-yellow is always warning.
+;;; mies colors are adjusted to fit this pattern.
 
 (defvar unified-theme-variant 'obsidian
   "Which color variant to apply: 'almond, 'marble, 'obsidian or 'mies.")
@@ -24,14 +26,12 @@
      (highlight      . "#fee1ce")
      (region-bg      . "#cce7b4")
      (secondary-bg   . "#efe4e6")
-     (trailing       . "#f4bbc7")
-     (warning        . "#704000")
+     (trailing       . "#f4bbc7")   ; used as bg-red
+     (warning        . "#704000")   ; used as fg-yellow
      (mode-line-box  . "#c9a3b4")
      (fg-red         . "#a00040")
-     (bg-red         . "#f4bbc7")
      (fg-green       . "#006730")
      (bg-green       . "#aeddd4")
-     (fg-yellow      . "#704000")
      (bg-yellow      . "#e2daa0"))
     (marble
      (fg             . "#202020")
@@ -43,14 +43,12 @@
      (highlight      . "#e5d7c5")
      (region-bg      . "#b0b0b0")
      (secondary-bg   . "#dfdfdf")
-     (trailing       . "#e3bebc")
-     (warning        . "#60400f")
+     (trailing       . "#e3bebc")   ; used as bg-red
+     (warning        . "#60400f")   ; used as fg-yellow
      (mode-line-box  . "#9a9a9a")
      (fg-red         . "#a01010")
-     (bg-red         . "#e3bebc")
      (fg-green       . "#106710")
      (bg-green       . "#b3dec2")
-     (fg-yellow      . "#60400f")
      (bg-yellow      . "#e6d490"))
     (obsidian
      (fg             . "#e7e7e7")
@@ -62,17 +60,16 @@
      (highlight      . "#432f2a")
      (region-bg      . "#505050")
      (secondary-bg   . "#2f2f2f")
-     (trailing       . "#5e1f20")
-     (warning        . "#c0b080")
+     (trailing       . "#5e1f20")   ; used as bg-red
+     (warning        . "#c0b080")   ; used as fg-yellow
      (mode-line-box  . "#727272")
      (fg-red         . "#eca28f")
-     (bg-red         . "#5e1f20")
      (fg-green       . "#b9d0aa")
      (bg-green       . "#1f492e")
-     (fg-yellow      . "#c0b080")
      (bg-yellow      . "#504432"))
     (mies
      ;; Dark monochrome Bauhaus palette inspired by Mies.vim
+     ;; Adjusted so trailing = bg-red and warning = fg-yellow (same as other themes)
      (fg             . "#D0D0D0")
      (bg             . "#121212")
      (cursor         . "#D0D0D0")
@@ -82,14 +79,12 @@
      (highlight      . "#262626")
      (region-bg      . "#49483E")
      (secondary-bg   . "#1c1c1c")
-     (trailing       . "#D70000")
-     (warning        . "#D7AF00")
+     (trailing       . "#5F1F1F")   ; used as bg-red (adjusted from #D70000)
+     (warning        . "#D7AF00")   ; used as fg-yellow
      (mode-line-box  . "#767676")
      (fg-red         . "#D70000")
-     (bg-red         . "#5F1F1F")
      (fg-green       . "#00af5f")
      (bg-green       . "#1F3F2F")
-     (fg-yellow      . "#D7AF00")
      (bg-yellow      . "#3F3A1F")))
   "Color palettes. Each is an alist of role symbols to hex strings.")
 
@@ -121,10 +116,10 @@
          (warning (funcall c 'warning))
          (mode-line-box (funcall c 'mode-line-box))
          (fg-red (funcall c 'fg-red))
-         (bg-red (funcall c 'bg-red))
+         (bg-red trailing)          ; always trailing
          (fg-green (funcall c 'fg-green))
          (bg-green (funcall c 'bg-green))
-         (fg-yellow (funcall c 'fg-yellow))
+         (fg-yellow warning)        ; always warning
          (bg-yellow (funcall c 'bg-yellow)))
     (unless palette
       (error "Unknown variant: %s" key))
