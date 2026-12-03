@@ -38,28 +38,11 @@
                  "/linux/kernel/v" (version-major version) ".x"
                  "/linux-" version ".tar.xz"))
 
-(define-public (nonguix-extra-linux-options . _)
-  "Return a list containing additional options that nonguix sets by default
-for a corrupted linux package.  Version checks are omitted; the options are
-assumed to always match the kernel."
-  '(
-    ;; Driver for MT7612U-based wireless USB 3.0 dongles.
-    "CONFIG_MT76x2U=m"
-    ;; Enable support for CIK (Sea Islands) asics
-    "CONFIG_DRM_AMDGPU_CIK=y"
-    "CONFIG_DRM_AMDGPU_SI=y"
-    ;; Driver for MediaTek mt7921e wireless chipset
-    "CONFIG_MT7921E=m"
-    ;; Activate driver module for RT1318/RT713 (Lunar Lake)
-    "CONFIG_SND_SOC_INTEL_USER_FRIENDLY_LONG_NAMES=y"
-    "CONFIG_SND_SOC_INTEL_SOUNDWIRE_SOF_MACH=m"))
-
 (define* (corrupt-linux freedo
                         #:key
                         (name "linux")
                         (configs "")
                         (defconfig "nonguix_defconfig")
-                        (get-extra-configs nonguix-extra-linux-options)
                         modconfig)
   ;; TODO: This very directly depends on guix internals.
   (define gexp-inputs (@@ (guix gexp) gexp-inputs))
@@ -108,7 +91,17 @@ assumed to always match the kernel."
                                      #$(linux-srcarch))))
                         (apply (assoc-ref #$phases 'configure) args)
                         (modify-defconfig
-                         ".config" '#$(get-extra-configs this-package))
+                         ".config" '(
+                                     ;; Driver for MT7612U-based wireless USB 3.0 dongles.
+                                     "CONFIG_MT76x2U=m"
+                                     ;; Enable support for CIK (Sea Islands) asics
+                                     "CONFIG_DRM_AMDGPU_CIK=y"
+                                     "CONFIG_DRM_AMDGPU_SI=y"
+                                     ;; Driver for MediaTek mt7921e wireless chipset
+                                     "CONFIG_MT7921E=m"
+                                     ;; Activate driver module for RT1318/RT713 (Lunar Lake)
+                                     "CONFIG_SND_SOC_INTEL_USER_FRIENDLY_LONG_NAMES=y"
+                                     "CONFIG_SND_SOC_INTEL_SOUNDWIRE_SOF_MACH=m"))
                         (invoke "make" "savedefconfig")
                         (rename-file "defconfig" defconfig)))))))))
         #:source (origin
