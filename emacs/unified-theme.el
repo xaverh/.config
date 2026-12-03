@@ -8,8 +8,7 @@
 ;;; or call (unified-theme-apply 'almond) later.
 ;;; Variants: almond, marble, obsidian, mies
 ;;;
-;;; Semantic Diff/Org colors (red/green/yellow) are added for clear
-;;; differentiation. Purely redundant roles are omitted.
+;;; Only 100% identical colors are merged with existing roles.
 
 (defvar unified-theme-variant 'obsidian
   "Which color variant to apply: 'almond, 'marble, 'obsidian or 'mies.")
@@ -25,15 +24,13 @@
      (highlight      . "#fee1ce")
      (region-bg      . "#cce7b4")
      (secondary-bg   . "#efe4e6")
-     (trailing       . "#f4bbc7")
-     (warning        . "#704000")
+     (trailing       . "#f4bbc7")   ; also bg-red
+     (warning        . "#704000")   ; also fg-yellow
      (mode-line-box  . "#c9a3b4")
-     ;; Semantic Diff/Org colors
+     ;; Remaining unique semantic colors
      (fg-red         . "#a00040")
-     (bg-red         . "#f4bbc7")
      (fg-green       . "#006730")
      (bg-green       . "#aeddd4")
-     (fg-yellow      . "#704000")
      (bg-yellow      . "#e2daa0"))
     (marble
      (fg             . "#202020")
@@ -45,15 +42,13 @@
      (highlight      . "#e5d7c5")
      (region-bg      . "#b0b0b0")
      (secondary-bg   . "#dfdfdf")
-     (trailing       . "#e3bebc")
-     (warning        . "#60400f")
+     (trailing       . "#e3bebc")   ; also bg-red
+     (warning        . "#60400f")   ; also fg-yellow
      (mode-line-box  . "#9a9a9a")
-     ;; Semantic Diff/Org colors (matching doric-marble)
+     ;; Remaining unique semantic colors
      (fg-red         . "#a01010")
-     (bg-red         . "#e3bebc")
      (fg-green       . "#106710")
      (bg-green       . "#b3dec2")
-     (fg-yellow      . "#60400f")
      (bg-yellow      . "#e6d490"))
     (obsidian
      (fg             . "#e7e7e7")
@@ -65,15 +60,13 @@
      (highlight      . "#432f2a")
      (region-bg      . "#505050")
      (secondary-bg   . "#2f2f2f")
-     (trailing       . "#5e1f20")
-     (warning        . "#c0b080")
+     (trailing       . "#5e1f20")   ; also bg-red
+     (warning        . "#c0b080")   ; also fg-yellow
      (mode-line-box  . "#727272")
-     ;; Semantic Diff/Org colors (matching doric-obsidian)
+     ;; Remaining unique semantic colors
      (fg-red         . "#eca28f")
-     (bg-red         . "#5e1f20")
      (fg-green       . "#b9d0aa")
      (bg-green       . "#1f492e")
-     (fg-yellow      . "#c0b080")
      (bg-yellow      . "#504432"))
     (mies
      ;; Dark monochrome Bauhaus palette inspired by Mies.vim
@@ -86,15 +79,13 @@
      (highlight      . "#262626")
      (region-bg      . "#49483E")
      (secondary-bg   . "#1c1c1c")
-     (trailing       . "#D70000")
-     (warning        . "#D7AF00")
+     (trailing       . "#D70000")   ; also fg-red
+     (warning        . "#D7AF00")   ; also fg-yellow
      (mode-line-box  . "#767676")
-     ;; Semantic Diff/Org colors (derived)
-     (fg-red         . "#D70000")
+     ;; Remaining unique semantic colors
      (bg-red         . "#5F1F1F")
      (fg-green       . "#00af5f")
      (bg-green       . "#1F3F2F")
-     (fg-yellow      . "#D7AF00")
      (bg-yellow      . "#3F3A1F")))
   "Color palettes. Each is an alist of role symbols to hex strings.")
 
@@ -125,12 +116,12 @@
          (trailing (funcall c 'trailing))
          (warning (funcall c 'warning))
          (mode-line-box (funcall c 'mode-line-box))
-         ;; Semantic colors
-         (fg-red (funcall c 'fg-red))
-         (bg-red (funcall c 'bg-red))
+         ;; Remaining unique semantic colors
+         (fg-red (or (cdr (assq 'fg-red palette)) trailing)) ; mies uses trailing
+         (bg-red (or (cdr (assq 'bg-red palette)) trailing)) ; almond/marble/obsidian use trailing
          (fg-green (funcall c 'fg-green))
          (bg-green (funcall c 'bg-green))
-         (fg-yellow (funcall c 'fg-yellow))
+         (fg-yellow warning) ; always identical
          (bg-yellow (funcall c 'bg-yellow)))
     (unless palette
       (error "Unknown variant: %s" key))
@@ -223,7 +214,7 @@
      `(match ((t (:foreground ,shadow :background ,secondary-bg))))
      `(next-error ((t (:background ,highlight))))
      `(query-replace ((t (:inherit (isearch)))))
-     ;; Org faces (using semantic colors where useful)
+     ;; Org faces
      `(org-level-1 ((t (:foreground ,prompt :inherit (bold) :height 1.15))))
      `(org-level-2 ((t (:foreground ,prompt :inherit (bold)))))
      `(org-level-3 ((t (:foreground ,prompt))))
@@ -244,7 +235,7 @@
      `(org-scheduled ((t (:foreground ,fg-green))))
      `(org-scheduled-today ((t (:foreground ,fg-green :inherit (bold)))))
      `(org-warning ((t (:foreground ,fg-yellow :inherit (bold)))))
-     ;; Completion faces (recycling existing roles)
+     ;; Completion faces
      `(vertico-current ((t (:background ,highlight :extend t))))
      `(vertico-group-title ((t (:foreground ,comment :inherit (bold)))))
      `(consult-line-number ((t (:foreground ,shadow))))
@@ -255,7 +246,7 @@
      `(company-preview ((t (:foreground ,shadow :background ,highlight))))
      `(completions-common-part ((t (:foreground ,prompt :inherit (bold)))))
      `(completions-first-difference ((t (:foreground ,comment :inherit (bold)))))
-     ;; Diff faces (using semantic colors)
+     ;; Diff faces
      `(diff-added ((t (:foreground ,fg-green :background ,bg-green))))
      `(diff-removed ((t (:foreground ,fg-red :background ,bg-red))))
      `(diff-changed ((t (:foreground ,fg-yellow :background ,bg-yellow))))
