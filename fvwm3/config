@@ -86,8 +86,21 @@ Style "Panther"         NoTitle, Sticky, NoHandles, BorderWidth 7, PositionPlace
 Style "Onboard" NeverFocus
 
 ButtonStyle 2 Vector 9 0+5px100-6p@3 100-7px100-6p@3 100-7px0+4p@3 0+5px0+4p@3 0+5px100-5p@3 0+7px100-5p@2 0+8px100-5p@0 100-6px100-5p@0 100-6px0+6p@0
-ButtonStyle 4 Vector 9 50-2px50+1p@3 50+2px50+1p@3 50+2px50-3p@3 50-2px50-3p@3 50-2px50+2p@3 50-0px50+2p@2 50-0px50+2p@3 50+3px50+2p@3 50+3px50-1p@3
-ButtonStyle 1 Vector 9 0+4px50+1p@3 100-6px50+1p@3 100-6px50-2p@3 0+4px50-2p@3 0+4px50+2@3 0+5px50+2p@2 0+6px50+2p@2 100-5px50+2p@3 100-5px50@3
+ButtonStyle 2 ActiveDown Vector 9 0+6px100-5p@3 100-6px100-5p@3 100-6px0+5p@3 0+6px0+5p@3 0+6px100-4p@3 0+8px100-4p@2 0+9px100-4p@3 100-5px100-4p@3 100-5px0+7p@3
+ButtonStyle 4 Vector 9 \
+  50-2px50+1p@3 50+2px50+1p@3 50+2px50-3p@3 50-2px50-3p@3 \
+  50-2px50+2p@3 50-0px50+2p@2 50-0px50+2p@0 50+3px50+2p@0 50+3px50-1p@0
+ButtonStyle 4 ActiveDown Vector 9 \
+  50-1px50+2p@0 50+3px50+2p@0 50+3px50-2p@0 50-1px50-2p@0 \
+  50-1px50+3p@0 50+1px50+3p@2 50+1px50+3p@3 50+4px50+3p@3 50+4px50+0p@3
+# Normal
+ButtonStyle 1 Vector 9 \
+  0+4px50+1p@3 100-6px50+1p@3 100-6px50-2p@3 0+4px50-2p@3 \
+  0+4px50+2p@3 0+5px50+2p@2 0+6px50+2p@0 100-5px50+2p@0 100-5px50p@0
+# Pressed (ActiveDown)
+ButtonStyle 1 ActiveDown Vector 9 \
+  0+5px50+2p@0 100-5px50+2p@0 100-5px50-1p@0 0+5px50-1p@0 \
+  0+5px50+3p@0 0+6px50+3p@2 0+7px50+3p@3 100-4px50+3p@3 100-4px50+1p@3
 
 WindowFont              "-*-helvetica-bold-o-*-*-14-*-*-*-*-*-*"
 TitleStyle LeftJustified
