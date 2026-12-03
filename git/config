@@ -1,6 +1,5 @@
 [user]
 	name = Xaver Hellauer
-	signingKey = 994A2F91D8EDA3A7E4535B9056BFD6BBF2F3B1B4
 	# useConfigOnly = true
 	email = xaver@hellauer.bayern
 [color]
@@ -39,6 +38,6 @@
 [init]
 	defaultBranch = master
 [commit]
-	gpgsign = true
+	gpgsign = false
 [pull]
 	rebase = false
