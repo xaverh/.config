@@ -54,9 +54,7 @@
                   '()
                   inputs)))
          (version (package-version freedo))
-         (url (string-append "mirror://kernel.org"
-                             "/linux/kernel/v" (version-major version) ".x"
-                             "/linux-" version ".tar.xz"))
+         (url (string-append "mirror://kernel.org/linux/kernel/v" (version-major version) ".x/linux-" version ".tar.xz"))
          (pristine-source (package-source freedo))
          (inputs (map gexp-input-thing (extract-gexp-inputs pristine-source)))
          (sources (extract-sources inputs))
@@ -119,8 +117,7 @@ on hardware which requires nonfree software to function."))))
     (version "20261019")
     (source (origin
               (method url-fetch)
-              (uri (string-append "mirror://kernel.org/linux/kernel/firmware/"
-                                  "linux-firmware-" version ".tar.xz"))
+              (uri (string-append "mirror://kernel.org/linux/kernel/firmware/linux-firmware-" version ".tar.xz"))
               (sha256
                (base32
                 "1jnl1kblhpkrvc0dz9nzplk6qsciwq9z6z4c5sllpizjpasil3d1"))))
@@ -155,10 +152,7 @@ on hardware which requires nonfree software to function."))))
     (description "Nonfree firmware blobs for enabling support for various
 hardware in the Linux kernel.")
     (license
-     (license "nonfree"
-              (string-append "https://git.kernel.org/pub/scm/linux/kernel/git/"
-                             "firmware/linux-firmware.git/plain/WHENCE")
-              #f)))
+     (license "nonfree" "https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/WHENCE" #f)))
 
 (define (select-firmware keep)
   "Modify linux-firmware copy list to retain only files matching KEEP regex."
@@ -179,9 +173,7 @@ hardware in the Linux kernel.")
      (origin
        (method git-fetch)
        (uri (git-reference
-             (url (string-append
-                   "https://github.com/intel/"
-                   "Intel-Linux-Processor-Microcode-Data-Files.git"))
+             (url "https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files.git")
              (commit (string-append "microcode-" version))))
        (file-name (git-file-name name version))
        (sha256
@@ -214,11 +206,7 @@ hardware in the Linux kernel.")
     (synopsis "Processor microcode firmware for AMD CPUs")
     (description "Updated system processor microcode for AMD x86-64 processors.")
     (license
-     (license "nonfree"
-              (string-append "https://git.kernel.org/pub/scm/linux/kernel/git/"
-                             "firmware/linux-firmware.git/plain/LICENSE.amd-ucode")
-              #f)))
-
+     (license "nonfree" "https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/LICENSE.amd-ucode" #f)))
 
 ;; --- broadcom-sta (wl) proprietary kernel module for BCM4360 etc. ---
 (define broadcom-sta
@@ -474,7 +462,7 @@ MICROCODE-PACKAGES."
                                         (string-append #$glib "/lib")
                                         (string-append #$gtk+ "/lib")
                                         (string-append #$gtk+-2 "/lib")
-					(string-append #$at-spi2-core "/lib")
+                                        (string-append #$at-spi2-core "/lib")
                                         (string-append #$gdk-pixbuf "/lib")
                                         (string-append #$librsvg "/lib")
                                         (string-append #$pango "/lib")
@@ -486,15 +474,15 @@ MICROCODE-PACKAGES."
                                         (string-append #$alsa-lib "/lib")
                                         (string-append #$mesa "/lib")
                                         (string-append #$libx11 "/lib")
-					(string-append #$libxcb "/lib")
-					(string-append #$libxi "/lib")
+                                        (string-append #$libxcb "/lib")
+                                        (string-append #$libxi "/lib")
                                         (string-append #$libxtst "/lib")
                                         (string-append #$libxcomposite "/lib")
                                         (string-append #$libxdamage "/lib")
                                         (string-append #$libxcursor "/lib")
                                         (string-append #$libxext "/lib")
                                         (string-append #$libxfixes "/lib")
-					(string-append #$libxrandr "/lib")
+                                        (string-append #$libxrandr "/lib")
                                         (string-append #$libxrender "/lib"))
                                   ":")))
               (setenv "PATH" (string-append #$coreutils "/bin:"
