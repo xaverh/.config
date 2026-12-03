@@ -32,12 +32,6 @@
 (define hosts-with-broadcom-sta '("azealia"))
 
 
-(define (linux-url version)
-  "Return a URL for Linux VERSION."
-  (string-append "mirror://kernel.org"
-                 "/linux/kernel/v" (version-major version) ".x"
-                 "/linux-" version ".tar.xz"))
-
 (define* (corrupt-linux freedo
                         #:key
                         (name "linux")
@@ -63,7 +57,9 @@
           '()
           inputs))
   (let* ((version (package-version freedo))
-         (url (linux-url version))
+         (url (string-append "mirror://kernel.org"
+                    "/linux/kernel/v" (version-major version) ".x"
+                    "/linux-" version ".tar.xz"))
          (pristine-source (package-source freedo))
          (inputs (map gexp-input-thing (extract-gexp-inputs pristine-source)))
          (sources (extract-sources inputs))
