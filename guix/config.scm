@@ -19,14 +19,18 @@
              (srfi srfi-1)
              (ice-9 match)
              (ice-9 binary-ports)
-             (guix build utils)
-             (ice-9 posix))
+             (guix build utils))
 
 (use-service-modules cups dbus desktop networking ssh sound xorg)
 
 (define (nonfree uri)
   "Return a nonfree license object."
   (license "nonfree" uri #f))
+
+;; Hosts that should get the proprietary Broadcom STA (wl) module.
+;; Manually set to '("azealia") for the 2013 Mac Pro or '("aaliyah") for the other machine.
+(define hosts-with-broadcom-sta '("azealia"))
+
 
 (define (linux-url version)
   "Return a URL for Linux VERSION."
@@ -597,13 +601,13 @@ Terminal=false
   (initrd microcode-initrd)
   (firmware (list linux-firmware))
   ;; Only include the proprietary broadcom-sta module and its blacklist
-  ;; when this config is evaluated on the 2013 Mac Pro (hostname azealia).
+  ;; when "azealia" is listed in hosts-with-broadcom-sta.
   (kernel-arguments
-   (if (string=? (gethostname) "azealia")
+   (if (member "azealia" hosts-with-broadcom-sta)
        '("modprobe.blacklist=brcmfmac,brcmsmac,bcma,ssb,b43,b43legacy,bcm43xx")
        '()))
   (kernel-loadable-modules
-   (if (string=? (gethostname) "azealia")
+   (if (member "azealia" hosts-with-broadcom-sta)
        (list broadcom-sta)
        '()))
   (locale "C.utf8")
