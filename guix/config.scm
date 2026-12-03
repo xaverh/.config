@@ -19,7 +19,8 @@
              (srfi srfi-1)
              (ice-9 match)
              (ice-9 binary-ports)
-             (guix build utils))
+             (guix build utils)
+             (ice-9 posix))
 
 (use-service-modules cups dbus desktop networking ssh sound xorg)
 
@@ -334,7 +335,8 @@ MICROCODE-PACKAGES."
   (define builder
     (with-imported-modules (source-module-closure
                             '((gnu build linux-initrd)
-                              (guix build utils))
+                              (guix build utils)
+             (ice-9 posix))
                             #:select? import-microcode-module?)
       #~(begin
           (use-modules (gnu build linux-initrd)
@@ -369,7 +371,8 @@ MICROCODE-PACKAGES."
   "Return a combined initrd by concatenating INITRDS."
   (define builder
     (with-imported-modules (source-module-closure
-                            '((guix build utils))
+                            '((guix build utils)
+             (ice-9 posix))
                             #:select? import-microcode-module?)
       #~(begin
           (use-modules (guix build utils)
@@ -473,10 +476,12 @@ MICROCODE-PACKAGES."
       (build-system trivial-build-system)
       (arguments
        (list
-        #:modules '((guix build utils))
+        #:modules '((guix build utils)
+             (ice-9 posix))
         #:builder
         #~(begin
-            (use-modules (guix build utils))
+            (use-modules (guix build utils)
+             (ice-9 posix))
             (let* ((out          #$output)
                    (source       #$(package-source this-package))
                    (tar-bin      (string-append #$tar "/bin/tar"))
@@ -591,8 +596,16 @@ Terminal=false
   (kernel linux)
   (initrd microcode-initrd)
   (firmware (list linux-firmware))
-  (kernel-arguments '("modprobe.blacklist=brcmfmac,brcmsmac,bcma,ssb,b43,b43legacy,bcm43xx"))
-  (kernel-loadable-modules (list broadcom-sta))
+  ;; Only include the proprietary broadcom-sta module and its blacklist
+  ;; when this config is evaluated on the 2013 Mac Pro (hostname azealia).
+  (kernel-arguments
+   (if (string=? (gethostname) "azealia")
+       '("modprobe.blacklist=brcmfmac,brcmsmac,bcma,ssb,b43,b43legacy,bcm43xx")
+       '()))
+  (kernel-loadable-modules
+   (if (string=? (gethostname) "azealia")
+       (list broadcom-sta)
+       '()))
   (locale "C.utf8")
   (timezone "Europe/Berlin")
   (keyboard-layout (keyboard-layout "us" "altgr-intl"))
