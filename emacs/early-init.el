@@ -142,7 +142,7 @@
  '(font-latex-match-variable-keywords ((((class color) (min-colors 89)) (:foreground "gray86"))))
  '(font-latex-string-face ((((class color) (min-colors 89)) (:foreground "#f7e08e"))))
  '(font-lock-builtin-face ((((class color) (min-colors 89)) (:foreground "gray86"))))
- '(font-lock-comment-face ((t (:family "Monaspace Radon Var"))))
+ '(font-lock-comment-face ((t (:foreground "gray46" :family "Monaspace Radon Var"))))
  '(font-lock-constant-face ((((class color) (min-colors 89)) (:foreground "#f7e08e"))))
  '(font-lock-doc-face ((((class color) (min-colors 89)) (:foreground "#707070"))))
  '(font-lock-function-name-face ((((class color) (min-colors 89)) (:foreground "gray86"))))
