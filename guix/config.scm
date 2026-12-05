@@ -23,9 +23,9 @@
 
 (use-service-modules cups dbus desktop networking ssh sound xorg)
 
-;; Hosts that should get the proprietary Broadcom STA (wl) module.
-;; Manually set to '("azealia") for the 2013 Mac Pro or '("aaliyah") for the other machine.
-(define hosts-with-broadcom-sta '("azealia"))
+;; Set this to the hostname of the machine you are configuring.
+;; "azealia" = 2013 Mac Pro (gets broadcom-sta), "aaliyah" = other machine.
+(define this-hostname "azealia")
 
 
 (define linux
@@ -565,19 +565,19 @@ Terminal=false
   (initrd microcode-initrd)
   (firmware (list linux-firmware))
   ;; Only include the proprietary broadcom-sta module and its blacklist
-  ;; when "azealia" is listed in hosts-with-broadcom-sta.
+  ;; when this-hostname is "azealia" (the 2013 Mac Pro).
   (kernel-arguments
-   (if (member "azealia" hosts-with-broadcom-sta)
+   (if (string=? this-hostname "azealia")
        '("modprobe.blacklist=brcmfmac,brcmsmac,bcma,ssb,b43,b43legacy,bcm43xx")
        '()))
   (kernel-loadable-modules
-   (if (member "azealia" hosts-with-broadcom-sta)
+   (if (string=? this-hostname "azealia")
        (list broadcom-sta)
        '()))
   (locale "C.utf8")
   (timezone "Europe/Berlin")
   (keyboard-layout (keyboard-layout "us" "altgr-intl"))
-  (host-name "azealia")
+  (host-name this-hostname)
   (users (cons* (user-account
                   (name "xha")
                   (comment "Xaver Hellauer")
