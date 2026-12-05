@@ -31,7 +31,8 @@
 (define linux
   ;; Inlined from the former single-use corrupt-linux.
   ;; TODO: This very directly depends on guix internals.
-  (let* ((freedo linux-libre)
+  ;; letrec* so extract-sources can call itself.
+  (letrec* ((freedo linux-libre)
          (name "linux")
          (configs "")
          (defconfig "nonguix_defconfig")
