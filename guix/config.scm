@@ -152,7 +152,7 @@ on hardware which requires nonfree software to function."))))
     (description "Nonfree firmware blobs for enabling support for various
 hardware in the Linux kernel.")
     (license
-     (license "nonfree" "https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/WHENCE" #f)))
+     (license "nonfree" "https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/WHENCE" #f))))
 
 (define (select-firmware keep)
   "Modify linux-firmware copy list to retain only files matching KEEP regex."
@@ -206,7 +206,7 @@ hardware in the Linux kernel.")
     (synopsis "Processor microcode firmware for AMD CPUs")
     (description "Updated system processor microcode for AMD x86-64 processors.")
     (license
-     (license "nonfree" "https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/LICENSE.amd-ucode" #f)))
+     (license "nonfree" "https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/LICENSE.amd-ucode" #f))))
 
 ;; --- broadcom-sta (wl) proprietary kernel module for BCM4360 etc. ---
 (define broadcom-sta
