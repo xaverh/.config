@@ -2,9 +2,10 @@ InfoStoreAdd terminal "zutty"
 InfoStoreAdd terminal_exec_cmd "-c"
 InfoStoreAdd desktop_upperbound 2
 
+ExecUseShell
+
 ######
 #  Colorsets
-#
 #   0 - Default
 #   1 - Inactive Windows
 #   2 - Active Window
@@ -29,12 +30,12 @@ DesktopName 7 🎰
 DesktopName 8 🎱
 DesktopName 9 🏜️
 DesktopName 10 🦄
-DesktopSize 2x2
+DesktopSize 2x1
 
 MoveThreshold 3
-EdgeScroll 10 10
+EdgeScroll 0 0
 EdgeResistance 2
-EdgeThickness 2
+EdgeThickness 0
 
 Style * ResizeOpaque, \
 	SnapAttraction 5 SameType ScreenAll, \
@@ -73,17 +74,7 @@ Style "*" BorderWidth 7, HandleWidth 7
 # FVWM
 Style *             Title, Handles, !MWMFunctions, MWMButtons, NoDecorHint, Lenience, DecorateTransient
 Style "Fvwm*"		NoTitle, Sticky, WindowListSkip, NoHandles, BorderWidth 7
-Style "FvwmPager"             Title, Handles, !MWMFunctions, NoDecorHint, Lenience
-
-# various apps
-Style "xload"		NoTitle, Sticky, WindowListSkip, NoHandles, FPLenient, BorderWidth 7
-Style "*lock"		NoTitle, Sticky, WindowListSkip, NoHandles, BorderWidth 7
-Style "stalonetray"		NoTitle, Sticky, WindowListSkip, NoHandles, BorderWidth 7
-Style "audacious"		NoTitle, Sticky, NoHandles, BorderWidth 0
-Style "Chromium"        Title, Handles, !MWMFunctions, NoDecorHint
-Style "Wine"         Title, Handles, !MWMFunctions, NoDecorHint
-Style "Panther"         NoTitle, Sticky, NoHandles, BorderWidth 7, PositionPlacement center, NoPPosition, NoUSPosition
-Style "Onboard" NeverFocus
+Style "FvwmPager"             NoTitle, Handles, !MWMFunctions, NoDecorHint, Lenience
 
 ButtonStyle 2 - MwmDecorMax
 ButtonStyle 2 AllNormal Vector 9 0+5px100-6p@3 100-7px100-6p@3 100-7px0+4p@3 0+5px0+4p@3 0+5px100-5p@3 0+7px100-5p@2 0+8px100-5p@0 100-6px100-5p@0 100-6px0+6p@0
@@ -151,7 +142,7 @@ AddToMenu Window-Ops
 	+ "Raise "         Raise
 	+ "Lower "         Lower
 	+ "(De)Iconify "   Iconify
-	+ "(Un)Stick "     Stick
+	+ "(Un)Stick "     StickAcrossPages
 	+ "(Un)Maximize "  Maximize
 	+ ""              Nop
 	+ "Delete "        Delete
@@ -165,7 +156,7 @@ AddToMenu Window-Ops
 AddToMenu Window-Ops2
 	+			"Raise/Lower "   RaiseLower
 	+                       "Iconify "       Iconify
-	+                       "(Un)Stick "     Stick
+	+                       "(Un)Stick "     StickAcrossPages
 	+                       ""              Nop
 	+                       "Delete "        Delete
 	+                       "Close "         Close
@@ -201,12 +192,12 @@ AddToMenu SurfMenu
 
 ## Various utilities and applications menu
 AddToMenu UtilsMenu
-	Test (x galculator)	    +   "Calculator"            exec galculator &
-	Test (x qalculate-gtk)	+   "Scientific Calculator" exec qalculate-gtk &
+Test (x emacs) + "GNU Emacs" Exec exec emacsclient -c
 
 ## Graphics programs menu
 AddToMenu GfxMenu
-	Test (x gimp) +	"GIMP"		exec gimp &
+Test (x gimp)        + "GIMP" Exec exec gimp
+Test (x rawtherapee) + "RawTherapee" Exec exec rawtherapee
 
 ## Music software menu
 AddToMenu MusicMenu
@@ -291,7 +282,7 @@ Style "Thunar"          IconOverride, Icon iconbox/filemanager.png
 #   FvwmPager can actually be configured to look a bit more like
 #   4dwm's desk overview, but I like the default compact look better.
 ############################################################################
-*FvwmPager: Geometry 383x120-0-36
+*FvwmPager: Geometry 630x110-36-36
 *FvwmPagerLabel FvwmPager
 *FvwmPagerSmallFont "-*-helvetica-medium-r-*-*-8-*-*-*-*-*-*-*"
 *FvwmPager: LabelsAbove
@@ -339,6 +330,12 @@ Mouse 2 	FST     A       Menu Window-Ops2 Nop
 
 # Right mouse click toggles raise-lower on anything
 Mouse 3 	TSIF    A       RaiseLower
+
+
+
+Mouse 6  R A Scroll -2 0
+Mouse 7  R A Scroll +2 0
+Mouse 10 R A Scroll reverse
 
 # Click-and-drag to move (LMB) and resize (RMB) with Super
 # Clicking simply raises the windo
@@ -548,4 +545,7 @@ AddToFunc NextLauncherColumn
 		Launcher Xnedit      launchers/nedit.png    "xnedit"
 	Test (x featherpad) \
 		Launcher FeatherPad launchers/jot.png      "featherpad"
+
+
+
 
