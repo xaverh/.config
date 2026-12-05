@@ -304,8 +304,7 @@ MICROCODE-PACKAGES."
   (define builder
     (with-imported-modules (source-module-closure
                             '((gnu build linux-initrd)
-                              (guix build utils)
-             (ice-9 posix))
+                              (guix build utils))
                             #:select? import-microcode-module?)
       #~(begin
           (use-modules (gnu build linux-initrd)
@@ -340,8 +339,7 @@ MICROCODE-PACKAGES."
   "Return a combined initrd by concatenating INITRDS."
   (define builder
     (with-imported-modules (source-module-closure
-                            '((guix build utils)
-             (ice-9 posix))
+                            '((guix build utils))
                             #:select? import-microcode-module?)
       #~(begin
           (use-modules (guix build utils)
@@ -445,12 +443,10 @@ MICROCODE-PACKAGES."
       (build-system trivial-build-system)
       (arguments
        (list
-        #:modules '((guix build utils)
-             (ice-9 posix))
+        #:modules '((guix build utils))
         #:builder
         #~(begin
-            (use-modules (guix build utils)
-             (ice-9 posix))
+            (use-modules (guix build utils))
             (let* ((out          #$output)
                    (source       #$(package-source this-package))
                    (tar-bin      (string-append #$tar "/bin/tar"))
