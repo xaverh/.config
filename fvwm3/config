@@ -93,7 +93,7 @@ Style * IconBackgroundColorset 17
 # ============================================================================
 # Title bar, buttons, menus
 # ============================================================================
-Style * Font "xft:Sans:Bold:size=14:oblique:antialias=True"
+Style * Font "xft:Sans:Bold:size=12:oblique:antialias=True"
 TitleStyle LeftJustified
 TitleStyle Height 25
 
@@ -416,4 +416,4 @@ Test (x xosview) \
 Test (x galculator) \
 	Launcher calculator launchers/xcalc.png    "galculator"
 Test (x emacs) \
-	Launcher Emacs      launchers/nedit.png    "emacs"
+	Launcher Emacs      launchers/nedit.png    "emacsclient -c -a ''"
