@@ -90,7 +90,7 @@ ButtonStyle 4 AllDown Vector 9 \
   50-1px50+2p@0 50+3px50+2p@0 50+3px50-2p@0 50-1px50-2p@0 \
   50-1px50+3p@0 50+1px50+3p@2 50+1px50+3p@3 50+4px50+3p@3 50+4px50+0p@3
 ButtonStyle 1 - MwmDecorMenu
-ButtonStyle 1 Vector 9 0+4px50+1p@3 100-6px50+1p@3 100-6px50-2p@3 0+4px50-2p@3 0+4px50+2p@3 0+5px50+2p@2 0+6px50+2p@2 100-5px50+2p@3 100-5px50p@3
+ButtonStyle 1 Vector 9 0+4px50+1p@3 100-6px50+1p@3 100-6px50-2p@3 0+4px50-2p@3 0+4px50+2@3 0+5px50+2p@2 0+6px50+2p@2 100-5px50+2p@3 100-5px50@3
 
 WindowFont              "-*-helvetica-bold-o-*-*-14-*-*-*-*-*-*"
 TitleStyle LeftJustified
@@ -104,27 +104,31 @@ MenuStyle "*" Font -*-helvetica-bold-o-*-*-12-*-*-*-*-*-*
 # Window handling functions
 ############################################################################
 
-AddToFunc Move-or-Raise		"I" Raise
-+				"M" Move
-+				"D" Lower
+AddToFunc Move-or-Raise
++ I Raise
++ M Move
++ D Lower
 
-AddToFunc Move-or-Raise2        "M" Raise
-+				"M" Move
-+				"D" Lower
+AddToFunc Move-or-Raise2
++ M Raise
++ M Move
++ D Lower
 
-AddToFunc Resize-or-Raise       "I" Raise
-+                               "M" Resize
-+                               "D" Lower
+AddToFunc Resize-or-Raise
++ I Raise
++ M Resize
++ D Lower
 
-AddToFunc Resize-or-Raise2      "M" Raise
-+                               "M" Resize
-+                               "D" Lower
+AddToFunc Resize-or-Raise2
++ M Raise
++ M Resize
++ D Lower
 
 AddToFunc Maximize-or-Move
- + D Maximize
- + I Raise
- + C Focus
- + M Move
++ D Maximize
++ I Raise
++ C Focus
++ M Move
 
 
 ############################################################################
@@ -133,57 +137,57 @@ AddToFunc Maximize-or-Move
 
 # Menu for window operations
 AddToMenu Window-Ops
-	+ "  Select a window to...  "    Title
-	+ "Move "          Move-or-Raise2
-	+ "Resize "        Resize-or-Raise2
-	+ "Raise "         Raise
-	+ "Lower "         Lower
-	+ "(De)Iconify "   Iconify
-	+ "(Un)Stick "     StickAcrossPages
-	+ "(Un)Maximize "  Maximize
-	+ ""              Nop
-	+ "Delete "        Delete
-	+ "Close "         Close
-	+ "Destroy "       Destroy
-	+ ""              Nop
-	+ "Identify"            Module FvwmIdent
-	+ "Refresh Screen " Refresh
++ "  Select a window to...  " Title
++ "Move "          Move-or-Raise2
++ "Resize "        Resize-or-Raise2
++ "Raise "         Raise
++ "Lower "         Lower
++ "(De)Iconify "   Iconify
++ "(Un)Stick "     StickAcrossPages
++ "(Un)Maximize "  Maximize
++ ""               Nop
++ "Delete "        Delete
++ "Close "         Close
++ "Destroy "       Destroy
++ ""               Nop
++ "Identify"       Module FvwmIdent
++ "Refresh Screen " Refresh
 
 # Menu for top left hand ("close") button on windows
 AddToMenu Window-Ops2
-	+			"Raise/Lower "   RaiseLower
-	+                       "Iconify "       Iconify
-	+                       "(Un)Stick "     StickAcrossPages
-	+                       ""              Nop
-	+                       "Delete "        Delete
-	+                       "Close "         Close
-	+                       "Destroy "       Destroy
++ "Raise/Lower "   RaiseLower
++ "Iconify "       Iconify
++ "(Un)Stick "     StickAcrossPages
++ ""               Nop
++ "Delete "        Delete
++ "Close "         Close
++ "Destroy "       Destroy
 
 #------- "System" menu ------------#
 AddToMenu SysMenu
-	+	"File Manager"	Exec exec exo-open --launch FileManager
-	Test (x pavucontrol)  +	"PulseAudio Control Panel" Exec exec pavucontrol
-	Test (x alsamixer)    +	"ALSA Mixer" Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] alsamixer
-	+	"" 			Nop
-	+	"Restart FVWM"	Restart
-	+ 	"Exit"		Popup ExitMenu
++ "File Manager"	Exec exec exo-open --launch FileManager
+Test (x pavucontrol)  + "PulseAudio Control Panel" Exec exec pavucontrol
+Test (x alsamixer)    + "ALSA Mixer" Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] alsamixer
++ "" 			Nop
++ "Restart FVWM"	Restart
++ "Exit"		Popup ExitMenu
 
 #------- "Exit" menu ------------#
 # suspend assumes you're using systemd
 AddToMenu ExitMenu
-	+ 	"Log Out"		Popup QuitMenu
-	+	"Suspend"	Exec systemctl suspend
-	+	"Shut Down"	Exec poweroff
-	+	"Reboot"	Exec reboot
++ "Log Out"		Popup QuitMenu
++ "Suspend"		Exec systemctl suspend
++ "Shut Down"		Exec poweroff
++ "Reboot"		Exec reboot
 
 #------- Confirm quitting X ------------#
 AddToMenu QuitMenu "Really quit?" Title
-	+   "Yeah" Quit
-	+   "No"  Nop
++ "Yeah" Quit
++ "No"   Nop
 
 #------- "Internet" menu ------------#
 AddToMenu SurfMenu
-	+	"Web Browser"	Exec exec firefox
++ "Web Browser"	Exec exec firefox
 
 ## Various utilities and applications menu
 AddToMenu UtilsMenu
@@ -196,18 +200,18 @@ Test (x rawtherapee) + "RawTherapee" Exec exec rawtherapee
 
 ## Music software menu
 AddToMenu MusicMenu
-	Test (x audacious)	+	"Audacious "			Exec exec audacious &
+Test (x audacious) + "Audacious " Exec exec audacious &
 
 AddToMenu RootMenu
-	+ "Workspace Menu "  Title
-	+ "Terminal " Exec exec $[infostore.terminal]
-	+ "" 			Nop
-	+ "Internet "	Popup SurfMenu
-	+ "Graphics "	Popup GfxMenu
-	+ "Music "	Popup MusicMenu
-	+ "Utils "	Popup UtilsMenu
-	+ "System "	Popup SysMenu
-	Test (x panther_launcher) + "All Apps " Exec exec panther_launcher &
++ "Workspace Menu " Title
++ "Terminal "       Exec exec $[infostore.terminal]
++ ""                Nop
++ "Internet "       Popup SurfMenu
++ "Graphics "       Popup GfxMenu
++ "Music "          Popup MusicMenu
++ "Utils "          Popup UtilsMenu
++ "System "         Popup SysMenu
+Test (x panther_launcher) + "All Apps " Exec exec panther_launcher &
 
 Style Toolchest Title, !Handles, BorderWidth 2, !Button 1, !Button 2, !Button 4, !Closable, Sticky, !StickyStippledTitle, WindowListSkip, !Closable
 Style FvwmButtons Title, !Handles, !Button 1, !Button 2, !Button 4, Sticky, !StickyStippledTitle, WindowListSkip, !Closable
@@ -345,7 +349,8 @@ AddToFunc DragNMoveWithoutRaise
 Mouse 1 W C4 DragNMoveWithoutRaise
 
 DestroyFunc DragNSize
-AddToFunc DragNSize H Resize
+AddToFunc DragNSize
++ H Resize
 Mouse 3 W 4 DragNSize
 
 # Thumbnail overrides for iconify
@@ -463,7 +468,7 @@ AddToFunc "InitFunction"
 # dark mode
 #+ I Exec xclock -digital -strftime "%Y.%m.%d, %H:%M.%S" -update 1 -bg black -fg white -face "Helvetica 18:Bold:pixelsize=21" -geometry +0-0 &
 
-+ I Exec xsetroot -bitmap ~/.config/@backdrops/scatter.xbm -bg '#838a8a' -fg '#70aaaa'
++ I Exec xsetroot -bitmap "$HOME/.config/@backdrops/scatter.xbm" -bg '#838a8a' -fg '#70aaaa'
 
 # FvwmButtons icon launcher:
 DestroyFunc Launcher
@@ -491,25 +496,25 @@ AddToFunc NextLauncherColumn
 + I PipeRead `printf "SetEnv LAUNCHER_OFFSET_FROM_TOP $[LAUNCHER_OFFSET_FROM_TOP_INIT]"`
 
 # initialize position
-	SetEnv LAUNCHER_OFFSET_FROM_RIGHT_INIT "-70"
-	SetEnv LAUNCHER_OFFSET_FROM_TOP_INIT   "10"
-	SetEnv LAUNCHER_OFFSET_FROM_RIGHT $[LAUNCHER_OFFSET_FROM_RIGHT_INIT]
+SetEnv LAUNCHER_OFFSET_FROM_RIGHT_INIT "-70"
+SetEnv LAUNCHER_OFFSET_FROM_TOP_INIT   "10"
+SetEnv LAUNCHER_OFFSET_FROM_RIGHT $[LAUNCHER_OFFSET_FROM_RIGHT_INIT]
 
 # ------------ begin desktop launchers -----------------------------------
 
 # format: Launcher [name] [launcher image relative to icons/] [command]
 
-	NextLauncherColumn
-	Launcher desktop    launchers/desktop.png  "exo-open --launch FileManager $(xdg-user-dir DESKTOP)"
-	Launcher home       launchers/folder.png   "exo-open --launch FileManager ~"
-	Launcher UnixRoot   launchers/folder.png   "exo-open --launch FileManager /"
-	Launcher dumpster   launchers/dumpster.png "$[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /tmp"
-	
-	Test (x xosview) \
-		Launcher Xosview    launchers/xosview.png  "xosview"
-	Test (x galculator) \
-		Launcher calculator launchers/xcalc.png    "galculator"
-	Test (x xnedit) \
-		Launcher Xnedit      launchers/nedit.png    "xnedit"
-	Test (x featherpad) \
-		Launcher FeatherPad launchers/jot.png      "featherpad"
+NextLauncherColumn
+Launcher desktop    launchers/desktop.png  "exo-open --launch FileManager $(xdg-user-dir DESKTOP)"
+Launcher home       launchers/folder.png   "exo-open --launch FileManager ~"
+Launcher UnixRoot   launchers/folder.png   "exo-open --launch FileManager /"
+Launcher dumpster   launchers/dumpster.png "$[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /tmp"
+
+Test (x xosview) \
+	Launcher Xosview    launchers/xosview.png  "xosview"
+Test (x galculator) \
+	Launcher calculator launchers/xcalc.png    "galculator"
+Test (x xnedit) \
+	Launcher Xnedit      launchers/nedit.png    "xnedit"
+Test (x featherpad) \
+	Launcher FeatherPad launchers/jot.png      "featherpad"
