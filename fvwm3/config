@@ -380,16 +380,17 @@ AddToFunc   StartFunction
 
 # ===========================================================================
 # Desktop launchers (right edge)
-# Icon on top, title below with grey background; bar itself is transparent
+# Icon on top (sized), title below with grey background; bar transparent
 # ===========================================================================
 Style "Launchers" NoTitle, HandleWidth 0, BorderWidth 0, WindowListSkip, Sticky, !Closable
 
-*Launchers: Geometry 90x-1-12+12
+*Launchers: Geometry 100x520-12+12
 *Launchers: Columns 1
 *Launchers: Frame 0
 *Launchers: Back transparent
 *Launchers: Padding 2 1
 *Launchers: Font "xft:Sans:size=12:oblique:antialias=True"
+*Launchers: ButtonGeometry 80x48
 
 # Each launcher = icon button + title button below it
 *Launchers: (1x1, Icon launchers/dumpster.png, Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /tmp`)
