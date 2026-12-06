@@ -80,10 +80,6 @@ Style * ResizeOpaque, \
 Style "Fvwm*" NoTitle, Sticky, WindowListSkip, NoHandles, BorderWidth 7
 Style "FvwmPager" NoTitle, Handles, !MWMFunctions, NoDecorHint, Lenience
 
-# Reinforce colors (also set via Colorset above)
-Style * Color black gray50
-Style * HilightFore black
-Style * HilightBack #A59F80
 
 # Icon box and appearance
 Style * IconBox 1680x305+135+6, IconGrid 1 1, IconFill Left Top
