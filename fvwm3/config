@@ -18,6 +18,9 @@ ExecUseShell
 #  10+ Modules
 ###########
 
+Colorset 1 fg black, bg gray50
+Colorset 2 fg black, bg #A59F80
+
 EwmhNumberOfDesktops 3 0
 DesktopName 0 🌐
 DesktopName 1 ☕
@@ -62,7 +65,7 @@ Style * ResizeOpaque, \
 	# !UsePPosition
 
 # Click/release must occur in <n milliseconds to be a "click"
-ClickTime 10
+ClickTime 150
 
 # Always use solid window moving
 OpaqueMoveSize -1
@@ -87,7 +90,7 @@ ButtonStyle 4 AllDown Vector 9 \
   50-1px50+2p@0 50+3px50+2p@0 50+3px50-2p@0 50-1px50-2p@0 \
   50-1px50+3p@0 50+1px50+3p@2 50+1px50+3p@3 50+4px50+3p@3 50+4px50+0p@3
 ButtonStyle 1 - MwmDecorMenu
-ButtonStyle 1 Vector 9 0+4px50+1p@3 100-6px50+1p@3 100-6px50-2p@3 0+4px50-2p@3 0+4px50+2@3 0+5px50+2p@2 0+6px50+2p@2 100-5px50+2p@3 100-5px50@3
+ButtonStyle 1 Vector 9 0+4px50+1p@3 100-6px50+1p@3 100-6px50-2p@3 0+4px50-2p@3 0+4px50+2p@3 0+5px50+2p@2 0+6px50+2p@2 100-5px50+2p@3 100-5px50p@3
 
 WindowFont              "-*-helvetica-bold-o-*-*-14-*-*-*-*-*-*"
 TitleStyle LeftJustified
@@ -116,12 +119,6 @@ AddToFunc Resize-or-Raise       "I" Raise
 AddToFunc Resize-or-Raise2      "M" Raise
 +                               "M" Resize
 +                               "D" Lower
-
-AddToFunc PrintFunction         "I" Raise
-+                               "I" Exec xdpr -id $w
-
-AddToFunc Iconify-and-Raise     "I" Iconify
-+                               "I" Raise
 
 AddToFunc Maximize-or-Move
  + D Maximize
@@ -162,8 +159,6 @@ AddToMenu Window-Ops2
 	+                       "Close "         Close
 	+                       "Destroy "       Destroy
 
-# add more apps with the syntax `+ "Label" <command> &`...
-
 #------- "System" menu ------------#
 AddToMenu SysMenu
 	+	"File Manager"	Exec exec exo-open --launch FileManager
@@ -201,7 +196,7 @@ Test (x rawtherapee) + "RawTherapee" Exec exec rawtherapee
 
 ## Music software menu
 AddToMenu MusicMenu
-	Test (x audacious)	+	"Audacious "			exec audacious &
+	Test (x audacious)	+	"Audacious "			Exec exec audacious &
 
 AddToMenu RootMenu
 	+ "Workspace Menu "  Title
@@ -212,7 +207,7 @@ AddToMenu RootMenu
 	+ "Music "	Popup MusicMenu
 	+ "Utils "	Popup UtilsMenu
 	+ "System "	Popup SysMenu
-	Test (x panther_launcher) + "All Apps " exec panther_launcher &
+	Test (x panther_launcher) + "All Apps " Exec exec panther_launcher &
 
 Style Toolchest Title, !Handles, BorderWidth 2, !Button 1, !Button 2, !Button 4, !Closable, Sticky, !StickyStippledTitle, WindowListSkip, !Closable
 Style FvwmButtons Title, !Handles, !Button 1, !Button 2, !Button 4, Sticky, !StickyStippledTitle, WindowListSkip, !Closable
@@ -227,13 +222,14 @@ Style FvwmButtons Title, !Handles, !Button 1, !Button 2, !Button 4, Sticky, !Sti
     	`Menu SysMenu rectangle $widthx$height+$left+$top  +$widthp-5p +1p`)
 *Toolchest: (Right, Icon toolIcon.xpm, Title (Side, Left) "Graphics ", Action (Mouse 1) \
 	`Menu GfxMenu rectangle $widthx$height+$left+$top +$widthp-5p +1p`)
-*Toolchest: (Right, Icon toolIcon.xpm, Title (Side, Left) "Utilities ", Action (Mouse 1) \ `Menu UtilsMenu rectangle $widthx$height+$left+$top  +$widthp-5p +1p`)
+*Toolchest: (Right, Icon toolIcon.xpm, Title (Side, Left) "Utilities ", Action (Mouse 1) \
+	`Menu UtilsMenu rectangle $widthx$height+$left+$top  +$widthp-5p +1p`)
 *Toolchest: (Right, Icon toolIcon.xpm, Title (Side, Left) "Internet ", Action (Mouse 1) \
     	`Menu SurfMenu rectangle $widthx$height+$left+$top  +$widthp-5p +1p`)
 *Toolchest: (Right, Title (Side, Left) "Music ", Icon toolIcon.xpm, Action (Mouse 1) \
     	`Menu MusicMenu rectangle $widthx$height+$left+$top  +$widthp-5p +1p`)
 *Toolchest: (Right, Title (Side, Left) "Terminal ", Action (Mouse 1) \
-    	`exec $[infostore.terminal] &`)
+    	`Exec exec $[infostore.terminal] &`)
 
 
 IconFont              "-*-helvetica-medium-r-*-*-14-*-*-*-*-*-*-*"
@@ -244,10 +240,9 @@ Style * IconBox 1680x305+135+6, IconGrid 1 1, IconFill Left Top
 Style * IconSize 90 70 -1 -1
 Style * IconBackgroundRelief 2
 Style * IconBackgroundPadding 2
-Style * IconBackgroundRelief 2
 
 ## Set path to icons and pixmaps
-ImagePath $HOME/.fvwm/icons:+
+ImagePath $[FVWM_USERDIR]/icons:+
 
 # A few icons ripped from SGI screenshots
 Style "*" Icon iconbox/generic.png
@@ -283,11 +278,10 @@ Style "Thunar"          IconOverride, Icon iconbox/filemanager.png
 #   4dwm's desk overview, but I like the default compact look better.
 ############################################################################
 *FvwmPager: Geometry 630x110-36-36
-*FvwmPagerLabel FvwmPager
-*FvwmPagerSmallFont "-*-helvetica-medium-r-*-*-8-*-*-*-*-*-*-*"
 *FvwmPager: LabelsAbove
 *FvwmPager: NoMiniIcons
-*FvwmPagerFont "-*-helvetica-bold-o-*-*-12-*-*-*-*-*-*-*"
+*FvwmPager: Font "-*-helvetica-bold-o-*-*-12-*-*-*-*-*-*-*"
+*FvwmPager: SmallFont "-*-helvetica-medium-r-*-*-8-*-*-*-*-*-*-*"
 *FvwmPager: Window3DBorders
 *FvwmPager: WindowBorderWidth 2
 *FvwmPager: Balloons All
@@ -338,7 +332,7 @@ Mouse 7  R A Scroll +2 0
 Mouse 10 R A Scroll reverse
 
 # Click-and-drag to move (LMB) and resize (RMB) with Super
-# Clicking simply raises the windo
+# Clicking simply raises the window
 DestroyFunc DragNMoveWithRaise
 AddToFunc DragNMoveWithRaise
 + H Raise
@@ -366,28 +360,22 @@ Mouse ("Chromium") 0		4    	A     	Iconify
 # Don't refuse if I accidentally have NumLock and ScrollLock on!
 IgnoreModifiers L25
 
-# Move between pages (Super+{up, down, left, right})
+# Move between pages (Super+{left, right}) — DesktopSize 2x1, no vertical pages
 Key Left	A	4	Scroll -100 0
-Key Right	A	4	Scroll +100  +0
-Key Up		A	4	Scroll +0 -100
-Key Down	A	4	Scroll +0 +100
+Key Right	A	4	Scroll +100 0
 
-# Move between desktops (Ctrl+Super+{up, down})
+# Move between desktops (Ctrl+Super+{left, right})
 Key Left		A	C4	GotoDesk -1 0 2
 Key Right	A	C4	GotoDesk  1 0 2
 
 ## Fast Alt-Tab
-# Key Tab A 4 WindowList Root c c CurrentDesk, NoGeometry, CurrentAtEnd, IconifiedAtEnd, NoIcons
-# Key Tab A 4 WindowList Root c c NoDeskSort, SelectOnRelease Super_L, SelectOnRelease Alt_L, CurrentAtEnd, IconifiedAtEnd
 Key Tab A M WindowList Root c c NoDeskSort, SelectOnRelease Alt_L, CurrentAtEnd, IconifiedAtEnd
 
-# Fast page switch (Super+{1..4})
+# Fast page switch (Super+Shift+{1,2}) — only pages 0 0 and 1 0
 Key	1	A	S4	GotoPage 0 0
 Key	2	A	S4	GotoPage 1 0
-Key	3	A	S4	GotoPage 0 1
-Key	4	A	S4	GotoPage 1 1
 
-# Fast desktop switch (Shift+Super+{1..9)
+# Fast desktop switch (Super+{1..9})
 Key	1	A	4	GotoDesk 0 0
 Key	2	A	4	GotoDesk 0 1
 Key	3	A	4	GotoDesk 0 2
@@ -401,7 +389,7 @@ Key	9	A	4	GotoDesk 0 8
 # Close a window (Super+Q)
 Key Q	A	4 Close
 
-# Iconify a window (Super M)
+# Iconify a window (Super+M)
 Key M	W	4 Iconify
 Key M	I	4 Iconify Off
 
@@ -425,16 +413,16 @@ Key j A 4 ScrollAndRefocus +0 +50
 Key k A 4 ScrollAndRefocus +0 -50
 Key l A 4 ScrollAndRefocus +25 +0
 
-# 4dwm-like colors
+# 4dwm-like colors (Colorset 1/2 already defined above; these reinforce)
 Style * Color black gray50
 Style *	HilightFore black
 Style * HilightBack #A59F80
 Colorset 11 fg black, bg gray80
 Colorset 12 fg #111111, bg gray60
 Colorset 17 fg black, bg #808080, pixmap overlay.png
-*FvwmPagerBack gray65
-*FvwmPagerFore black
-*FvwmPagerHilight White
+*FvwmPager: Back gray65
+*FvwmPager: Fore black
+*FvwmPager: Hilight White
 
 # dark mode
 # if using this config, make sure to change icons/toolIcon.xpm
@@ -445,9 +433,9 @@ Colorset 17 fg black, bg #808080, pixmap overlay.png
 #Colorset 11 fg white, bg gray30
 #Colorset 12 fg white, bg gray20
 #Colorset 17 fg white, bg gray30, pixmap overlay.png
-#*FvwmPagerBack gray40
-#*FvwmPagerFore black
-#*FvwmPagerHilight White
+#*FvwmPager: Back gray40
+#*FvwmPager: Fore black
+#*FvwmPager: Hilight White
 
 # Components
 MenuStyle * MenuColorset 11
@@ -509,13 +497,13 @@ AddToFunc NextLauncherColumn
 
 # ------------ begin desktop launchers -----------------------------------
 
-# format: Launcher [name] [launcher image relative to ~/.fvwm/icons/] [terminal command]
+# format: Launcher [name] [launcher image relative to icons/] [command]
 
 	NextLauncherColumn
 	Launcher desktop    launchers/desktop.png  "exo-open --launch FileManager $(xdg-user-dir DESKTOP)"
 	Launcher home       launchers/folder.png   "exo-open --launch FileManager ~"
 	Launcher UnixRoot   launchers/folder.png   "exo-open --launch FileManager /"
-	Launcher dumpster   launchers/dumpster.png "zutty -e nnn /tmp"
+	Launcher dumpster   launchers/dumpster.png "$[infostore.terminal] -e nnn /tmp"
 	
 	Test (x xosview) \
 		Launcher Xosview    launchers/xosview.png  "xosview"
@@ -525,7 +513,3 @@ AddToFunc NextLauncherColumn
 		Launcher Xnedit      launchers/nedit.png    "xnedit"
 	Test (x featherpad) \
 		Launcher FeatherPad launchers/jot.png      "featherpad"
-
-
-
-
