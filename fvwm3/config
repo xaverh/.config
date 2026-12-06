@@ -380,7 +380,7 @@ AddToFunc   StartFunction
 
 # ===========================================================================
 # Desktop launchers (right edge)
-# Fully transparent background; icons and text both transparent
+# Fully transparent background; text is black so it remains visible
 # ===========================================================================
 Style "Launchers" NoTitle, HandleWidth 0, BorderWidth 0, WindowListSkip, Sticky, !Closable
 
@@ -388,6 +388,7 @@ Style "Launchers" NoTitle, HandleWidth 0, BorderWidth 0, WindowListSkip, Sticky,
 *Launchers: Columns 1
 *Launchers: Frame 0
 *Launchers: Back transparent
+*Launchers: Fore black
 *Launchers: Padding 2 1
 *Launchers: Font "xft:Sans:size=12:oblique:antialias=True"
 *Launchers: ButtonGeometry 80x48
