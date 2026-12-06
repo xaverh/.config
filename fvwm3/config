@@ -81,7 +81,7 @@ Style * ResizeOpaque, \
 	Title, Handles, !MWMFunctions, NoDecorHint, Lenience
 
 Style "Fvwm*" NoTitle, Sticky, WindowListSkip, NoHandles, BorderWidth 7
-Style "FvwmPager" NoTitle, Handles, !MWMFunctions, NoDecorHint, Lenience
+Style "FvwmPager" NoTitle, Handles, !MWMFunctions, NoDecorHint, Lenience, Layer 1
 
 # Icon box and appearance
 Style * IconBox 1680x305+135+6, IconGrid 1 1, IconFill Left Top
@@ -93,7 +93,7 @@ Style * IconBackgroundColorset 17
 # ============================================================================
 # Title bar, buttons, menus
 # ============================================================================
-Style * Font "xft:Sans:Bold:size=14:oblique:antialias=True"
+Style * Font "xft:Sans:size=11:oblique:antialias=True"
 TitleStyle LeftJustified
 TitleStyle Height 25
 
@@ -113,12 +113,7 @@ ButtonStyle 4 AllDown Vector 9 \
   50-1px50+3p@0 50+1px50+3p@2 50+1px50+3p@3 50+4px50+3p@3 50+4px50+0p@3
 
 MenuStyle Mwm
-MenuStyle "*" Font "xft:Sans:Bold:size=12:oblique:antialias=True"
 MenuStyle * MenuColorset 11
-
-# ============================================================================
-# Functions
-# ============================================================================
 
 AddToFunc Resize-or-Raise
 + I Raise
@@ -215,8 +210,8 @@ Test (x rawtherapee) + "RawTherapee" Exec exec rawtherapee &
 AddToMenu MusicMenu
 Test (x audacious) + "Audacious " Exec exec audacious &
 
-AddToMenu RootMenu
-+ "Workspace Menu " Title
+DestroyMenu RootMenu
+AddToMenu   RootMenu "Toolchest" Title
 + "Terminal "       Exec exec $[infostore.terminal]
 + ""                Nop
 + "Internet "       Popup SurfMenu
@@ -224,35 +219,34 @@ AddToMenu RootMenu
 + "Music "          Popup MusicMenu
 + "Utils "          Popup UtilsMenu
 + "System "         Popup SysMenu
-Test (x panther_launcher) + "All Apps " Exec exec panther_launcher &
 
 # ============================================================================
 # Modules
 # ============================================================================
 # Toolchest (button bar)
-Style Toolchest Title, !Handles, BorderWidth 2, !Button 1, !Button 2, !Button 4, !Closable, Sticky, !StickyStippledTitle, WindowListSkip
-Style FvwmButtons Title, !Handles, !Button 1, !Button 2, !Button 4, Sticky, !StickyStippledTitle, WindowListSkip, !Closable
+# Style Toolchest Title, !Handles, BorderWidth 2, !Button 1, !Button 2, !Button 4, !Closable, Sticky, !StickyStippledTitle, WindowListSkip
+# Style FvwmButtons Title, !Handles, !Button 1, !Button 2, !Button 4, Sticky, !StickyStippledTitle, WindowListSkip, !Closable
 
-*Toolchest: Columns 1
-*Toolchest: Rows 6
-*Toolchest: BoxSize smart
-*Toolchest: Padding 11 0
-*Toolchest: Frame 1
-*Toolchest: Font "xft:Sans:Bold:size=14:antialias=True"
-*Toolchest: ButtonGeometry 120x26+5+5
-*Toolchest: Colorset 11
-*Toolchest: (Right, Title (Side, Left) "System ", Icon toolIcon.xpm, Action (Mouse 1) \
-	`Menu SysMenu rectangle $widthx$height+$left+$top +$widthp-5p +1p`)
-*Toolchest: (Right, Icon toolIcon.xpm, Title (Side, Left) "Graphics ", Action (Mouse 1) \
-	`Menu GfxMenu rectangle $widthx$height+$left+$top +$widthp-5p +1p`)
-*Toolchest: (Right, Icon toolIcon.xpm, Title (Side, Left) "Utilities ", Action (Mouse 1) \
-	`Menu UtilsMenu rectangle $widthx$height+$left+$top +$widthp-5p +1p`)
-*Toolchest: (Right, Icon toolIcon.xpm, Title (Side, Left) "Internet ", Action (Mouse 1) \
-	`Menu SurfMenu rectangle $widthx$height+$left+$top +$widthp-5p +1p`)
-*Toolchest: (Right, Title (Side, Left) "Music ", Icon toolIcon.xpm, Action (Mouse 1) \
-	`Menu MusicMenu rectangle $widthx$height+$left+$top +$widthp-5p +1p`)
-*Toolchest: (Right, Title (Side, Left) "Terminal ", Action (Mouse 1) \
-	`Exec exec $[infostore.terminal] &`)
+# *Toolchest: Columns 1
+# *Toolchest: Rows 6
+# *Toolchest: BoxSize smart
+# *Toolchest: Padding 11 0
+# *Toolchest: Frame 1
+# *Toolchest: Font "xft:Sans:Bold:size=14:antialias=True"
+# *Toolchest: ButtonGeometry 120x26+5+5
+# *Toolchest: Colorset 11
+# *Toolchest: (Right, Title (Side, Left) "System ", Icon toolIcon.xpm, Action (Mouse 1) \
+# 	`Menu SysMenu rectangle $widthx$height+$left+$top +$widthp-5p +1p`)
+# *Toolchest: (Right, Icon toolIcon.xpm, Title (Side, Left) "Graphics ", Action (Mouse 1) \
+# 	`Menu GfxMenu rectangle $widthx$height+$left+$top +$widthp-5p +1p`)
+# *Toolchest: (Right, Icon toolIcon.xpm, Title (Side, Left) "Utilities ", Action (Mouse 1) \
+# 	`Menu UtilsMenu rectangle $widthx$height+$left+$top +$widthp-5p +1p`)
+# *Toolchest: (Right, Icon toolIcon.xpm, Title (Side, Left) "Internet ", Action (Mouse 1) \
+# 	`Menu SurfMenu rectangle $widthx$height+$left+$top +$widthp-5p +1p`)
+# *Toolchest: (Right, Title (Side, Left) "Music ", Icon toolIcon.xpm, Action (Mouse 1) \
+# 	`Menu MusicMenu rectangle $widthx$height+$left+$top +$widthp-5p +1p`)
+# *Toolchest: (Right, Title (Side, Left) "Terminal ", Action (Mouse 1) \
+# 	`Exec exec $[infostore.terminal] &`)
 
 # Pager
 *FvwmPager: Geometry 630x110-36-36
@@ -312,8 +306,8 @@ Mouse 2 FST A Menu Window-Ops2 Nop
 Mouse 3 TSIF A RaiseLower
 
 # Wheel on root scrolls pages
-Mouse 6  R A Scroll -2 0
-Mouse 7  R A Scroll +2 0
+Mouse 6  R A Scroll +2 0
+Mouse 7  R A Scroll -2 0
 Mouse 10 R A Scroll reverse
 
 # Super+drag
@@ -372,36 +366,25 @@ DestroyFunc StartFunction
 AddToFunc   StartFunction
 + I Module FvwmPager 0 $[infostore.desktop_upperbound]
 + I Module FvwmButtons Toolchest
-+ I Module FvwmButtons -g 100x520-10+10 Launchers
++ I Module FvwmButtons -g 100x400-10+10 Launchers
 + I Test (Init) Exec xclock -digital -strftime "%Y.%m.%d, %H:%M.%S" -update 1 -bg gray -face "Helvetica 18:Bold:pixelsize=21" -geometry +0-0 &
 + I Test (Init) Exec exec xsetroot -bitmap $HOME/.config/@backdrops/scatter.xbm -bg '#838a8a' -fg '#70aaaa' &
-
-# ============================================================================
 
 # ===========================================================================
 # Desktop launchers (right edge)
 # Transparent background; XLFD font so text always renders
 # ===========================================================================
-Style "Launchers" NoTitle, HandleWidth 0, BorderWidth 0, WindowListSkip, Sticky, !Closable
+Style "Launchers" NoTitle, HandleWidth 0, BorderWidth 0, WindowListSkip, Sticky, !Closable, Layer 1
 
-*Launchers: Geometry 100x520-10+10
 *Launchers: Columns 1
 *Launchers: Frame 0
 *Launchers: Back transparent
 *Launchers: Fore white
-*Launchers: Padding 1 0
+*Launchers: Padding 0 20
 *Launchers: Font "-*-helvetica-bold-o-*-*-14-*-*-*-*-*-*-*"
-*Launchers: ButtonGeometry 80x40
 *Launchers: Pixmap none
 
 # format: (Icon ..., Title ..., Action ...)
-*Launchers: (Icon launchers/dumpster.png, Title "tmp", Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /tmp`)
-*Launchers: (Icon launchers/dumpster.png, Title "home", Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn $HOME`)
-*Launchers: (Icon launchers/dumpster.png, Title "/", Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /`)
-
-Test (x xosview) \
-	*Launchers: (Icon launchers/xosview.png, Title "xosview", Action (Mouse 1) `Exec exec xosview`)
-Test (x galculator) \
-	*Launchers: (Icon launchers/xcalc.png, Title "calc", Action (Mouse 1) `Exec exec galculator`)
-Test (x emacs) \
-	*Launchers: (Icon launchers/nedit.png, Title "emacs", Action (Mouse 1) `Exec exec emacs`)
+*Launchers: (Icon launchers/dumpster.png, Title "dumpster", Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /tmp`)
+*Launchers: (Icon launchers/folder.png, Title "home", Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn $HOME`)
+Test (x emacs) *Launchers: (Icon launchers/emacs.xpm, Title "GNU Emacs", Action (Mouse 1) `Exec exec emacsclient -c -a ''`)
