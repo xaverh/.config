@@ -372,48 +372,40 @@ DestroyFunc StartFunction
 AddToFunc   StartFunction
 + I Module FvwmPager 0 $[infostore.desktop_upperbound]
 + I Module FvwmButtons Toolchest
++ I Module FvwmButtons Launchers
 + I Test (Init) Exec xclock -digital -strftime "%Y.%m.%d, %H:%M.%S" -update 1 -bg gray -face "Helvetica 18:Bold:pixelsize=21" -geometry +0-0 &
 + I Test (Init) Exec exec xsetroot -bitmap $HOME/.config/@backdrops/scatter.xbm -bg '#838a8a' -fg '#70aaaa' &
 
 # ============================================================================
+
+# ===========================================================================
 # Desktop launchers (right edge)
-# Uses LAUNCHER_OFFSET_* env vars to stack buttons vertically, then start a new column
-# ============================================================================
-DestroyFunc Launcher
-AddToFunc Launcher
-+ I DestroyModuleConfig $0Launch: *
-+ I *$0Launch: Geometry 80x75
-+ I *$0Launch: Columns 1
-+ I *$0Launch: Rows    4
-+ I *$0Launch: Frame   0
-+ I *$0Launch: Back    transparent
-+ I *$0Launch: (1x3+0+0, Icon $1, Action (Mouse 1) `Exec exec $2`)
-+ I *$0Launch: Pixmap none
-+ I *$0Launch: (1x1+0+3, Font "xft:Sans:size=14:oblique:antialias=True", \
-		Colorset 12, Title $0, Action (Mouse 1) `Exec exec $2`)
-+ I Style $0Launch HandleWidth 0, NoTitle, WindowListSkip
-+ I Module FvwmButtons -g "-$[LAUNCHER_OFFSET_FROM_RIGHT]+$[LAUNCHER_OFFSET_FROM_TOP]" $0Launch
-+ I UpdateStyles
-+ I PipeRead `printf "SetEnv LAUNCHER_OFFSET_FROM_TOP "; expr $[LAUNCHER_OFFSET_FROM_TOP] + 100`
+# Single FvwmButtons bar; add/remove lines below to change the set
+# ===========================================================================
+Style Launchers NoTitle, HandleWidth 0, BorderWidth 0, WindowListSkip, Sticky, !Closable
 
-DestroyFunc NextLauncherColumn
-AddToFunc NextLauncherColumn
-+ I PipeRead `printf "SetEnv LAUNCHER_OFFSET_FROM_RIGHT "; expr $[LAUNCHER_OFFSET_FROM_RIGHT] + 90`
-+ I PipeRead `printf "SetEnv LAUNCHER_OFFSET_FROM_TOP $[LAUNCHER_OFFSET_FROM_TOP_INIT]"`
+*Launchers: Geometry 80x-1-10+10
+*Launchers: Columns 1
+*Launchers: Rows 0
+*Launchers: Frame 0
+*Launchers: Back transparent
+*Launchers: Padding 4 2
+*Launchers: Font "xft:Sans:size=12:oblique:antialias=True"
+*Launchers: Colorset 12
 
-SetEnv LAUNCHER_OFFSET_FROM_RIGHT_INIT "-70"
-SetEnv LAUNCHER_OFFSET_FROM_TOP_INIT   "10"
-SetEnv LAUNCHER_OFFSET_FROM_RIGHT $[LAUNCHER_OFFSET_FROM_RIGHT_INIT]
-
-# format: Launcher name icon command
-NextLauncherColumn
-Launcher dumpster   launchers/dumpster.png "$[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /tmp"
-Launcher home       launchers/dumpster.png "$[infostore.terminal] $[infostore.terminal_exec_cmd] nnn $HOME"
-Launcher UnixRoot   launchers/dumpster.png "$[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /"
+# format: (Icon ..., Title ..., Action ...)
+*Launchers: (Icon launchers/dumpster.png, Title "tmp", Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /tmp`)
+*Launchers: (Icon launchers/dumpster.png, Title "home", Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn $HOME`)
+*Launchers: (Icon launchers/dumpster.png, Title "/", Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /`)
 
 Test (x xosview) \
-	Launcher Xosview    launchers/xosview.png  "xosview"
+	*Launchers: (Icon launchers/xosview.png, Title "xosview", Action (Mouse 1) `Exec exec xosview`)
 Test (x galculator) \
-	Launcher calculator launchers/xcalc.png    "galculator"
+	*Launchers: (Icon launchers/xcalc.png, Title "calc", Action (Mouse 1) `Exec exec galculator`)
 Test (x emacs) \
-	Launcher Emacs      launchers/nedit.png    "emacs"
+	*Launchers: (Icon launchers/nedit.png, Title "emacs", Action (Mouse 1) `Exec exec emacs`)
+
+# Start the bar
+DestroyFunc StartLaunchers
+AddToFunc StartLaunchers
++ I Module FvwmButtons Launchers
