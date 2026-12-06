@@ -382,13 +382,13 @@ AddToFunc   StartFunction
 # Desktop launchers (right edge)
 # Single FvwmButtons bar; add/remove lines below to change the set
 # ===========================================================================
-Style Launchers NoTitle, HandleWidth 0, BorderWidth 0, WindowListSkip, Sticky, !Closable
+Style "Launchers" NoTitle, HandleWidth 0, BorderWidth 0, WindowListSkip, Sticky, !Closable
 
-*Launchers: Geometry 80x-1-10+10
+*Launchers: Geometry 90x420-12+12
 *Launchers: Columns 1
-*Launchers: Rows 0
+*Launchers: Rows 6
 *Launchers: Frame 0
-*Launchers: Back transparent
+*Launchers: Back gray60
 *Launchers: Padding 4 2
 *Launchers: Font "xft:Sans:size=12:oblique:antialias=True"
 *Launchers: Colorset 12
