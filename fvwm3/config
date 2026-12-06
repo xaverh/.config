@@ -380,39 +380,26 @@ AddToFunc   StartFunction
 
 # ===========================================================================
 # Desktop launchers (right edge)
-# Icon on top (sized), title below with grey background; bar transparent
+# Single FvwmButtons bar; add/remove lines below to change the set
 # ===========================================================================
 Style "Launchers" NoTitle, HandleWidth 0, BorderWidth 0, WindowListSkip, Sticky, !Closable
 
-*Launchers: Geometry 100x520-12+12
+*Launchers: Geometry 90x420-12+12
 *Launchers: Columns 1
+*Launchers: Rows 6
 *Launchers: Frame 0
 *Launchers: Back transparent
-*Launchers: Padding 2 1
+*Launchers: Padding 4 2
 *Launchers: Font "xft:Sans:size=12:oblique:antialias=True"
-*Launchers: ButtonGeometry 80x48
 
-# Each launcher = icon button + title button below it
-*Launchers: (1x1, Icon launchers/dumpster.png, Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /tmp`)
-*Launchers: (1x1, Title "tmp", Colorset 12, Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /tmp`)
-
-*Launchers: (1x1, Icon launchers/dumpster.png, Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn $HOME`)
-*Launchers: (1x1, Title "home", Colorset 12, Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn $HOME`)
-
-*Launchers: (1x1, Icon launchers/dumpster.png, Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /`)
-*Launchers: (1x1, Title "/", Colorset 12, Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /`)
+# format: (Icon ..., Title ..., Colorset ..., Action ...)
+*Launchers: (Icon launchers/dumpster.png, Title "tmp", Colorset 12, Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /tmp`)
+*Launchers: (Icon launchers/dumpster.png, Title "home", Colorset 12, Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn $HOME`)
+*Launchers: (Icon launchers/dumpster.png, Title "/", Colorset 12, Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /`)
 
 Test (x xosview) \
-	*Launchers: (1x1, Icon launchers/xosview.png, Action (Mouse 1) `Exec exec xosview`)
-Test (x xosview) \
-	*Launchers: (1x1, Title "xosview", Colorset 12, Action (Mouse 1) `Exec exec xosview`)
-
+	*Launchers: (Icon launchers/xosview.png, Title "xosview", Colorset 12, Action (Mouse 1) `Exec exec xosview`)
 Test (x galculator) \
-	*Launchers: (1x1, Icon launchers/xcalc.png, Action (Mouse 1) `Exec exec galculator`)
-Test (x galculator) \
-	*Launchers: (1x1, Title "calc", Colorset 12, Action (Mouse 1) `Exec exec galculator`)
-
+	*Launchers: (Icon launchers/xcalc.png, Title "calc", Colorset 12, Action (Mouse 1) `Exec exec galculator`)
 Test (x emacs) \
-	*Launchers: (1x1, Icon launchers/nedit.png, Action (Mouse 1) `Exec exec emacs`)
-Test (x emacs) \
-	*Launchers: (1x1, Title "emacs", Colorset 12, Action (Mouse 1) `Exec exec emacs`)
+	*Launchers: (Icon launchers/nedit.png, Title "emacs", Colorset 12, Action (Mouse 1) `Exec exec emacs`)
