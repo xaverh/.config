@@ -456,6 +456,7 @@ AddToFunc "InitFunction"
 
 # Restart Toolchest and Pager on WM restart
 AddToFunc "RestartFunction"
++ I Exec exec xsetroot -bitmap $HOME/.config/@backdrops/scatter.xbm -bg '#838a8a' -fg '#70aaaa' &
 + I Module FvwmPager 0 $[infostore.desktop_upperbound]
 + I Module FvwmButtons Toolchest
 
@@ -468,7 +469,7 @@ AddToFunc "InitFunction"
 # dark mode
 #+ I Exec xclock -digital -strftime "%Y.%m.%d, %H:%M.%S" -update 1 -bg black -fg white -face "Helvetica 18:Bold:pixelsize=21" -geometry +0-0 &
 
-+ I Exec xsetroot -bitmap "$HOME/.config/@backdrops/scatter.xbm" -bg '#838a8a' -fg '#70aaaa'
++ I Exec exec xsetroot -bitmap $HOME/.config/@backdrops/scatter.xbm -bg '#838a8a' -fg '#70aaaa' &
 
 # FvwmButtons icon launcher:
 DestroyFunc Launcher
