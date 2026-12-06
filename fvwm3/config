@@ -384,26 +384,25 @@ AddToFunc   StartFunction
 # ===========================================================================
 Style Launchers NoTitle, HandleWidth 0, BorderWidth 0, WindowListSkip, Sticky, !Closable
 
-*Launchers: Geometry 90x420-12+12
+*Launchers: Geometry 80x-1-10+10
 *Launchers: Columns 1
-*Launchers: Rows 6
+*Launchers: Rows 0
 *Launchers: Frame 0
 *Launchers: Back transparent
 *Launchers: Padding 4 2
 *Launchers: Font "xft:Sans:size=12:oblique:antialias=True"
-*Launchers: Colorset 12
 
 # format: (Icon ..., Title ..., Action ...)
-*Launchers: (Icon launchers/dumpster.png, Title "tmp", Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /tmp`)
-*Launchers: (Icon launchers/dumpster.png, Title "home", Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn $HOME`)
-*Launchers: (Icon launchers/dumpster.png, Title "/", Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /`)
+*Launchers: (Icon launchers/dumpster.png, Title "tmp", Colorset 12, Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /tmp`)
+*Launchers: (Icon launchers/dumpster.png, Title "home", Colorset 12, Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn $HOME`)
+*Launchers: (Icon launchers/dumpster.png, Title "/", Colorset 12, Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /`)
 
 Test (x xosview) \
-	*Launchers: (Icon launchers/xosview.png, Title "xosview", Action (Mouse 1) `Exec exec xosview`)
+	*Launchers: (Icon launchers/xosview.png, Title "xosview", Colorset 12, Action (Mouse 1) `Exec exec xosview`)
 Test (x galculator) \
-	*Launchers: (Icon launchers/xcalc.png, Title "calc", Action (Mouse 1) `Exec exec galculator`)
+	*Launchers: (Icon launchers/xcalc.png, Title "calc", Colorset 12, Action (Mouse 1) `Exec exec galculator`)
 Test (x emacs) \
-	*Launchers: (Icon launchers/nedit.png, Title "emacs", Action (Mouse 1) `Exec exec emacs`)
+	*Launchers: (Icon launchers/nedit.png, Title "emacs", Colorset 12, Action (Mouse 1) `Exec exec emacs`)
 
 # Start the bar
 DestroyFunc StartLaunchers
