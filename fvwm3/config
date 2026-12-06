@@ -80,6 +80,10 @@ Style * ResizeOpaque, \
 Style "Fvwm*" NoTitle, Sticky, WindowListSkip, NoHandles, BorderWidth 7
 Style "FvwmPager" NoTitle, Handles, !MWMFunctions, NoDecorHint, Lenience
 
+# Reinforce colors (also set via Colorset above)
+Style * Color black gray50
+Style * HilightFore black
+Style * HilightBack #A59F80
 
 # Icon box and appearance
 Style * IconBox 1680x305+135+6, IconGrid 1 1, IconFill Left Top
@@ -406,7 +410,7 @@ AddToFunc Launcher
 + I *$0Launch: Back    transparent
 + I *$0Launch: (1x3+0+0, Icon $1, Action (Mouse 1) `Exec exec $2`)
 + I *$0Launch: Pixmap none
-+ I *$0Launch: (1x1+0+3, Font "-adobe-helvetica-medium-o-normal--14-140-75-75-p-78-iso8859-1", \
++ I *$0Launch: (1x1+0+3, Font "xft:Helvetica:size=14:oblique", \
 		Colorset 12, Title $0, Action (Mouse 1) `Exec exec $2`)
 + I Style $0Launch HandleWidth 0, NoTitle, WindowListSkip
 + I Module FvwmButtons -g "-$[LAUNCHER_OFFSET_FROM_RIGHT]+$[LAUNCHER_OFFSET_FROM_TOP]" $0Launch
