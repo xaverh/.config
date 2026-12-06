@@ -28,7 +28,7 @@ DefaultFont "xft:Sans:Bold:size=10:antialias=True"
 Colorset 1 fg black, bg gray50
 Colorset 2 fg black, bg #A59F80
 Colorset 11 fg black, bg gray80
-Colorset 12 fg #111111, bg gray60
+Colorset 12 fg white, bg transparent
 Colorset 17 fg black, bg #808080, pixmap overlay.png
 
 # ============================================================================
@@ -380,7 +380,7 @@ AddToFunc   StartFunction
 
 # ===========================================================================
 # Desktop launchers (right edge)
-# Transparent background; white bold italic text
+# Transparent background; white bold italic text via Colorset 12
 # ===========================================================================
 Style "Launchers" NoTitle, HandleWidth 0, BorderWidth 0, WindowListSkip, Sticky, !Closable
 
@@ -388,10 +388,10 @@ Style "Launchers" NoTitle, HandleWidth 0, BorderWidth 0, WindowListSkip, Sticky,
 *Launchers: Columns 1
 *Launchers: Frame 0
 *Launchers: Back transparent
-*Launchers: Fore white
 *Launchers: Padding 1 0
 *Launchers: Font "xft:Sans:Bold:size=14:oblique:antialias=True"
 *Launchers: ButtonGeometry 80x40
+*Launchers: Colorset 12
 *Launchers: Pixmap none
 
 # format: (Icon ..., Title ..., Action ...)
