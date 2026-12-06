@@ -1,0 +1,407 @@
+# ============================================================================
+# InfoStore / environment
+# ============================================================================
+InfoStoreAdd terminal "zutty"
+InfoStoreAdd terminal_exec_cmd "-e"
+InfoStoreAdd desktop_upperbound 2
+
+ExecUseShell
+
+# Default font (fallback)
+DefaultFont "xft:Sans:Bold:size=10:antialias=True"
+
+# ============================================================================
+# Colorsets
+#   0 - Default
+#   1 - inactive windows
+#   2 - active window
+#   3 - Inactive Windows Borders
+#   4 - Active Windows Borders
+#   5 - Menu - Inactive Item
+#   6 - Menu - Active Item
+#   7 - Menu - Grayed Item
+#   8 - Menu - Title
+#  11 - menus / toolchest
+#  12 - launcher labels
+#  17 - icon backgrounds / pager windows
+# ============================================================================
+Colorset 1 fg black, bg gray50
+Colorset 2 fg black, bg #A59F80
+Colorset 11 fg black, bg gray80
+Colorset 12 fg #111111, bg gray60
+Colorset 17 fg black, bg #808080, pixmap overlay.png
+
+# ============================================================================
+# Desktops and virtual pages
+# ============================================================================
+EwmhNumberOfDesktops 3 0
+DesktopName 0 🧠
+DesktopName 1 👾
+DesktopName 2 🏜️
+DesktopName 3 🦄
+DesktopSize 2x1
+
+# ============================================================================
+# Global behavior
+# ============================================================================
+MoveThreshold 3
+EdgeScroll 0 0
+EdgeResistance 2
+EdgeThickness 0
+ClickTime 150
+OpaqueMoveSize -1
+IgnoreModifiers L25
+
+# ============================================================================
+# Window styles
+# ============================================================================
+Style * ResizeOpaque, \
+	SnapAttraction 5 SameType ScreenAll, \
+	SnapGrid, \
+	DecorateTransient, \
+	StackTransientParent, \
+	WindowShadeScrolls, \
+	WindowShadeSteps 10, \
+	!Icon, \
+	EdgeMoveResistance 2, \
+	EdgeMoveDelay 128, \
+	EdgeResizeDelay -1, \
+	ClickToFocus, \
+	FPFocusByFunctionWarpPointer, \
+	!FPGrabFocusTransient, \
+	FPReleaseFocusTransient, \
+	Colorset 1, \
+	HilightColorset 2, \
+	MWMButtons, \
+	FvwmBorder, \
+	FirmBorder, \
+	HandleWidth 1, \
+	MinOverlapPercentPlacement, \
+	BorderWidth 7, HandleWidth 7, \
+	Title, Handles, !MWMFunctions, NoDecorHint, Lenience
+
+Style "Fvwm*" NoTitle, Sticky, WindowListSkip, NoHandles, BorderWidth 7
+Style "FvwmPager" NoTitle, Handles, !MWMFunctions, NoDecorHint, Lenience
+
+# Icon box and appearance
+Style * IconBox 1680x305+135+6, IconGrid 1 1, IconFill Left Top
+Style * IconSize 90 70 -1 -1
+Style * IconBackgroundRelief 2
+Style * IconBackgroundPadding 2
+Style * IconBackgroundColorset 17
+
+# ============================================================================
+# Title bar, buttons, menus
+# ============================================================================
+Style * Font "xft:Sans:Bold:size=14:oblique:antialias=True"
+TitleStyle LeftJustified
+TitleStyle Height 25
+
+ButtonStyle 1 - MwmDecorMenu
+ButtonStyle 1 Vector 9 0+4px50+1p@3 100-6px50+1p@3 100-6px50-2p@3 0+4px50-2p@3 0+4px50+2@3 0+5px50+2p@2 0+6px50+2p@2 100-5px50+2p@3 100-5px50@3
+
+ButtonStyle 2 - MwmDecorMax
+ButtonStyle 2 AllNormal Vector 9 0+5px100-6p@3 100-7px100-6p@3 100-7px0+4p@3 0+5px0+4p@3 0+5px100-5p@3 0+7px100-5p@2 0+8px100-5p@0 100-6px100-5p@0 100-6px0+6p@0
+ButtonStyle 2 AllToggled Vector 9 0+6px100-5p@3 100-6px100-5p@3 100-6px0+5p@3 0+6px0+5p@3 0+6px100-4p@3 0+8px100-4p@2 0+9px100-4p@3 100-5px100-4p@3 100-5px0+7p@3
+
+ButtonStyle 4 - MwmDecorMin
+ButtonStyle 4 AllUp Vector 9 \
+  50-2px50+1p@3 50+2px50+1p@3 50+2px50-3p@3 50-2px50-3p@3 \
+  50-2px50+2p@3 50-0px50+2p@2 50-0px50+2p@0 50+3px50+2p@0 50+3px50-1p@0
+ButtonStyle 4 AllDown Vector 9 \
+  50-1px50+2p@0 50+3px50+2p@0 50+3px50-2p@0 50-1px50-2p@0 \
+  50-1px50+3p@0 50+1px50+3p@2 50+1px50+3p@3 50+4px50+3p@3 50+4px50+0p@3
+
+MenuStyle Mwm
+MenuStyle "*" Font "xft:Sans:Bold:size=12:oblique:antialias=True"
+MenuStyle * MenuColorset 11
+
+# ============================================================================
+# Functions
+# ============================================================================
+
+AddToFunc Resize-or-Raise
++ I Raise
++ M Resize
++ D Lower
+
+AddToFunc Resize-or-Raise2
++ M Raise
++ M Resize
++ D Lower
+
+AddToFunc Maximize-or-Move
++ D Maximize
++ I Raise
++ C Focus
++ M Move
+
+# Super+hjkl scrolls the viewport and tries to keep focus on a window
+DestroyFunc ScrollAndRefocus
+AddToFunc ScrollAndRefocus
++ I Scroll $0 $1
++ I All (CurrentPage, Focused, !Iconic) FlipFocus NoWarp
++ I TestRc (NoMatch) Prev (CurrentPage, AcceptsFocus, !Iconic) FlipFocus NoWarp
+
+# Super+drag to move/resize (with or without raise)
+DestroyFunc DragNMoveWithRaise
+AddToFunc DragNMoveWithRaise
++ H Raise
++ H Move
+
+DestroyFunc DragNMoveWithoutRaise
+AddToFunc DragNMoveWithoutRaise
++ H Move
+
+DestroyFunc DragNSize
+AddToFunc DragNSize
++ H Resize
+
+# ============================================================================
+# Menus
+# ============================================================================
+AddToMenu Window-Ops
++ "  Select a window to...  " Title
++ "Resize "        Resize-or-Raise2
++ "Raise "         Raise
++ "Lower "         Lower
++ "(De)Iconify "   Iconify
++ "(Un)Stick "     StickAcrossPages
++ "(Un)Maximize "  Maximize
++ ""               Nop
++ "Delete "        Delete
++ "Close "         Close
++ "Destroy "       Destroy
++ ""               Nop
++ "Identify"       Module FvwmIdent
++ "Refresh Screen " Refresh
+
+AddToMenu Window-Ops2
++ "Raise/Lower "   RaiseLower
++ "Iconify "       Iconify
++ "(Un)Stick "     StickAcrossPages
++ ""               Nop
++ "Delete "        Delete
++ "Close "         Close
++ "Destroy "       Destroy
+
+AddToMenu SysMenu
++ "File Manager"  Exec exec exo-open --launch FileManager
+Test (x alsamixer) + "ALSA Mixer" Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] alsamixer
++ ""               Nop
++ "Restart FVWM"  Restart
++ "Exit"          Popup ExitMenu
+
+AddToMenu ExitMenu
++ "Log Out"       Popup QuitMenu
++ "Suspend"       Exec systemctl suspend
++ "Shut Down"     Exec shutdown
++ "Reboot"        Exec reboot
+
+AddToMenu QuitMenu "Really quit?" Title
++ "Yeah" Quit
++ "No"   Nop
+
+AddToMenu SurfMenu
++ "Web Browser"   Exec exec firefox &
+
+AddToMenu UtilsMenu
+Test (x emacs) + "GNU Emacs" Exec exec emacsclient -c &
+
+AddToMenu GfxMenu
+Test (x gimp)        + "The GIMP" Exec exec gimp &
+Test (x rawtherapee) + "RawTherapee" Exec exec rawtherapee &
+
+AddToMenu MusicMenu
+Test (x audacious) + "Audacious " Exec exec audacious &
+
+AddToMenu RootMenu
++ "Workspace Menu " Title
++ "Terminal "       Exec exec $[infostore.terminal]
++ ""                Nop
++ "Internet "       Popup SurfMenu
++ "Graphics "       Popup GfxMenu
++ "Music "          Popup MusicMenu
++ "Utils "          Popup UtilsMenu
++ "System "         Popup SysMenu
+Test (x panther_launcher) + "All Apps " Exec exec panther_launcher &
+
+# ============================================================================
+# Modules
+# ============================================================================
+# Toolchest (button bar)
+Style Toolchest Title, !Handles, BorderWidth 2, !Button 1, !Button 2, !Button 4, !Closable, Sticky, !StickyStippledTitle, WindowListSkip
+Style FvwmButtons Title, !Handles, !Button 1, !Button 2, !Button 4, Sticky, !StickyStippledTitle, WindowListSkip, !Closable
+
+*Toolchest: Columns 1
+*Toolchest: Rows 6
+*Toolchest: BoxSize smart
+*Toolchest: Padding 11 0
+*Toolchest: Frame 1
+*Toolchest: Font "xft:Sans:Bold:size=14:antialias=True"
+*Toolchest: ButtonGeometry 120x26+5+5
+*Toolchest: Colorset 11
+*Toolchest: (Right, Title (Side, Left) "System ", Icon toolIcon.xpm, Action (Mouse 1) \
+	`Menu SysMenu rectangle $widthx$height+$left+$top +$widthp-5p +1p`)
+*Toolchest: (Right, Icon toolIcon.xpm, Title (Side, Left) "Graphics ", Action (Mouse 1) \
+	`Menu GfxMenu rectangle $widthx$height+$left+$top +$widthp-5p +1p`)
+*Toolchest: (Right, Icon toolIcon.xpm, Title (Side, Left) "Utilities ", Action (Mouse 1) \
+	`Menu UtilsMenu rectangle $widthx$height+$left+$top +$widthp-5p +1p`)
+*Toolchest: (Right, Icon toolIcon.xpm, Title (Side, Left) "Internet ", Action (Mouse 1) \
+	`Menu SurfMenu rectangle $widthx$height+$left+$top +$widthp-5p +1p`)
+*Toolchest: (Right, Title (Side, Left) "Music ", Icon toolIcon.xpm, Action (Mouse 1) \
+	`Menu MusicMenu rectangle $widthx$height+$left+$top +$widthp-5p +1p`)
+*Toolchest: (Right, Title (Side, Left) "Terminal ", Action (Mouse 1) \
+	`Exec exec $[infostore.terminal] &`)
+
+# Pager
+*FvwmPager: Geometry 630x110-36-36
+*FvwmPager: LabelsAbove
+*FvwmPager: NoMiniIcons
+*FvwmPager: Font "xft:Sans:Bold:size=12:oblique:antialias=True"
+*FvwmPager: SmallFont "xft:Sans:size=8:antialias=True"
+*FvwmPager: Window3DBorders
+*FvwmPager: WindowBorderWidth 2
+*FvwmPager: Balloons All
+*FvwmPager: BalloonYOffset +2
+*FvwmPager: BalloonBorderWidth 1
+*FvwmPager: UseSkipList
+*FvwmPager: DeskHilight
+*FvwmPager: Back gray65
+*FvwmPager: Fore black
+*FvwmPager: Hilight White
+*FvwmPager: WindowColorsets 17 2
+
+# ============================================================================
+# Icons
+# ============================================================================
+ImagePath $[FVWM_USERDIR]/icons:+
+Style * IconFont "xft:Sans:size=14:antialias=True"
+
+Style "*" Icon iconbox/generic.png
+Style "FvwmPager" IconOverride, Icon iconbox/iconbox.png
+
+Style "*rxvt"          IconOverride, Icon iconbox/term.png
+Style "st"             IconOverride, Icon iconbox/term.png
+Style "Zutty"          IconOverride, Icon iconbox/term.png
+Style "XOsview"        IconOverride, Icon iconbox/sysmon.png
+Style "xfontsel"       IconOverride, Icon iconbox/xfontsel.png
+Style "Audacious"      IconOverride, Icon iconbox/xmms.png
+Style "Pavucontrol"    IconOverride, Icon iconbox/mixer.png
+Style "Galculator"     IconOverride, Icon iconbox/Gcalctool.png
+Style "Emacs"          IconOverride, Icon iconbox/edit.png
+Style "*NEdit"         IconOverride, Icon iconbox/textedit.png
+Style "Thunar"         IconOverride, Icon iconbox/filemanager.png
+
+# ============================================================================
+# Mouse bindings
+# ============================================================================
+Mouse 1 R A Menu RootMenu Nop
+Mouse 3 R A Menu Window-Ops Nop
+Mouse 2 R A WindowList NoIcons
+
+# Title-bar buttons: 1 = menu, 2 = maximize, 4 = iconify
+Mouse 0 1 A Menu Window-Ops2 Close
+Mouse 0 2 A Maximize
+Mouse 0 4 A Iconify
+
+Mouse 1 FS A Resize-or-Raise
+Mouse 1 T  A Maximize-or-Move
+Mouse 1 I  A Iconify off
+Mouse 2 FST A Menu Window-Ops2 Nop
+Mouse 3 TSIF A RaiseLower
+
+# Wheel on root scrolls pages
+Mouse 6  R A Scroll -2 0
+Mouse 7  R A Scroll +2 0
+Mouse 10 R A Scroll reverse
+
+# Super+drag
+Mouse 1 W 4  DragNMoveWithRaise
+Mouse 1 W C4 DragNMoveWithoutRaise
+Mouse 3 W 4  DragNSize
+
+# Chromium thumbnail overrides
+Mouse ("Chromium") 1 I A Iconify off
+Mouse ("Chromium") 0 4 A Iconify
+
+# ============================================================================
+# Keyboard bindings
+# ============================================================================
+# Super+Left/Right: pages (DesktopSize 2x1)
+Key Left  A 4 Scroll -100 0
+Key Right A 4 Scroll +100 0
+
+# Ctrl+Super+Left/Right: desks 0-2
+Key Left  A C4 GotoDesk -1 0 2
+Key Right A C4 GotoDesk  1 0 2
+
+# Alt-Tab window list
+Key Tab A M WindowList Root c c NoDeskSort, SelectOnRelease Alt_L, CurrentAtEnd, IconifiedAtEnd
+
+# Super+Shift+1/2: jump to page
+Key 1 A S4 GotoPage 0 0
+Key 2 A S4 GotoPage 1 0
+
+# Super+1-9: jump to desk
+Key 1 A 4 GotoDesk 0 0
+Key 2 A 4 GotoDesk 0 1
+Key 3 A 4 GotoDesk 0 2
+Key 4 A 4 GotoDesk 0 3
+
+Key Q A 4 Close
+Key M W 4 Iconify
+Key M I 4 Iconify Off
+
+# Super+Shift+hjkl: nudge window by 10%
+Key h A S4 AnimatedMove w-10 keep ewmhiwa
+Key j A S4 AnimatedMove keep w10 ewmhiwa
+Key k A S4 AnimatedMove keep w-10 ewmhiwa
+Key l A S4 AnimatedMove w10 keep ewmhiwa
+
+# Super+hjkl: scroll viewport
+Key h A 4 ScrollAndRefocus -25 0
+Key j A 4 ScrollAndRefocus +0 +50
+Key k A 4 ScrollAndRefocus +0 -50
+Key l A 4 ScrollAndRefocus +25 +0
+
+# ============================================================================
+# Startup / restart
+# ============================================================================
+DestroyFunc StartFunction
+AddToFunc   StartFunction
++ I Module FvwmPager 0 $[infostore.desktop_upperbound]
++ I Module FvwmButtons Toolchest
++ I Module FvwmButtons -g 100x520-10+10 Launchers
++ I Test (Init) Exec xclock -digital -strftime "%Y.%m.%d, %H:%M.%S" -update 1 -bg gray -face "Helvetica 18:Bold:pixelsize=21" -geometry +0-0 &
++ I Test (Init) Exec exec xsetroot -bitmap $HOME/.config/@backdrops/scatter.xbm -bg '#838a8a' -fg '#70aaaa' &
+
+# ============================================================================
+
+# ===========================================================================
+# Desktop launchers (right edge)
+# Transparent background; XLFD font so text always renders
+# ===========================================================================
+Style "Launchers" NoTitle, HandleWidth 0, BorderWidth 0, WindowListSkip, Sticky, !Closable
+
+*Launchers: Geometry 100x520-10+10
+*Launchers: Columns 1
+*Launchers: Frame 0
+*Launchers: Back transparent
+*Launchers: Fore white
+*Launchers: Padding 1 0
+*Launchers: Font "-*-helvetica-bold-o-*-*-14-*-*-*-*-*-*-*"
+*Launchers: ButtonGeometry 80x40
+*Launchers: Pixmap none
+
+# format: (Icon ..., Title ..., Action ...)
+*Launchers: (Icon launchers/dumpster.png, Title "tmp", Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /tmp`)
+*Launchers: (Icon launchers/dumpster.png, Title "home", Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn $HOME`)
+*Launchers: (Icon launchers/dumpster.png, Title "/", Action (Mouse 1) `Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /`)
+
+Test (x xosview) \
+	*Launchers: (Icon launchers/xosview.png, Title "xosview", Action (Mouse 1) `Exec exec xosview`)
+Test (x galculator) \
+	*Launchers: (Icon launchers/xcalc.png, Title "calc", Action (Mouse 1) `Exec exec galculator`)
+Test (x emacs) \
+	*Launchers: (Icon launchers/nedit.png, Title "emacs", Action (Mouse 1) `Exec exec emacs`)
