@@ -9,8 +9,15 @@ ExecUseShell
 
 # ============================================================================
 # Colorsets
+#   0 - Default
 #   1 - inactive windows
 #   2 - active window
+#   3 - Inactive Windows Borders
+#   4 - Active Windows Borders
+#   5 - Menu - Inactive Item
+#   6 - Menu - Active Item
+#   7 - Menu - Grayed Item
+#   8 - Menu - Title
 #  11 - menus / toolchest
 #  12 - launcher labels
 #  17 - icon backgrounds / pager windows
@@ -25,17 +32,10 @@ Colorset 17 fg black, bg #808080, pixmap overlay.png
 # Desktops and virtual pages
 # ============================================================================
 EwmhNumberOfDesktops 3 0
-DesktopName 0 🌐
-DesktopName 1 ☕
+DesktopName 1 🧠
 DesktopName 2 👾
-DesktopName 3 🧠
-DesktopName 4 🥑
-DesktopName 5 🍓
-DesktopName 6 🎲
-DesktopName 7 🎰
-DesktopName 8 🎱
-DesktopName 9 🏜️
-DesktopName 10 🦄
+DesktopName 3 🏜️
+DesktopName 4 🦄
 DesktopSize 2x1
 
 # ============================================================================
@@ -99,7 +99,6 @@ WindowFont "-*-helvetica-bold-o-*-*-14-*-*-*-*-*-*"
 TitleStyle LeftJustified
 TitleStyle Height 25
 
-# Menu / minimize / maximize buttons (vector drawings approximating 4Dwm look)
 ButtonStyle 1 - MwmDecorMenu
 ButtonStyle 1 Vector 9 0+4px50+1p@3 100-6px50+1p@3 100-6px50-2p@3 0+4px50-2p@3 0+4px50+2@3 0+5px50+2p@2 0+6px50+2p@2 100-5px50+2p@3 100-5px50@3
 
@@ -122,15 +121,6 @@ MenuStyle * MenuColorset 11
 # ============================================================================
 # Functions
 # ============================================================================
-AddToFunc Move-or-Raise
-+ I Raise
-+ M Move
-+ D Lower
-
-AddToFunc Move-or-Raise2
-+ M Raise
-+ M Move
-+ D Lower
 
 AddToFunc Resize-or-Raise
 + I Raise
@@ -174,7 +164,6 @@ AddToFunc DragNSize
 # ============================================================================
 AddToMenu Window-Ops
 + "  Select a window to...  " Title
-+ "Move "          Move-or-Raise2
 + "Resize "        Resize-or-Raise2
 + "Raise "         Raise
 + "Lower "         Lower
@@ -394,12 +383,14 @@ Key l A 4 ScrollAndRefocus +25 +0
 # ============================================================================
 # Startup / restart
 # ============================================================================
+DestroyFunc InitFunction
 AddToFunc InitFunction
 + I Module FvwmPager 0 $[infostore.desktop_upperbound]
 + I Module FvwmButtons Toolchest
 + I Exec xclock -digital -strftime "%Y.%m.%d, %H:%M.%S" -update 1 -bg gray -face "Helvetica 18:Bold:pixelsize=21" -geometry +0-0 &
 + I Exec exec xsetroot -bitmap $HOME/.config/@backdrops/scatter.xbm -bg '#838a8a' -fg '#70aaaa' &
 
+DestroyFunc RestartFunction
 AddToFunc RestartFunction
 + I Exec exec xsetroot -bitmap $HOME/.config/@backdrops/scatter.xbm -bg '#838a8a' -fg '#70aaaa' &
 + I Module FvwmPager 0 $[infostore.desktop_upperbound]
@@ -437,7 +428,6 @@ SetEnv LAUNCHER_OFFSET_FROM_RIGHT $[LAUNCHER_OFFSET_FROM_RIGHT_INIT]
 
 # format: Launcher name icon command
 NextLauncherColumn
-Launcher desktop    launchers/desktop.png  "exo-open --launch FileManager $(xdg-user-dir DESKTOP)"
 Launcher home       launchers/folder.png   "exo-open --launch FileManager ~"
 Launcher UnixRoot   launchers/folder.png   "exo-open --launch FileManager /"
 Launcher dumpster   launchers/dumpster.png "$[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /tmp"
