@@ -276,7 +276,9 @@ Style FvwmButtons Title, !Handles, !Button 1, !Button 2, !Button 4, Sticky, !Sti
 # Icons
 # ============================================================================
 ImagePath $[FVWM_USERDIR]/icons:+
-Style * IconFont "xft:Sans:size=14:antialias=True"
+Style * IconFont "xft:Sans:size=12:antialias=True"
+IconFont "xft:Sans:size=12:antialias=True"
+Style * IconTitle
 
 Style "*" Icon iconbox/generic.png
 Style "FvwmPager" IconOverride, Icon iconbox/iconbox.png
