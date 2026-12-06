@@ -1,5 +1,5 @@
 InfoStoreAdd terminal "zutty"
-InfoStoreAdd terminal_exec_cmd "-c"
+InfoStoreAdd terminal_exec_cmd "-e"
 InfoStoreAdd desktop_upperbound 2
 
 ExecUseShell
@@ -503,7 +503,7 @@ AddToFunc NextLauncherColumn
 	Launcher desktop    launchers/desktop.png  "exo-open --launch FileManager $(xdg-user-dir DESKTOP)"
 	Launcher home       launchers/folder.png   "exo-open --launch FileManager ~"
 	Launcher UnixRoot   launchers/folder.png   "exo-open --launch FileManager /"
-	Launcher dumpster   launchers/dumpster.png "$[infostore.terminal] -e nnn /tmp"
+	Launcher dumpster   launchers/dumpster.png "$[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /tmp"
 	
 	Test (x xosview) \
 		Launcher Xosview    launchers/xosview.png  "xosview"
