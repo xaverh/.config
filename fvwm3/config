@@ -7,6 +7,9 @@ InfoStoreAdd desktop_upperbound 2
 
 ExecUseShell
 
+# Default font (fallback)
+DefaultFont "xft:Sans:Bold:size=10:antialias=True"
+
 # ============================================================================
 # Colorsets
 #   0 - Default
@@ -90,7 +93,7 @@ Style * IconBackgroundColorset 17
 # ============================================================================
 # Title bar, buttons, menus
 # ============================================================================
-WindowFont "xft:Helvetica:size=14:bold:oblique"
+Style * Font "xft:Sans:Bold:size=14:oblique:antialias=True"
 TitleStyle LeftJustified
 TitleStyle Height 25
 
@@ -110,7 +113,7 @@ ButtonStyle 4 AllDown Vector 9 \
   50-1px50+3p@0 50+1px50+3p@2 50+1px50+3p@3 50+4px50+3p@3 50+4px50+0p@3
 
 MenuStyle Mwm
-MenuStyle "*" Font "xft:Helvetica:size=12:bold:oblique"
+MenuStyle "*" Font "xft:Sans:Bold:size=12:oblique:antialias=True"
 MenuStyle * MenuColorset 11
 
 # ============================================================================
@@ -235,7 +238,7 @@ Style FvwmButtons Title, !Handles, !Button 1, !Button 2, !Button 4, Sticky, !Sti
 *Toolchest: BoxSize smart
 *Toolchest: Padding 11 0
 *Toolchest: Frame 1
-*Toolchest: Font "xft:Helvetica:size=14:bold"
+*Toolchest: Font "xft:Sans:Bold:size=14:antialias=True"
 *Toolchest: ButtonGeometry 120x26+5+5
 *Toolchest: Colorset 11
 *Toolchest: (Right, Title (Side, Left) "System ", Icon toolIcon.xpm, Action (Mouse 1) \
@@ -255,8 +258,8 @@ Style FvwmButtons Title, !Handles, !Button 1, !Button 2, !Button 4, Sticky, !Sti
 *FvwmPager: Geometry 630x110-36-36
 *FvwmPager: LabelsAbove
 *FvwmPager: NoMiniIcons
-*FvwmPager: Font "xft:Helvetica:size=12:bold:oblique"
-*FvwmPager: SmallFont "xft:Helvetica:size=8"
+*FvwmPager: Font "xft:Sans:Bold:size=12:oblique:antialias=True"
+*FvwmPager: SmallFont "xft:Sans:size=8:antialias=True"
 *FvwmPager: Window3DBorders
 *FvwmPager: WindowBorderWidth 2
 *FvwmPager: Balloons All
@@ -273,7 +276,7 @@ Style FvwmButtons Title, !Handles, !Button 1, !Button 2, !Button 4, Sticky, !Sti
 # Icons
 # ============================================================================
 ImagePath $[FVWM_USERDIR]/icons:+
-IconFont "xft:Helvetica:size=14"
+Style * IconFont "xft:Sans:size=14:antialias=True"
 
 Style "*" Icon iconbox/generic.png
 Style "FvwmPager" IconOverride, Icon iconbox/iconbox.png
@@ -386,7 +389,7 @@ AddToFunc Launcher
 + I *$0Launch: Back    transparent
 + I *$0Launch: (1x3+0+0, Icon $1, Action (Mouse 1) `Exec exec $2`)
 + I *$0Launch: Pixmap none
-+ I *$0Launch: (1x1+0+3, Font "xft:Helvetica:size=14:oblique", \
++ I *$0Launch: (1x1+0+3, Font "xft:Sans:size=14:oblique:antialias=True", \
 		Colorset 12, Title $0, Action (Mouse 1) `Exec exec $2`)
 + I Style $0Launch HandleWidth 0, NoTitle, WindowListSkip
 + I Module FvwmButtons -g "-$[LAUNCHER_OFFSET_FROM_RIGHT]+$[LAUNCHER_OFFSET_FROM_TOP]" $0Launch
