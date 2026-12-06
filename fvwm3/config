@@ -32,10 +32,10 @@ Colorset 17 fg black, bg #808080, pixmap overlay.png
 # Desktops and virtual pages
 # ============================================================================
 EwmhNumberOfDesktops 3 0
-DesktopName 1 🧠
-DesktopName 2 👾
-DesktopName 3 🏜️
-DesktopName 4 🦄
+DesktopName 0 🧠
+DesktopName 1 👾
+DesktopName 2 🏜️
+DesktopName 3 🦄
 DesktopSize 2x1
 
 # ============================================================================
@@ -79,11 +79,6 @@ Style * ResizeOpaque, \
 
 Style "Fvwm*" NoTitle, Sticky, WindowListSkip, NoHandles, BorderWidth 7
 Style "FvwmPager" NoTitle, Handles, !MWMFunctions, NoDecorHint, Lenience
-
-# Reinforce colors (also set via Colorset above)
-Style * Color black gray50
-Style * HilightFore black
-Style * HilightBack #A59F80
 
 # Icon box and appearance
 Style * IconBox 1680x305+135+6, IconGrid 1 1, IconFill Left Top
@@ -283,14 +278,10 @@ IconFont "xft:Helvetica:size=14"
 Style "*" Icon iconbox/generic.png
 Style "FvwmPager" IconOverride, Icon iconbox/iconbox.png
 
-Style "Xfce4-terminal" IconOverride, Icon iconbox/term.png
-Style "qterminal"      IconOverride, Icon iconbox/term.png
 Style "*rxvt"          IconOverride, Icon iconbox/term.png
 Style "st"             IconOverride, Icon iconbox/term.png
 Style "Zutty"          IconOverride, Icon iconbox/term.png
-Style "Nvidia-settings" IconOverride, Icon iconbox/nvidia.png
 Style "XOsview"        IconOverride, Icon iconbox/sysmon.png
-Style "Blender"        IconOverride, Icon iconbox/Blender.png
 Style "xfontsel"       IconOverride, Icon iconbox/xfontsel.png
 Style "Audacious"      IconOverride, Icon iconbox/xmms.png
 Style "Pavucontrol"    IconOverride, Icon iconbox/mixer.png
@@ -354,21 +345,12 @@ Key 1 A 4 GotoDesk 0 0
 Key 2 A 4 GotoDesk 0 1
 Key 3 A 4 GotoDesk 0 2
 Key 4 A 4 GotoDesk 0 3
-Key 5 A 4 GotoDesk 0 4
-Key 6 A 4 GotoDesk 0 5
-Key 7 A 4 GotoDesk 0 6
-Key 8 A 4 GotoDesk 0 7
-Key 9 A 4 GotoDesk 0 8
 
 Key Q A 4 Close
 Key M W 4 Iconify
 Key M I 4 Iconify Off
 
-# Chromium thumbnail overrides
-Key ("Chromium") M W 4 Iconify
-Key ("Chromium") M I 4 Iconify off
-
-# Super+Shift+hjkl: nudge window by 10px
+# Super+Shift+hjkl: nudge window by 10%
 Key h A S4 AnimatedMove w-10 keep ewmhiwa
 Key j A S4 AnimatedMove keep w10 ewmhiwa
 Key k A S4 AnimatedMove keep w-10 ewmhiwa
@@ -383,18 +365,12 @@ Key l A 4 ScrollAndRefocus +25 +0
 # ============================================================================
 # Startup / restart
 # ============================================================================
-DestroyFunc InitFunction
-AddToFunc InitFunction
+DestroyFunc StartFunction
+AddToFunc   StartFunction
 + I Module FvwmPager 0 $[infostore.desktop_upperbound]
 + I Module FvwmButtons Toolchest
-+ I Exec xclock -digital -strftime "%Y.%m.%d, %H:%M.%S" -update 1 -bg gray -face "Helvetica 18:Bold:pixelsize=21" -geometry +0-0 &
-+ I Exec exec xsetroot -bitmap $HOME/.config/@backdrops/scatter.xbm -bg '#838a8a' -fg '#70aaaa' &
-
-DestroyFunc RestartFunction
-AddToFunc RestartFunction
-+ I Exec exec xsetroot -bitmap $HOME/.config/@backdrops/scatter.xbm -bg '#838a8a' -fg '#70aaaa' &
-+ I Module FvwmPager 0 $[infostore.desktop_upperbound]
-+ I Module FvwmButtons Toolchest
++ I Test (Init) Exec xclock -digital -strftime "%Y.%m.%d, %H:%M.%S" -update 1 -bg gray -face "Helvetica 18:Bold:pixelsize=21" -geometry +0-0 &
++ I Test (Init) Exec exec xsetroot -bitmap $HOME/.config/@backdrops/scatter.xbm -bg '#838a8a' -fg '#70aaaa' &
 
 # ============================================================================
 # Desktop launchers (right edge)
@@ -428,9 +404,9 @@ SetEnv LAUNCHER_OFFSET_FROM_RIGHT $[LAUNCHER_OFFSET_FROM_RIGHT_INIT]
 
 # format: Launcher name icon command
 NextLauncherColumn
-Launcher home       launchers/folder.png   "exo-open --launch FileManager ~"
-Launcher UnixRoot   launchers/folder.png   "exo-open --launch FileManager /"
 Launcher dumpster   launchers/dumpster.png "$[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /tmp"
+Launcher home       launchers/dumpster.png "$[infostore.terminal] $[infostore.terminal_exec_cmd] nnn $HOME"
+Launcher UnixRoot   launchers/dumpster.png "$[infostore.terminal] $[infostore.terminal_exec_cmd] nnn /"
 
 Test (x xosview) \
 	Launcher Xosview    launchers/xosview.png  "xosview"
@@ -438,5 +414,3 @@ Test (x galculator) \
 	Launcher calculator launchers/xcalc.png    "galculator"
 Test (x emacs) \
 	Launcher Emacs      launchers/nedit.png    "emacs"
-Test (x featherpad) \
-	Launcher FeatherPad launchers/jot.png      "featherpad"
