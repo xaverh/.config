@@ -380,7 +380,7 @@ AddToFunc   StartFunction
 
 # ===========================================================================
 # Desktop launchers (right edge)
-# Fully transparent; white bold italic text
+# Transparent background; XLFD font so text always renders
 # ===========================================================================
 Style "Launchers" NoTitle, HandleWidth 0, BorderWidth 0, WindowListSkip, Sticky, !Closable
 
@@ -390,7 +390,7 @@ Style "Launchers" NoTitle, HandleWidth 0, BorderWidth 0, WindowListSkip, Sticky,
 *Launchers: Back transparent
 *Launchers: Fore white
 *Launchers: Padding 1 0
-*Launchers: Font "xft:Sans:Bold:size=14:oblique:antialias=True"
+*Launchers: Font "-*-helvetica-bold-o-*-*-14-*-*-*-*-*-*-*"
 *Launchers: ButtonGeometry 80x40
 *Launchers: Pixmap none
 
