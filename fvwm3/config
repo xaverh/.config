@@ -95,7 +95,7 @@ Style * IconBackgroundColorset 17
 # ============================================================================
 # Title bar, buttons, menus
 # ============================================================================
-WindowFont "-*-helvetica-bold-o-*-*-14-*-*-*-*-*-*"
+WindowFont "xft:Helvetica:size=14:bold:oblique"
 TitleStyle LeftJustified
 TitleStyle Height 25
 
@@ -115,7 +115,7 @@ ButtonStyle 4 AllDown Vector 9 \
   50-1px50+3p@0 50+1px50+3p@2 50+1px50+3p@3 50+4px50+3p@3 50+4px50+0p@3
 
 MenuStyle Mwm
-MenuStyle "*" Font -*-helvetica-bold-o-*-*-12-*-*-*-*-*-*
+MenuStyle "*" Font "xft:Helvetica:size=12:bold:oblique"
 MenuStyle * MenuColorset 11
 
 # ============================================================================
@@ -240,7 +240,7 @@ Style FvwmButtons Title, !Handles, !Button 1, !Button 2, !Button 4, Sticky, !Sti
 *Toolchest: BoxSize smart
 *Toolchest: Padding 11 0
 *Toolchest: Frame 1
-*Toolchest: Font "-*-helvetica-bold-*-*-*-14-*-*-*-*-*-*-*"
+*Toolchest: Font "xft:Helvetica:size=14:bold"
 *Toolchest: ButtonGeometry 120x26+5+5
 *Toolchest: Colorset 11
 *Toolchest: (Right, Title (Side, Left) "System ", Icon toolIcon.xpm, Action (Mouse 1) \
@@ -260,8 +260,8 @@ Style FvwmButtons Title, !Handles, !Button 1, !Button 2, !Button 4, Sticky, !Sti
 *FvwmPager: Geometry 630x110-36-36
 *FvwmPager: LabelsAbove
 *FvwmPager: NoMiniIcons
-*FvwmPager: Font "-*-helvetica-bold-o-*-*-12-*-*-*-*-*-*-*"
-*FvwmPager: SmallFont "-*-helvetica-medium-r-*-*-8-*-*-*-*-*-*-*"
+*FvwmPager: Font "xft:Helvetica:size=12:bold:oblique"
+*FvwmPager: SmallFont "xft:Helvetica:size=8"
 *FvwmPager: Window3DBorders
 *FvwmPager: WindowBorderWidth 2
 *FvwmPager: Balloons All
@@ -278,7 +278,7 @@ Style FvwmButtons Title, !Handles, !Button 1, !Button 2, !Button 4, Sticky, !Sti
 # Icons
 # ============================================================================
 ImagePath $[FVWM_USERDIR]/icons:+
-IconFont "-*-helvetica-medium-r-*-*-14-*-*-*-*-*-*-*"
+IconFont "xft:Helvetica:size=14"
 
 Style "*" Icon iconbox/generic.png
 Style "FvwmPager" IconOverride, Icon iconbox/iconbox.png
