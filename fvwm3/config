@@ -94,7 +94,7 @@ ButtonStyle 1 Vector 9 0+4px50+1p@3 100-6px50+1p@3 100-6px50-2p@3 0+4px50-2p@3 0
 
 WindowFont              "-*-helvetica-bold-o-*-*-14-*-*-*-*-*-*"
 TitleStyle LeftJustified
-TitleStyle Height 23
+TitleStyle Height 25
 
 # Generic menu style
 MenuStyle Mwm
@@ -163,40 +163,35 @@ AddToMenu Window-Ops2
 + "Close "         Close
 + "Destroy "       Destroy
 
-#------- "System" menu ------------#
 AddToMenu SysMenu
 + "File Manager"	Exec exec exo-open --launch FileManager
-Test (x pavucontrol)  + "PulseAudio Control Panel" Exec exec pavucontrol
 Test (x alsamixer)    + "ALSA Mixer" Exec exec $[infostore.terminal] $[infostore.terminal_exec_cmd] alsamixer
 + "" 			Nop
 + "Restart FVWM"	Restart
 + "Exit"		Popup ExitMenu
 
-#------- "Exit" menu ------------#
-# suspend assumes you're using systemd
 AddToMenu ExitMenu
 + "Log Out"		Popup QuitMenu
 + "Suspend"		Exec systemctl suspend
-+ "Shut Down"		Exec poweroff
++ "Shut Down"		Exec shutdown
 + "Reboot"		Exec reboot
 
-#------- Confirm quitting X ------------#
 AddToMenu QuitMenu "Really quit?" Title
 + "Yeah" Quit
 + "No"   Nop
 
 #------- "Internet" menu ------------#
 AddToMenu SurfMenu
-+ "Web Browser"	Exec exec firefox
++ "Web Browser"	Exec exec firefox &
 
 ## Various utilities and applications menu
 AddToMenu UtilsMenu
-Test (x emacs) + "GNU Emacs" Exec exec emacsclient -c
+Test (x emacs) + "GNU Emacs" Exec exec emacsclient -c &
 
 ## Graphics programs menu
 AddToMenu GfxMenu
-Test (x gimp)        + "GIMP" Exec exec gimp
-Test (x rawtherapee) + "RawTherapee" Exec exec rawtherapee
+Test (x gimp)        + "The GIMP" Exec exec gimp &
+Test (x rawtherapee) + "RawTherapee" Exec exec rawtherapee &
 
 ## Music software menu
 AddToMenu MusicMenu
@@ -515,7 +510,7 @@ Test (x xosview) \
 	Launcher Xosview    launchers/xosview.png  "xosview"
 Test (x galculator) \
 	Launcher calculator launchers/xcalc.png    "galculator"
-Test (x xnedit) \
-	Launcher Xnedit      launchers/nedit.png    "xnedit"
+Test (x emacs) \
+	Launcher Emacs      launchers/nedit.png    "emacs"
 Test (x featherpad) \
 	Launcher FeatherPad launchers/jot.png      "featherpad"
