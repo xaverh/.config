@@ -181,8 +181,6 @@
   :config
   (setq avy-timeout-seconds 0.3))
 
-(setopt cua-mode t)
-
 (require 'which-key)
 (which-key-mode)
 
