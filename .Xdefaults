@@ -325,7 +325,7 @@ Emacs*background: #19191c
 Emacs.pane.menubar.background: darkslateGrey
 Emacs.pane.menubar.foreground: navajoWhite
 Emacs*shadowThickness: 1
-Emacs*cursorColor: Red
-Emacs*pointerColor: Yellow
+Emacs*cursorColor: Green
+Emacs*pointerColor: Red
 Emacs*scrollBarWidth: 10
 
