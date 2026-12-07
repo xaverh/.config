@@ -312,3 +312,22 @@ XTerm*metaSendsEscape: true
 ! "#563C66" ! Acal
 ! "#A2B9BC"
 
+
+Xcursor.theme: whiteglass
+Xcursor.size: 16
+Xft.rgba: none
+
+XTerm*utf8: always
+XTerm*metaSendsEscape: true
+
+Emacs*foreground: #d0d0d0
+Emacs*background: #19191c
+Emacs.pane.menubar.background: darkslateGrey
+Emacs.pane.menubar.foreground: navajoWhite
+Emacs*shadowThickness: 1
+Emacs*foreground: grey90
+Emacs*background: grey20
+Emacs*cursorColor: Green
+Emacs*pointerColor: Yellow
+Emacs*scrollBarWidth: 10
+
