@@ -79,7 +79,6 @@ endif
 
 syntax on
 
-colorscheme mies
 hi link HelpBar Normal
 hi link HelpStar Normal
 
