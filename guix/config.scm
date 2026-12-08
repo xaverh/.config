@@ -559,8 +559,9 @@ Terminal=false
       (license mpl2.0))))
 
 
-;; Xft resources (moved from .Xdefaults).  Installed to /etc/X11/Xresources.
-;; Load with: xrdb -merge /etc/X11/Xresources
+;; Xft resources (moved from .Xdefaults).
+;; Installed to /etc/X11/Xresources and automatically loaded by the system
+;; xinitrc below (used when the user has no ~/.xinitrc).
 (define xft-resources
   (plain-file "xft-resources"
     "Xft.hinting: true
@@ -569,6 +570,39 @@ Xft.hintstyle: hintslight
 Xft.antialias: true
 Xft.rgba: none
 Xft.lcdfilter: lcddefault
+"))
+
+;; Equivalent Fontconfig settings (applied system-wide via /etc/fonts/conf.d/)
+(define fontconfig-xft-equivalent
+  (plain-file "10-xft-equivalent.conf"
+    "<?xml version=\"1.0\"?>
+<!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">
+<fontconfig>
+  <match target=\"font\">
+    <edit name=\"hinting\" mode=\"assign\"><bool>true</bool></edit>
+    <edit name=\"autohint\" mode=\"assign\"><bool>false</bool></edit>
+    <edit name=\"hintstyle\" mode=\"assign\"><const>hintslight</const></edit>
+    <edit name=\"antialias\" mode=\"assign\"><bool>true</bool></edit>
+    <edit name=\"rgba\" mode=\"assign\"><const>none</const></edit>
+    <edit name=\"lcdfilter\" mode=\"assign\"><const>lcddefault</const></edit>
+  </match>
+</fontconfig>"))
+
+;; System xinitrc that loads the Xft resources then starts the session.
+;; Used by startx/xinit when the user has no ~/.xinitrc.
+(define system-xinitrc
+  (plain-file "xinitrc"
+    "#!/bin/sh
+# Load system X resources (Xft etc.)
+if [ -r /etc/X11/Xresources ]; then
+  xrdb -merge /etc/X11/Xresources
+fi
+# Start the requested client or fall back to fvwm3
+if [ $# -gt 0 ]; then
+  exec \"$@\"
+else
+  exec fvwm3
+fi
 "))
 
 (operating-system
@@ -654,7 +688,10 @@ Section \"ServerFlags\"
 EndSection"))))
       (simple-service 'xft-resources
                       etc-service-type
-                      `(("X11/Xresources" ,xft-resources)))
+                      `(("X11/Xresources" ,xft-resources)
+                        ("fonts/conf.d/10-xft-equivalent.conf" ,fontconfig-xft-equivalent)
+                        ("X11/xinit/xinitrc" ,system-xinitrc)))
+
       (simple-service 'guix-artwork
                       profile-service-type
                       %base-packages-artwork)
