@@ -1,5 +1,7 @@
 ;; -*- lexical-binding: t; -*-
 
+(setq package-enable-at-startup nil)
+
 (setopt
  column-number-mode t
  cua-mode t
@@ -8,4 +10,3 @@
  scroll-bar-mode nil
  size-indication-mode t
  tool-bar-mode nil)
-
