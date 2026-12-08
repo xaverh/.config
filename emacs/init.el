@@ -74,15 +74,12 @@
 
 (use-package avy
   :ensure nil
+  :bind ("C-:" . avy-goto-char)
   :config
   (setq avy-timeout-seconds 0.3))
 
 (require 'which-key)
 (which-key-mode)
-
-;; avy (from GNU ELPA)
-(use-package avy
-  :bind ("C-:" . avy-goto-char))
 
 (defun meow-setup ()
   (setq meow-cheatsheet-layout meow-cheatsheet-layout-qwerty)
