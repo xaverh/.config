@@ -616,7 +616,29 @@ Terminal=false
                                  "(public-key (ecc (curve Ed25519) (q #C1FD53E5D4CE971933EC50C9F307AE2171A2D3B52C804642A7A35F84F3A4EA98#)))")))))
       (service startx-command-service-type
                (xorg-configuration
-		(keyboard-layout keyboard-layout)))
+                (keyboard-layout keyboard-layout)
+                (extra-config
+                 (list
+                  ;; Keyboard layout matching the old 00-keyboard.conf
+                  "Section \"InputClass\"
+        Identifier \"system-keyboard\"
+        MatchIsKeyboard \"on\"
+        Option \"XkbLayout\" \"us\"
+        Option \"XkbModel\" \"pc105\"
+        Option \"XkbVariant\" \"altgr-intl\"
+        Option \"XkbOptions\" \"compose:menu,rupeesign:4\"
+EndSection"
+                  ;; Disable DPMS / screen blanking matching the old 10-disable-dpms.conf
+                  "Section \"Extensions\"
+    Option      \"DPMS\" \"false\"
+EndSection
+
+Section \"ServerFlags\"
+	Option \"StandbyTime\" \"0\"
+	Option \"SuspendTime\" \"0\"
+	Option \"OffTime\" \"0\"
+	Option \"BlankTime\" \"0\"
+EndSection"))))
       (simple-service 'guix-artwork
                       profile-service-type
                       %base-packages-artwork)
