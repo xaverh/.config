@@ -588,6 +588,12 @@ Xft.lcdfilter: lcddefault
   </match>
 </fontconfig>"))
 
+;; Xmodmap (moved from ~/.Xmodmap)
+(define system-xmodmap
+  (plain-file "Xmodmap"
+    "add mod3 = Scroll_Lock
+"))
+
 ;; System xinitrc that loads the Xft resources then starts the session.
 ;; Used by startx/xinit when the user has no ~/.xinitrc.
 (define system-xinitrc
@@ -596,6 +602,10 @@ Xft.lcdfilter: lcddefault
 # Load system X resources (Xft etc.)
 if [ -r /etc/X11/Xresources ]; then
   xrdb -merge /etc/X11/Xresources
+fi
+# Apply system Xmodmap
+if [ -r /etc/X11/Xmodmap ]; then
+  xmodmap /etc/X11/Xmodmap 2>/dev/null || true
 fi
 # Start the requested client or fall back to fvwm3
 if [ $# -gt 0 ]; then
@@ -690,6 +700,7 @@ EndSection"))))
                       etc-service-type
                       `(("X11/Xresources" ,xft-resources)
                         ("fonts/conf.d/10-xft-equivalent.conf" ,fontconfig-xft-equivalent)
+                        ("X11/Xmodmap" ,system-xmodmap)
                         ("X11/xinit/xinitrc" ,system-xinitrc)))
 
       (simple-service 'guix-artwork
