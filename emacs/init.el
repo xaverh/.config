@@ -80,15 +80,6 @@
 (require 'which-key)
 (which-key-mode)
 
-(require 'package)
-
-;; Enable MELPA (GNU ELPA + NonGNU ELPA are already on by default)
-(add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
-(package-initialize)
-
-;; Optional: auto-install any missing package
-(setq use-package-always-ensure nil)
-
 ;; avy (from GNU ELPA)
 (use-package avy
   :bind ("C-:" . avy-goto-char))
