@@ -368,7 +368,7 @@ AddToFunc   StartFunction
 + I Module FvwmButtons Toolchest
 + I Module FvwmButtons -g 100x400-10+10 Launchers
 + I Test (Init) Exec xclock -digital -strftime "%Y.%m.%d, %H:%M.%S" -update 1 -bg gray -face "Helvetica 18:Bold:pixelsize=21" -geometry +0-0 &
-+ I Test (Init) Exec exec xsetroot -bitmap $HOME/.config/@backdrops/scatter.xbm -bg '#838a8a' -fg '#70aaaa' &
++ I Test (Init) Exec exec xsetroot -bitmap $HOME/.config/fvwm3/backdrops/scatter.xbm -bg '#838a8a' -fg '#70aaaa' &
 
 # ===========================================================================
 # Desktop launchers (right edge)
