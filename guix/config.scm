@@ -24,7 +24,8 @@
 (use-service-modules cups dbus desktop networking ssh sound xorg)
 
 ;; Set this to the hostname of the machine you are configuring.
-;; "azealia" = 2013 Mac Pro (gets broadcom-sta), "aaliyah" = other machine.
+;; "azealia" = 2013 Mac Pro (broadcom-sta, XFS root, swap)
+;; "aaliyah" = Dell Latitude 5320 (Btrfs root, no swap)
 (define this-hostname "azealia")
 
 
@@ -585,6 +586,9 @@ Terminal=false
   (packages (append (list (specification->package "alacritty")
                           (specification->package "alsa-utils")
                           (specification->package "emacs-lucid")
+                          (specification->package "emacs-meow")
+                          (specification->package "emacs-doric-themes")
+                          (specification->package "emacs-avy")
                           (specification->package "emacs-guix")
                           (specification->package "font-open-sans")
                           (specification->package "fvwm3")
@@ -608,6 +612,11 @@ Terminal=false
                     %base-packages))
   (services
     (cons*
+      (simple-service 'nonguix-substitutes guix-service-type
+                      (guix-extension
+                        (substitute-urls (list "https://substitutes.nonguix.org"))
+                        (authorized-keys (list (plain-file "non-guix.pub"
+                                 "(public-key (ecc (curve Ed25519) (q #C1FD53E5D4CE971933EC50C9F307AE2171A2D3B52C804642A7A35F84F3A4EA98#)))")))))
       (service startx-command-service-type
                (xorg-configuration
 		(keyboard-layout keyboard-layout)))
@@ -640,21 +649,33 @@ Terminal=false
               (targets (list "/boot/efi"))
               (keyboard-layout keyboard-layout)))
 
- (swap-devices (list (swap-space
-                      (target (uuid
-                               "c47cc434-f51a-47ee-8723-39bbf281a2e7")))))
+ (swap-devices
+  (if (string=? this-hostname "azealia")
+      (list (swap-space
+             (target (uuid "c47cc434-f51a-47ee-8723-39bbf281a2e7"))))
+      '()))
 
- ;; The list of file systems that get "mounted".  The unique
- ;; file system identifiers there ("UUIDs") can be obtained
- ;; by running 'blkid' in a terminal.
- (file-systems (cons* (file-system
-                       (mount-point "/boot/efi")
-                       (device (uuid "D11E-7442"
-                                     'fat32))
-                       (type "vfat"))
-                      (file-system
-                       (mount-point "/")
-                       (device (uuid
-                                "af8585c9-9c76-4268-84a1-2a26d89e0f52"
-                                'xfs))
-                       (type "xfs")) %base-file-systems)))
+ ;; File systems depend on the machine.
+ ;; azealia (2013 Mac Pro): XFS root + EFI
+ ;; aaliyah (Dell Latitude 5320): Btrfs root with subvolume + EFI
+ (file-systems
+  (if (string=? this-hostname "azealia")
+      (cons* (file-system
+              (mount-point "/boot/efi")
+              (device (uuid "D11E-7442" 'fat32))
+              (type "vfat"))
+             (file-system
+              (mount-point "/")
+              (device (uuid "af8585c9-9c76-4268-84a1-2a26d89e0f52" 'xfs))
+              (type "xfs"))
+             %base-file-systems)
+      (cons* (file-system
+              (mount-point "/")
+              (options "subvol=/@guix,compress=zstd:5")
+              (device (uuid "8627cce6-a6df-4f9d-ad38-4978b04d5716" 'btrfs))
+              (type "btrfs"))
+             (file-system
+              (mount-point "/boot/efi")
+              (device (uuid "A176-94B5" 'fat32))
+              (type "vfat"))
+             %base-file-systems))))
