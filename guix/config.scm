@@ -558,6 +558,19 @@ Terminal=false
       (description "Official Mozilla Firefox binary, patched with patchelf 0.19.")
       (license mpl2.0))))
 
+
+;; Xft resources (moved from .Xdefaults).  Installed to /etc/X11/Xresources.
+;; Load with: xrdb -merge /etc/X11/Xresources
+(define xft-resources
+  (plain-file "xft-resources"
+    "Xft.hinting: true
+Xft.autohint: false
+Xft.hintstyle: hintslight
+Xft.antialias: true
+Xft.rgba: none
+Xft.lcdfilter: lcddefault
+"))
+
 (operating-system
   (kernel linux)
   (initrd microcode-initrd)
@@ -639,6 +652,9 @@ Section \"ServerFlags\"
 	Option \"OffTime\" \"0\"
 	Option \"BlankTime\" \"0\"
 EndSection"))))
+      (simple-service 'xft-resources
+                      etc-service-type
+                      `(("X11/Xresources" ,xft-resources)))
       (simple-service 'guix-artwork
                       profile-service-type
                       %base-packages-artwork)
