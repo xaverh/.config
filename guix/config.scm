@@ -26,7 +26,7 @@
 ;; Set this to the hostname of the machine you are configuring.
 ;; "azealia" = 2013 Mac Pro (broadcom-sta, XFS root, swap)
 ;; "aaliyah" = Dell Latitude 5320 (Btrfs root, no swap)
-(define this-hostname "azealia")
+(define this-hostname "aaliyah")
 
 
 (define linux
@@ -432,7 +432,7 @@ MICROCODE-PACKAGES."
          (gsettings-desktop-schemas (@@ (gnu packages gnome) gsettings-desktop-schemas)))
     (package
       (name "firefox-bin")
-      (version "161.0.1")
+      (version "162.0")
       (source
        (origin
          (method url-fetch)
@@ -440,7 +440,7 @@ MICROCODE-PACKAGES."
                              version "/linux-x86_64/en-US/firefox-"
                              version ".tar.xz"))
          (sha256
-          (base32 "1sciby7imjrqp44zd8hnabrx79kl7bp2sqrxi5rjnpbybmpb78ly"))))
+          (base32 "00vwfjhva850wf8il33cqzpih7nc7wf73z0bd1wycaialjr1bl1w"))))
       (build-system trivial-build-system)
       (arguments
        (list
