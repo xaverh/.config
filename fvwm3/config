@@ -72,6 +72,7 @@ Style * ResizeOpaque, \
 	!FPClickRaisesUnfocused, \
 	FPClickDecorRaisesFocused, \
 	FPClickDecorRaisesUnfocused, \
+	FPAllowRaiseClickFunction, \
 	FPPassRaiseClick, \
 	!FPGrabFocusTransient, \
 	FPReleaseFocusTransient, \
@@ -308,9 +309,10 @@ Mouse 0 1 A Menu Window-Ops2 Close
 Mouse 0 2 A Maximize
 Mouse 0 4 A Iconify
 
-# Plain left-click on frame/title: raise + move/resize (no modifier, works on lower windows)
-Mouse 1 FS A Resize-or-Raise
-Mouse 1 T  A Maximize-or-Move
+# Plain left-click (no modifier) on frame/title: raise + move/resize
+# Works on lower windows thanks to FPAllowRaiseClickFunction
+Mouse 1 FS N Resize-or-Raise
+Mouse 1 T  N Maximize-or-Move
 Mouse 1 I  A Iconify off
 Mouse 2 FST A Menu Window-Ops2 Nop
 Mouse 3 TSIF A RaiseLower
