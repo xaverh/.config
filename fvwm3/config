@@ -72,6 +72,7 @@ Style * ResizeOpaque, \
 	!FPClickRaisesUnfocused, \
 	FPClickDecorRaisesFocused, \
 	FPClickDecorRaisesUnfocused, \
+	FPPassRaiseClick, \
 	!FPGrabFocusTransient, \
 	FPReleaseFocusTransient, \
 	Colorset 1, \
@@ -119,21 +120,25 @@ ButtonStyle 4 AllDown Vector 9 \
 MenuStyle Mwm
 MenuStyle * MenuColorset 11
 
+# IRIX-style: plain left-click on frame/title raises, drag moves/resizes
+# (works even on lower windows; no modifier required)
 AddToFunc Resize-or-Raise
 + I Raise
++ I Focus
 + M Resize
 + D Lower
 
 AddToFunc Resize-or-Raise2
-+ M Raise
++ I Raise
 + M Resize
 + D Lower
 
 AddToFunc Maximize-or-Move
-+ D Maximize
 + I Raise
-+ C Focus
++ I Focus
 + M Move
++ D Maximize
++ C Focus
 
 # Super+hjkl scrolls the viewport and tries to keep focus on a window
 DestroyFunc ScrollAndRefocus
@@ -303,6 +308,7 @@ Mouse 0 1 A Menu Window-Ops2 Close
 Mouse 0 2 A Maximize
 Mouse 0 4 A Iconify
 
+# Plain left-click on frame/title: raise + move/resize (no modifier, works on lower windows)
 Mouse 1 FS A Resize-or-Raise
 Mouse 1 T  A Maximize-or-Move
 Mouse 1 I  A Iconify off
@@ -314,7 +320,7 @@ Mouse 6  R A Scroll +2 0
 Mouse 7  R A Scroll -2 0
 Mouse 10 R A Scroll reverse
 
-# Super+drag
+# Super+drag (optional convenience on client area)
 Mouse 1 W 4  DragNMoveWithRaise
 Mouse 1 W C4 DragNMoveWithoutRaise
 Mouse 3 W 4  DragNSize
