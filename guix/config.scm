@@ -566,7 +566,7 @@ Terminal=false
     (version "2.2.0")
     (source (origin
               (method url-fetch)
-              (uri "https://s3.ca-central-1.amazonaws.com/cdn.maxxinteractive.com/maxx-desktop-installer/MaXX-Desktop-v2.2.0-LINUX-x86_64-tar.gz")
+              (uri (string-append "https://s3.ca-central-1.amazonaws.com/cdn.maxxinteractive.com/maxx-desktop-installer/MaXX-Desktop-v" version "-LINUX-x86_64-tar.gz"))
               (sha256
                (base32 "lclveogo5l75c24fx72wt46ktijcpov3lm5vqtblly7mduolwfla"))))
     (build-system copy-build-system)
