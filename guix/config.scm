@@ -602,6 +602,7 @@ Xft.hintstyle: hintslight
 Xft.antialias: true
 Xft.rgba: none
 Xft.lcdfilter: lcddefault
+Xcursor.theme: redSGI
 "))
 
 ;; Equivalent Fontconfig settings (applied system-wide via /etc/fonts/conf.d/)
@@ -758,7 +759,8 @@ EndSection"))))
       (service alsa-service-type)
       (simple-service 'mozilla-system-env
 		      session-environment-service-type
-		      '(("MOZ_LEGACY_PROFILES" . "1"))) ; prevent firefox from creating new profiles after udpates
+		      '(("MOZ_LEGACY_PROFILES" . "1") ; prevent firefox from creating new profiles after updates
+                        ("XCURSOR_THEME" . "redSGI")))
       %base-services))
  (bootloader (bootloader-configuration
               (bootloader grub-efi-bootloader)
