@@ -66,8 +66,12 @@ Style * ResizeOpaque, \
 	EdgeMoveResistance 2, \
 	EdgeMoveDelay 128, \
 	EdgeResizeDelay -1, \
-	ClickToFocus, \
-	FPFocusByFunctionWarpPointer, \
+	FocusFollowsMouse, \
+	MouseFocusClickRaisesOff, \
+	!FPClickRaisesFocused, \
+	!FPClickRaisesUnfocused, \
+	FPClickDecorRaisesFocused, \
+	FPClickDecorRaisesUnfocused, \
 	!FPGrabFocusTransient, \
 	FPReleaseFocusTransient, \
 	Colorset 1, \
@@ -328,7 +332,7 @@ Key Right A 4 Scroll +100 0
 
 # Ctrl+Super+Left/Right: desks 0-2
 Key Left  A C4 GotoDesk -1 0 2
-Key Right A C4 GotoDesk  1 0 2
+Key Right A 4 GotoDesk  1 0 2
 
 # Alt-Tab window list
 Key Tab A M WindowList Root c c NoDeskSort, SelectOnRelease Alt_L, CurrentAtEnd, IconifiedAtEnd
