@@ -203,14 +203,7 @@
 
 
 (custom-set-faces
- ;; default / basic
- '(default
-   ((((type tty) (min-colors 256) (background dark))
-     (:background "color-0" :foreground "color-15"))
-    (((background dark))
-     (:background "#000000" :foreground "#ffffff"))
-    (((background light))
-     (:background "#ffffff" :foreground "#000000"))))
+ '(default ((t (:height 143 :family "Monaspace Neon Var"))))
  '(fringe
    ((((type tty) (min-colors 256) (background dark))
      (:background "color-0"))
