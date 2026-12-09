@@ -66,8 +66,12 @@ Style * ResizeOpaque, \
 	EdgeMoveResistance 2, \
 	EdgeMoveDelay 128, \
 	EdgeResizeDelay -1, \
-	ClickToFocus, \
-	FPFocusByFunctionWarpPointer, \
+	FocusFollowsMouse, \
+	MouseFocusClickRaisesOff, \
+	!FPClickRaisesFocused, \
+	!FPClickRaisesUnfocused, \
+	FPClickDecorRaisesFocused, \
+	FPClickDecorRaisesUnfocused, \
 	!FPGrabFocusTransient, \
 	FPReleaseFocusTransient, \
 	Colorset 1, \

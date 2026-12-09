@@ -559,6 +559,38 @@ Terminal=false
       (license mpl2.0))))
 
 
+;; redSGI cursor theme extracted from MaXX Interactive Desktop 2.2.0
+(define redsgi-cursors
+  (package
+    (name "redsgi-cursors")
+    (version "2.2.0")
+    (source (origin
+              (method url-fetch)
+              (uri (string-append "https://s3.ca-central-1.amazonaws.com/cdn.maxxinteractive.com/maxx-desktop-installer/MaXX-Desktop-v" version "-LINUX-x86_64-tar.gz"))
+              (sha256
+               (base32 "lclveogo5l75c24fx72wt46ktijcpov3lm5vqtblly7mduolwfla"))))
+    (build-system copy-build-system)
+    (arguments
+     (list
+      #:install-plan
+      #~'(("redSGI" "share/icons/redSGI"))
+      #:phases
+      #~(modify-phases %standard-phases
+          (replace 'unpack
+            (lambda _
+              ;; Extract only the redSGI cursor theme from the large tarball
+              (invoke "tar" "xf" #$source
+                      "--strip-components=3"
+                      "MaXX/share/icons/redSGI"))))))
+    (native-inputs (list tar gzip))
+    (home-page "https://docs.maxxinteractive.com/")
+    (synopsis "redSGI cursor theme from MaXX Interactive Desktop")
+    (description
+     "The redSGI Xcursor theme (classic SGI-style red cursors) extracted from
+the MaXX Interactive Desktop 2.2.0 distribution.")
+    (license nonfree)))
+
+
 ;; Xft resources (moved from .Xdefaults).
 ;; Installed to /etc/X11/Xresources and automatically loaded by the system
 ;; xinitrc below (used when the user has no ~/.xinitrc).
@@ -570,6 +602,7 @@ Xft.hintstyle: hintslight
 Xft.antialias: true
 Xft.rgba: none
 Xft.lcdfilter: lcddefault
+Xcursor.theme: redSGI
 "))
 
 ;; Equivalent Fontconfig settings (applied system-wide via /etc/fonts/conf.d/)
@@ -650,6 +683,7 @@ fi
                           (specification->package "git")
                           (specification->package "htop")
                           firefox-bin
+                          redsgi-cursors
                           (specification->package "nnn")
                           (specification->package "openssh")
                           (specification->package "ratpoison")
@@ -725,7 +759,8 @@ EndSection"))))
       (service alsa-service-type)
       (simple-service 'mozilla-system-env
 		      session-environment-service-type
-		      '(("MOZ_LEGACY_PROFILES" . "1"))) ; prevent firefox from creating new profiles after udpates
+		      '(("MOZ_LEGACY_PROFILES" . "1") ; prevent firefox from creating new profiles after updates
+                        ("XCURSOR_THEME" . "redSGI")))
       %base-services))
  (bootloader (bootloader-configuration
               (bootloader grub-efi-bootloader)
