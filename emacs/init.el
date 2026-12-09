@@ -196,7 +196,8 @@
 ;;  '(show-paren-match ((t (:foreground "green" :weight bold))))
 ;;  '(show-paren-mismatch ((t (:foreground "red" :weight bold))))
 ;;  '(tab-bar-tab ((((background dark)) (:background "#49483E" :foreground "#D0D0D0" :inherit bold :box (:line-width (1 . 1) :style released-button))) (((background light)) (:background "#d0d0d0" :foreground "#005f87" :inherit bold :box (:line-width (1 . 1) :style released-button))) (((class color) (min-colors 256) (background dark)) (:background "color-237" :foreground "color-252" :inherit bold :box (:line-width (1 . 1) :style released-button))) (((class color) (min-colors 256) (background light)) (:background "color-252" :foreground "color-24" :inherit bold :box (:line-width (1 . 1) :style released-button)))))
-;;  '(tab-bar-tab-inactive ((((background dark)) (:background "#121212" :foreground "#949494" :inherit tab-bar-tab)) (((background light)) (:background "#f5f5f5" :foreground "#4e4e4e" :inherit tab-bar-tab)) (((class color) (min-colors 256) (background dark)) (:background "color-233" :foreground "color-246" :inherit tab-bar-tab)) (((class color) (min-colors 256) (background light)) (:background "color-231" :foreground "color-239" :inherit tab-bar-tab))))
+;;  '(tab-bar-tab-inactive ((((background dark)) (:background "#1c1c1c" :foreground "#949494")) (((background light)) (:background "#eaeaea" :foreground "#4e4e4e")) (((class color) (min-colors 256) (background dark)) (:background "color-234" :foreground "color-246")) (((class color) (min-colors 256) (background light)) (:background "color-255" :foreground "color-239"))))
+;;  '(tab-line ((((background dark)) (:background "#1c1c1c" :foreground "#949494")) (((background light)) (:background "#eaeaea" :foreground "#4e4e4e")) (((class color) (min-colors 256) (background dark)) (:background "color-234" :foreground "color-246")) (((class color) (min-colors 256) (background light)) (:background "color-255" :foreground "color-239"))))
 ;;  '(tooltip ((((background dark)) (:foreground "#767676" :background "#262626")) (((background light)) (:foreground "#6a6a6a" :background "#e4e4e4")) (((class color) (min-colors 256) (background dark)) (:foreground "color-243" :background "color-235")) (((class color) (min-colors 256) (background light)) (:foreground "color-242" :background "color-254"))))
 ;;  '(trailing-whitespace ((((background dark)) (:background "#D70000")) (((background light)) (:background "#d70000")) (((class color) (min-colors 256) (background dark)) (:background "color-160")) (((class color) (min-colors 256) (background light)) (:background "color-160"))))
 ;;  '(variable-pitch ((((type w32)) (:foundry "outline" :family "Arial")) (t (:family "Sans Serif")))))
@@ -408,12 +409,30 @@
      (:background "#efefef" :foreground "#888888" :italic t))))
 
  ;; git-gutter / diff-hl
- '(git-gutter:modified ((t (:background "color-214" :foreground "color-214"))))
- '(git-gutter:added ((t (:background "color-10" :foreground "color-10"))))
- '(git-gutter:deleted ((t (:background "color-9" :foreground "color-9"))))
- '(diff-hl-change ((t (:background "color-214" :foreground "color-214"))))
- '(diff-hl-insert ((t (:background "color-10" :foreground "color-10"))))
- '(diff-hl-delete ((t (:background "color-9" :foreground "color-9"))))
+ '(git-gutter:modified
+   ((((type tty) (min-colors 256) (background dark))
+     (:background "color-214" :foreground "color-214"))
+    (t (:background "#fda50f" :foreground "#fda50f"))))
+ '(git-gutter:added
+   ((((type tty) (min-colors 256) (background dark))
+     (:background "color-10" :foreground "color-10"))
+    (t (:background "#00ff00" :foreground "#00ff00"))))
+ '(git-gutter:deleted
+   ((((type tty) (min-colors 256) (background dark))
+     (:background "color-9" :foreground "color-9"))
+    (t (:background "#ff0000" :foreground "#ff0000"))))
+ '(diff-hl-change
+   ((((type tty) (min-colors 256) (background dark))
+     (:background "color-214" :foreground "color-214"))
+    (t (:background "#fda50f" :foreground "#fda50f"))))
+ '(diff-hl-insert
+   ((((type tty) (min-colors 256) (background dark))
+     (:background "color-10" :foreground "color-10"))
+    (t (:background "#00ff00" :foreground "#00ff00"))))
+ '(diff-hl-delete
+   ((((type tty) (min-colors 256) (background dark))
+     (:background "color-9" :foreground "color-9"))
+    (t (:background "#ff0000" :foreground "#ff0000"))))
 
  ;; hl-line
  '(hl-line
@@ -474,8 +493,14 @@
      (:foreground "#aaaaaa"))
     (((background light))
      (:foreground "#888888"))))
- '(org-todo ((t (:bold t :foreground "color-214"))))
- '(org-done ((t (:bold t :foreground "color-10"))))
+ '(org-todo
+   ((((type tty) (min-colors 256) (background dark))
+     (:bold t :foreground "color-214"))
+    (t (:bold t :foreground "#fda50f"))))
+ '(org-done
+   ((((type tty) (min-colors 256) (background dark))
+     (:bold t :foreground "color-10"))
+    (t (:bold t :foreground "#00ff00"))))
  '(org-headline-done
    ((((type tty) (min-colors 256) (background dark))
      (:bold t :foreground "color-15"))
