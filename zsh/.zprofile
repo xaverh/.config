@@ -4,7 +4,7 @@ export npm_config_userconfig="$XDG_CONFIG_HOME/npmrc"
 export npm_config_prefix="$NPMPATH"
 export npm_config_cache="$XDG_CACHE_HOME/npm"
 export NODE_REPL_HISTORY="$XDG_CACHE_HOME/node_repl_history"
-export EDITOR="/usr/bin/emacsclient -c -a ''"
+export EDITOR="`which emacsclient` -c -alternative-editor="
 export PAGER=less
 #export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR}/ssh-agent.socket"
 export MAN_POSIXLY_CORRECT=1
