@@ -318,8 +318,8 @@ Mouse 2 FST A Menu Window-Ops2 Nop
 Mouse 3 TSIF A RaiseLower
 
 # Wheel on root scrolls pages
-Mouse 6  R A Scroll +2 0
-Mouse 7  R A Scroll -2 0
+Mouse 6  R A Scroll -2 0
+Mouse 7  R A Scroll +2 0
 Mouse 10 R A Scroll reverse
 
 # Super+drag (optional convenience on client area)
