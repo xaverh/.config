@@ -50,15 +50,12 @@
   (require 'meow)
   (setq meow-cheatsheet-layout meow-cheatsheet-layout-qwerty)
 
-  ;; 1. Motion state (for special modes like dired, help, etc.)
   (meow-motion-define-key
    '("j" . meow-next)
    '("k" . meow-prev)
    '("<escape>" . ignore))
 
-  ;; 2. Leader keybindings (SPC)
   (meow-leader-define-key
-   ;; Use SPC (0-9) for digit arguments
    '("1" . meow-digit-argument)
    '("2" . meow-digit-argument)
    '("3" . meow-digit-argument)
@@ -72,7 +69,6 @@
    '("/" . meow-keypad-describe-key)
    '("?" . meow-cheatsheet))
 
-  ;; 3. Normal state keybindings
   (meow-normal-define-key
    '("0" . meow-expand-0)
    '("9" . meow-expand-9)
@@ -134,9 +130,10 @@
    '("Y" . meow-sync-grab)
    '("z" . meow-pop-selection)
    '("'" . repeat)
+   '("<" . beginning-of-buffer)
+   '(">" . end-of-buffer)
    '("<escape>" . ignore))
 
-  ;; Enable Meow globally once all bindings are registered
   (meow-global-mode 1))
 
 (elpaca (meow-tree-sitter :host github :repo "skissue/meow-tree-sitter")
@@ -144,324 +141,82 @@
   (meow-tree-sitter-register-defaults))
 
 (custom-set-faces
- ;; default / basic
- '(default
-   ((((type tty) (min-colors 256) (background dark))
-     (:background "color-0" :foreground "color-15"))
-    (((background dark))
-     (:background "#000000" :foreground "#ffffff"))
-    (((background light))
-     (:background "#ffffff" :foreground "#000000"))))
- '(fringe
-   ((((type tty) (min-colors 256) (background dark))
-     (:background "color-0"))
-    (((background dark))
-     (:background "#000000"))
-    (((background light))
-     (:background "#ffffff"))))
- '(region
-   ((((type tty) (min-colors 256) (background dark))
-     (:background "color-214" :foreground "color-15"))
-    (((background dark))
-     (:background "#fda50f" :foreground "#ffffff"))
-    (((background light))
-     (:background "#fda50f" :foreground "#000000"))))
- '(show-paren-match
-   ((((type tty) (min-colors 256) (background dark))
-     (:background "color-0" :foreground "color-10" :bold t))
-    (((background dark))
-     (:background "#000000" :foreground "#00ff00" :bold t))
-    (((background light))
-     (:background "#ffffff" :foreground "#00ff00" :bold t))))
- '(show-paren-mismatch
-   ((((type tty) (min-colors 256) (background dark))
-     (:background "color-0" :foreground "color-9" :bold t))
-    (((background dark))
-     (:background "#000000" :foreground "#ff0000" :bold t))
-    (((background light))
-     (:background "#ffffff" :foreground "#ff0000" :bold t))))
- '(minibuffer-prompt
-   ((((type tty) (min-colors 256) (background dark))
-     (:weight bold :foreground "color-15"))
-    (((background dark))
-     (:weight bold :foreground "#ffffff"))
-    (((background light))
-     (:weight bold :foreground "#000000"))))
- '(isearch
-   ((((type tty) (min-colors 256) (background dark))
-     (:background "color-248" :foreground "color-15" :bold t))
-    (((background dark))
-     (:background "#aaaaaa" :foreground "#ffffff" :bold t))
-    (((background light))
-     (:background "#888888" :foreground "#000000" :bold t))))
- '(lazy-highlight
-   ((((type tty) (min-colors 256) (background dark))
-     (:background "color-241" :foreground "color-15"))
-    (((background dark))
-     (:background "#666666" :foreground "#ffffff"))
-    (((background light))
-     (:background "#dddddd" :foreground "#000000"))))
- '(link ((t (:underline t))))
-
- ;; mode line
- '(mode-line
-   ((((type tty) (min-colors 256) (background dark))
-     (:box (:line-width -1 :color "color-241")
-           :background "color-235" :foreground "color-15"))
-    (((background dark))
-     (:box (:line-width -1 :color "#666666")
-           :background "#222222" :foreground "#ffffff"))
-    (((background light))
-     (:box (:line-width -1 :color "#dddddd")
-           :background "#efefef" :foreground "#000000"))))
- '(mode-line-inactive
-   ((((type tty) (min-colors 256) (background dark))
-     (:box (:line-width -1 :color "color-241")
-           :background "color-0" :foreground "color-241"))
-    (((background dark))
-     (:box (:line-width -1 :color "#666666")
-           :background "#000000" :foreground "#666666"))
-    (((background light))
-     (:box (:line-width -1 :color "#dddddd")
-           :background "#ffffff" :foreground "#dddddd"))))
-
- ;; font-lock
- '(font-lock-keyword-face ((t (:bold t))))
- '(font-lock-function-name-face ((t (:bold t))))
- '(font-lock-variable-name-face
-   ((((type tty) (min-colors 256) (background dark))
-     (:foreground "color-15" :italic t))
-    (((background dark))
-     (:foreground "#ffffff" :italic t))
-    (((background light))
-     (:foreground "#000000" :italic t))))
- '(font-lock-warning-face
-   ((((type tty) (min-colors 256) (background dark))
-     (:foreground "color-15" :underline (:color "color-9" :style wave)))
-    (((background dark))
-     (:foreground "#ffffff" :underline (:color "#ff0000" :style wave)))
-    (((background light))
-     (:foreground "#000000" :underline (:color "#ff0000" :style wave)))))
- '(font-lock-builtin-face ((t (:bold t))))
- '(font-lock-constant-face ((t (:bold t :italic t))))
- '(font-lock-type-face ((t (:italic t))))
- '(font-lock-preprocessor-face ((t (:italic t))))
- '(font-lock-comment-face
-   ((((type tty) (min-colors 256) (background dark))
-     (:foreground "color-248" :italic t))
-    (((background dark))
-     (:foreground "#aaaaaa" :italic t))
-    (((background light))
-     (:foreground "#888888" :italic t))))
- '(font-lock-string-face
-   ((((type tty) (min-colors 256) (background dark))
-     (:foreground "color-248"))
-    (((background dark))
-     (:foreground "#a7bca4"))
-    (((background light))
-     (:foreground "#3c5e2b"))))
- '(font-lock-doc-face ((t (:inherit font-lock-comment-face))))
- '(line-number
-   ((((type tty) (min-colors 256) (background dark))
-     (:foreground "color-241"))
-    (((background dark))
-     (:foreground "#666666"))
-    (((background light))
-     (:foreground "#dddddd"))))
- '(linum ((t (:inherit line-number))))
- '(vertical-border
-   ((((type tty) (min-colors 256) (background dark))
-     (:foreground "color-241"))
-    (((background dark))
-     (:foreground "#666666"))
-    (((background light))
-     (:foreground "#dddddd"))))
-
- ;; eshell
- '(eshell-prompt
-   ((((type tty) (min-colors 256) (background dark))
-     (:foreground "color-15" :bold t))
-    (((background dark))
-     (:foreground "#ffffff" :bold t))
-    (((background light))
-     (:foreground "#000000" :bold t))))
- '(eshell-ls-directory
-   ((((type tty) (min-colors 256) (background dark))
-     (:foreground "color-15" :bold t))
-    (((background dark))
-     (:foreground "#ffffff" :bold t))
-    (((background light))
-     (:foreground "#000000" :bold t))))
+ ;; custom-set-faces was added by Custom.
+ ;; If you edit it by hand, you could mess it up, so be careful.
+ ;; Your init file should contain only one such instance.
+ ;; If there is more than one, they won't work right.
+ '(default ((t (:slant normal :weight regular :height 143 :width normal :foundry "outline" :family "Comic Code"))))
+ '(company-scrollbar-bg ((((type tty) (min-colors 256) (background dark)) (:background "color-241")) (((background dark)) (:background "#666666")) (((background light)) (:background "#dddddd"))))
+ '(company-scrollbar-fg ((((type tty) (min-colors 256) (background dark)) (:background "color-248")) (((background dark)) (:background "#aaaaaa")) (((background light)) (:background "#888888"))))
+ '(company-tooltip ((((type tty) (min-colors 256) (background dark)) (:background "color-235" :foreground "color-15")) (((background dark)) (:background "#222222" :foreground "#ffffff")) (((background light)) (:background "#efefef" :foreground "#000000"))))
+ '(company-tooltip-annotation ((((type tty) (min-colors 256) (background dark)) (:background "color-235" :foreground "color-248" :italic t)) (((background dark)) (:background "#222222" :foreground "#aaaaaa" :italic t)) (((background light)) (:background "#efefef" :foreground "#888888" :italic t))))
+ '(company-tooltip-annotation-selection ((((type tty) (min-colors 256) (background dark)) (:background "color-241" :foreground "color-15" :italic t)) (((background dark)) (:background "#666666" :foreground "#ffffff" :italic t)) (((background light)) (:background "#dddddd" :foreground "#000000" :italic t))))
+ '(company-tooltip-common ((t (:bold t))))
+ '(company-tooltip-common-selection ((t (:bold t))))
+ '(company-tooltip-selection ((((type tty) (min-colors 256) (background dark)) (:background "color-241" :foreground "color-15")) (((background dark)) (:background "#666666" :foreground "#ffffff")) (((background light)) (:background "#dddddd" :foreground "#000000"))))
+ '(completions-common-part ((t (:bold t :underline t))))
+ '(diff-hl-change ((((type tty) (min-colors 256) (background dark)) (:background "color-214" :foreground "color-214")) (t (:background "#fda50f" :foreground "#fda50f"))))
+ '(diff-hl-delete ((((type tty) (min-colors 256) (background dark)) (:background "color-9" :foreground "color-9")) (t (:background "#ff0000" :foreground "#ff0000"))))
+ '(diff-hl-insert ((((type tty) (min-colors 256) (background dark)) (:background "color-10" :foreground "color-10")) (t (:background "#00ff00" :foreground "#00ff00"))))
  '(eshell-ls-archive ((t (:inherit eshell-ls-unreadable))))
  '(eshell-ls-backup ((t (:inherit eshell-ls-unreadable))))
  '(eshell-ls-clutter ((t (:inherit eshell-ls-unreadable))))
+ '(eshell-ls-directory ((((type tty) (min-colors 256) (background dark)) (:foreground "color-15" :bold t)) (((background dark)) (:foreground "#ffffff" :bold t)) (((background light)) (:foreground "#000000" :bold t))))
  '(eshell-ls-executable ((t (:inherit eshell-ls-unreadable))))
  '(eshell-ls-missing ((t (:inherit eshell-ls-unreadable))))
  '(eshell-ls-product ((t (:inherit eshell-ls-unreadable))))
  '(eshell-ls-readonly ((t (:inherit eshell-ls-unreadable))))
  '(eshell-ls-special ((t (:inherit eshell-ls-unreadable))))
  '(eshell-ls-symlink ((t (:inherit eshell-ls-unreadable))))
-
- ;; company
- '(company-tooltip
-   ((((type tty) (min-colors 256) (background dark))
-     (:background "color-235" :foreground "color-15"))
-    (((background dark))
-     (:background "#222222" :foreground "#ffffff"))
-    (((background light))
-     (:background "#efefef" :foreground "#000000"))))
- '(company-tooltip-selection
-   ((((type tty) (min-colors 256) (background dark))
-     (:background "color-241" :foreground "color-15"))
-    (((background dark))
-     (:background "#666666" :foreground "#ffffff"))
-    (((background light))
-     (:background "#dddddd" :foreground "#000000"))))
- '(company-tooltip-common ((t (:bold t))))
- '(company-tooltip-common-selection ((t (:bold t))))
- '(company-scrollbar-bg
-   ((((type tty) (min-colors 256) (background dark))
-     (:background "color-241"))
-    (((background dark))
-     (:background "#666666"))
-    (((background light))
-     (:background "#dddddd"))))
- '(company-scrollbar-fg
-   ((((type tty) (min-colors 256) (background dark))
-     (:background "color-248"))
-    (((background dark))
-     (:background "#aaaaaa"))
-    (((background light))
-     (:background "#888888"))))
- '(company-tooltip-annotation-selection
-   ((((type tty) (min-colors 256) (background dark))
-     (:background "color-241" :foreground "color-15" :italic t))
-    (((background dark))
-     (:background "#666666" :foreground "#ffffff" :italic t))
-    (((background light))
-     (:background "#dddddd" :foreground "#000000" :italic t))))
- '(company-tooltip-annotation
-   ((((type tty) (min-colors 256) (background dark))
-     (:background "color-235" :foreground "color-248" :italic t))
-    (((background dark))
-     (:background "#222222" :foreground "#aaaaaa" :italic t))
-    (((background light))
-     (:background "#efefef" :foreground "#888888" :italic t))))
-
- ;; git-gutter / diff-hl
- '(git-gutter:modified
-   ((((type tty) (min-colors 256) (background dark))
-     (:background "color-214" :foreground "color-214"))
-    (t (:background "#fda50f" :foreground "#fda50f"))))
- '(git-gutter:added
-   ((((type tty) (min-colors 256) (background dark))
-     (:background "color-10" :foreground "color-10"))
-    (t (:background "#00ff00" :foreground "#00ff00"))))
- '(git-gutter:deleted
-   ((((type tty) (min-colors 256) (background dark))
-     (:background "color-9" :foreground "color-9"))
-    (t (:background "#ff0000" :foreground "#ff0000"))))
- '(diff-hl-change
-   ((((type tty) (min-colors 256) (background dark))
-     (:background "color-214" :foreground "color-214"))
-    (t (:background "#fda50f" :foreground "#fda50f"))))
- '(diff-hl-insert
-   ((((type tty) (min-colors 256) (background dark))
-     (:background "color-10" :foreground "color-10"))
-    (t (:background "#00ff00" :foreground "#00ff00"))))
- '(diff-hl-delete
-   ((((type tty) (min-colors 256) (background dark))
-     (:background "color-9" :foreground "color-9"))
-    (t (:background "#ff0000" :foreground "#ff0000"))))
-
- ;; hl-line
- '(hl-line
-   ((((type tty) (min-colors 256) (background dark))
-     (:background "color-235"))
-    (((background dark))
-     (:background "#222222"))
-    (((background light))
-     (:background "#efefef"))))
+ '(eshell-prompt ((((type tty) (min-colors 256) (background dark)) (:foreground "color-15" :bold t)) (((background dark)) (:foreground "#ffffff" :bold t)) (((background light)) (:foreground "#000000" :bold t))))
+ '(font-lock-builtin-face ((t (:bold t))))
+ '(font-lock-comment-face ((((type tty) (min-colors 256) (background dark)) (:foreground "color-248" :italic t)) (((background dark)) (:foreground "#aaaaaa" :italic t)) (((background light)) (:foreground "#888888" :italic t))))
+ '(font-lock-constant-face ((t (:bold t :italic t))))
+ '(font-lock-doc-face ((t (:inherit font-lock-comment-face))))
+ '(font-lock-function-name-face ((t (:bold t))))
+ '(font-lock-keyword-face ((t (:bold t))))
+ '(font-lock-preprocessor-face ((t (:italic t))))
+ '(font-lock-string-face ((((type tty) (min-colors 256) (background dark)) (:foreground "color-248")) (((background dark)) (:foreground "#a7bca4")) (((background light)) (:foreground "#3c5e2b"))))
+ '(font-lock-type-face ((t (:italic t))))
+ '(font-lock-variable-name-face ((((type tty) (min-colors 256) (background dark)) (:foreground "color-15" :italic t)) (((background dark)) (:foreground "#ffffff" :italic t)) (((background light)) (:foreground "#000000" :italic t))))
+ '(font-lock-warning-face ((((type tty) (min-colors 256) (background dark)) (:foreground "color-15" :underline (:color "color-9" :style wave))) (((background dark)) (:foreground "#ffffff" :underline (:color "#ff0000" :style wave))) (((background light)) (:foreground "#000000" :underline (:color "#ff0000" :style wave)))))
+ '(fringe ((((type tty) (min-colors 256) (background dark)) (:background "color-0")) (((background dark)) (:background "#000000")) (((background light)) (:background "#ffffff"))))
+ '(git-gutter:added ((((type tty) (min-colors 256) (background dark)) (:background "color-10" :foreground "color-10")) (t (:background "#00ff00" :foreground "#00ff00"))))
+ '(git-gutter:deleted ((((type tty) (min-colors 256) (background dark)) (:background "color-9" :foreground "color-9")) (t (:background "#ff0000" :foreground "#ff0000"))))
+ '(git-gutter:modified ((((type tty) (min-colors 256) (background dark)) (:background "color-214" :foreground "color-214")) (t (:background "#fda50f" :foreground "#fda50f"))))
  '(highlight-current-line-face ((t (:inherit hl-line))))
-
- ;; ido
+ '(hl-line ((((type tty) (min-colors 256) (background dark)) (:background "color-235")) (((background dark)) (:background "#222222")) (((background light)) (:background "#efefef"))))
  '(ido-first-match ((t (:bold t))))
  '(ido-only-match ((t (:bold t))))
  '(ido-subdir ((t (:italic t))))
- '(ido-virtual
-   ((((type tty) (min-colors 256) (background dark))
-     (:foreground "color-248"))
-    (((background dark))
-     (:foreground "#aaaaaa"))
-    (((background light))
-     (:foreground "#888888"))))
  '(ido-vertical-match-face ((t (:bold t :italic nil))))
-
- ;; org
- '(org-document-title
-   ((((type tty) (min-colors 256) (background dark))
-     (:foreground "color-15"))
-    (((background dark))
-     (:foreground "#ffffff"))
-    (((background light))
-     (:foreground "#000000"))))
- '(org-drawer
-   ((((type tty) (min-colors 256) (background dark))
-     (:foreground "color-248"))
-    (((background dark))
-     (:foreground "#aaaaaa"))
-    (((background light))
-     (:foreground "#888888"))))
- '(org-special-keyword
-   ((((type tty) (min-colors 256) (background dark))
-     (:bold t :foreground "color-248"))
-    (((background dark))
-     (:bold t :foreground "#aaaaaa"))
-    (((background light))
-     (:bold t :foreground "#888888"))))
- '(org-property-value
-   ((((type tty) (min-colors 256) (background dark))
-     (:italic t :foreground "color-248"))
-    (((background dark))
-     (:italic t :foreground "#aaaaaa"))
-    (((background light))
-     (:italic t :foreground "#888888"))))
- '(org-table
-   ((((type tty) (min-colors 256) (background dark))
-     (:foreground "color-248"))
-    (((background dark))
-     (:foreground "#aaaaaa"))
-    (((background light))
-     (:foreground "#888888"))))
- '(org-todo
-   ((((type tty) (min-colors 256) (background dark))
-     (:bold t :foreground "color-214"))
-    (t (:bold t :foreground "#fda50f"))))
- '(org-done
-   ((((type tty) (min-colors 256) (background dark))
-     (:bold t :foreground "color-10"))
-    (t (:bold t :foreground "#00ff00"))))
- '(org-headline-done
-   ((((type tty) (min-colors 256) (background dark))
-     (:bold t :foreground "color-15"))
-    (((background dark))
-     (:bold t :foreground "#ffffff"))
-    (((background light))
-     (:bold t :foreground "#000000"))))
-
- ;; completion / orderless / vertico
- '(vertico-current
-   ((((type tty) (min-colors 256) (background dark))
-     (:bold t :foreground "color-15" :background "color-214"))
-    (((background dark))
-     (:bold t :foreground "#ffffff" :background "#fda50f"))
-    (((background light))
-     (:bold t :foreground "#000000" :background "#fda50f"))))
- '(completions-common-part ((t (:bold t :underline t))))
+ '(ido-virtual ((((type tty) (min-colors 256) (background dark)) (:foreground "color-248")) (((background dark)) (:foreground "#aaaaaa")) (((background light)) (:foreground "#888888"))))
+ '(isearch ((((type tty) (min-colors 256) (background dark)) (:background "color-248" :foreground "color-15" :bold t)) (((background dark)) (:background "#aaaaaa" :foreground "#ffffff" :bold t)) (((background light)) (:background "#888888" :foreground "#000000" :bold t))))
+ '(lazy-highlight ((((type tty) (min-colors 256) (background dark)) (:background "color-241" :foreground "color-15")) (((background dark)) (:background "#666666" :foreground "#ffffff")) (((background light)) (:background "#dddddd" :foreground "#000000"))))
+ '(line-number ((((type tty) (min-colors 256) (background dark)) (:foreground "color-241")) (((background dark)) (:foreground "#666666")) (((background light)) (:foreground "#dddddd"))))
+ '(link ((t (:underline t))))
+ '(linum ((t (:inherit line-number))))
+ '(minibuffer-prompt ((((type tty) (min-colors 256) (background dark)) (:weight bold :foreground "color-15")) (((background dark)) (:weight bold :foreground "#ffffff")) (((background light)) (:weight bold :foreground "#000000"))))
+ '(mode-line ((((type tty) (min-colors 256) (background dark)) (:box (:line-width -1 :color "color-241") :background "color-235" :foreground "color-15")) (((background dark)) (:box (:line-width -1 :color "#666666") :background "#222222" :foreground "#ffffff")) (((background light)) (:box (:line-width -1 :color "#dddddd") :background "#efefef" :foreground "#000000"))))
+ '(mode-line-inactive ((((type tty) (min-colors 256) (background dark)) (:box (:line-width -1 :color "color-241") :background "color-0" :foreground "color-241")) (((background dark)) (:box (:line-width -1 :color "#666666") :background "#000000" :foreground "#666666")) (((background light)) (:box (:line-width -1 :color "#dddddd") :background "#ffffff" :foreground "#dddddd"))))
  '(orderless-match-face-0 ((t (:bold t :underline t))))
  '(orderless-match-face-1 ((t (:bold t :underline t))))
  '(orderless-match-face-2 ((t (:bold t :underline t))))
- '(orderless-match-face-3 ((t (:bold t :underline t)))))
+ '(orderless-match-face-3 ((t (:bold t :underline t))))
+ '(org-document-title ((((type tty) (min-colors 256) (background dark)) (:foreground "color-15")) (((background dark)) (:foreground "#ffffff")) (((background light)) (:foreground "#000000"))))
+ '(org-done ((((type tty) (min-colors 256) (background dark)) (:bold t :foreground "color-10")) (t (:bold t :foreground "#00ff00"))))
+ '(org-drawer ((((type tty) (min-colors 256) (background dark)) (:foreground "color-248")) (((background dark)) (:foreground "#aaaaaa")) (((background light)) (:foreground "#888888"))))
+ '(org-headline-done ((((type tty) (min-colors 256) (background dark)) (:bold t :foreground "color-15")) (((background dark)) (:bold t :foreground "#ffffff")) (((background light)) (:bold t :foreground "#000000"))))
+ '(org-property-value ((((type tty) (min-colors 256) (background dark)) (:italic t :foreground "color-248")) (((background dark)) (:italic t :foreground "#aaaaaa")) (((background light)) (:italic t :foreground "#888888"))))
+ '(org-special-keyword ((((type tty) (min-colors 256) (background dark)) (:bold t :foreground "color-248")) (((background dark)) (:bold t :foreground "#aaaaaa")) (((background light)) (:bold t :foreground "#888888"))))
+ '(org-table ((((type tty) (min-colors 256) (background dark)) (:foreground "color-248")) (((background dark)) (:foreground "#aaaaaa")) (((background light)) (:foreground "#888888"))))
+ '(org-todo ((((type tty) (min-colors 256) (background dark)) (:bold t :foreground "color-214")) (t (:bold t :foreground "#fda50f"))))
+ '(region ((((type tty) (min-colors 256) (background dark)) (:background "color-214" :foreground "color-15")) (((background dark)) (:background "#fda50f" :foreground "#ffffff")) (((background light)) (:background "#fda50f" :foreground "#000000"))))
+ '(secondary-selection ((((type tty) (class color) (min-colors 256)) (:background "yellow1")) (((type graphic) (class color) (background dark)) (:background "yellow4")) (((type graphic) (class color) (background light)) (:background "lemon chiffon")) (t (:extend t :inverse-video t))))
+ '(show-paren-match ((((type tty) (min-colors 256) (background dark)) (:background "color-0" :foreground "color-10" :bold t)) (((background dark)) (:background "#000000" :foreground "#00ff00" :bold t)) (((background light)) (:background "#ffffff" :foreground "#00ff00" :bold t))))
+ '(show-paren-mismatch ((((type tty) (min-colors 256) (background dark)) (:background "color-0" :foreground "color-9" :bold t)) (((background dark)) (:background "#000000" :foreground "#ff0000" :bold t)) (((background light)) (:background "#ffffff" :foreground "#ff0000" :bold t))))
+ '(vertical-border ((((type tty) (min-colors 256) (background dark)) (:foreground "color-241")) (((background dark)) (:foreground "#666666")) (((background light)) (:foreground "#dddddd"))))
+ '(vertico-current ((((type tty) (min-colors 256) (background dark)) (:bold t :foreground "color-15" :background "color-214")) (((background dark)) (:bold t :foreground "#ffffff" :background "#fda50f")) (((background light)) (:bold t :foreground "#000000" :background "#fda50f")))))
 
 (custom-set-variables
  ;; custom-set-variables was added by Custom.
@@ -469,9 +224,10 @@
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
  '(column-number-mode t)
- '(cua-mode nil)
+ '(global-display-line-numbers-mode t)
  '(indicate-empty-lines t)
  '(menu-bar-mode nil)
  '(scroll-bar-mode nil)
  '(size-indication-mode t)
  '(tool-bar-mode nil))
+
