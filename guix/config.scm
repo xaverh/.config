@@ -733,6 +733,7 @@ EndSection"))))
                       etc-service-type
                       `(("X11/Xresources" ,xft-resources)
                         ("fonts/conf.d/10-xft-equivalent.conf" ,fontconfig-xft-equivalent)
+                        ("fonts/conf.d/70-yes-bitmaps.conf" ,(file-append (@@ (gnu packages fontutils) fontconfig-minimal) "/share/fontconfig/conf.avail/70-yes-bitmaps.conf"))
                         ("X11/Xmodmap" ,system-xmodmap)
                         ("X11/xinit/xinitrc" ,system-xinitrc)))
 
