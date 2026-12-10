@@ -1,7 +1,7 @@
 # ============================================================================
 # InfoStore / environment
 # ============================================================================
-InfoStoreAdd terminal "zutty"
+InfoStoreAdd terminal "/home/xha/src/yadatty/yadatty"
 InfoStoreAdd terminal_exec_cmd "-e"
 InfoStoreAdd desktop_upperbound 2
 

@@ -568,7 +568,7 @@ Terminal=false
               (method url-fetch)
               (uri (string-append "https://s3.ca-central-1.amazonaws.com/cdn.maxxinteractive.com/maxx-desktop-installer/MaXX-Desktop-v" version "-LINUX-x86_64-tar.gz"))
               (sha256
-               (base32 "lclveogo5l75c24fx72wt46ktijcpov3lm5vqtblly7mduolwfla"))))
+		(base32 "0mmirg8w2gjy5d65hfsvpfx2f4lsrbrnkxdzhmmx3zzarqw555sq"))))
     (build-system copy-build-system)
     (arguments
      (list
@@ -588,8 +588,7 @@ Terminal=false
     (description
      "The redSGI Xcursor theme (classic SGI-style red cursors) extracted from
 the MaXX Interactive Desktop 2.2.0 distribution.")
-    (license nonfree)))
-
+(license (license "nonfree" "https://docs.maxxinteractive.com/books/licensing/page/sgi-special-license-agreement" #f))))
 
 ;; Xft resources (moved from .Xdefaults).
 ;; Installed to /etc/X11/Xresources and automatically loaded by the system
