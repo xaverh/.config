@@ -7,25 +7,25 @@ xclock*width:             140
 xclock*height:            140
 
 URxvt.cursorBlink:       true
-URxvt.fadeColor:         #1e1e1e
-URxvt.internalBorder:    32
-URxvt.intensityStyles:   false
-URxvt.iso14755:          true
-URxvt.iso14755_52:       false
-URxvt.lineSpace:         0
-URxvt.letterSpace:       -1
-URxvt.pointerBlank:      true
-URxvt.pointerBlankDelay: 987654321
-URxvt.saveLines:         65536
-URxvt.scrollBar:         false
-URxvt.font:              xft:SF Mono:pixelsize=16,xft:PingFang SC:pixelsize=16,xft:JoyPixels:pixelsize=16
-URxvt.boldfont:          xft:SF Mono:style=Bold:pixelsize=16,xft:PingFang SC:style=Bold:pixelsize=16,xft:JoyPixels:pixelsize=16
-URxvt.italicfont:        xft:SF Mono:style=Italic:pixelsize=16,xft:PingFang SC:style=Italic:pixelsize=16,xft:JoyPixels:pixelsize=16
-URxvt.boldItalicfont:    xft:SF Mono:style=BoldItalic:pixelsize=16,xft:PingFang SC:style=BoldItalic:pixelsize=16,xft:JoyPixels:pixelsize=16
-URxvt.iconFile:          /home/xha/.config/terminal.png
-URxvt.scrollTtyOutput:   false
-URxvt.scrollWithBuffer:  true
-URxvt.scrollTtyKeypress: true
+! URxvt.fadeColor:         #1e1e1e
+! URxvt.internalBorder:    32
+! URxvt.intensityStyles:   false
+! URxvt.iso14755:          true
+! URxvt.iso14755_52:       false
+! URxvt.lineSpace:         0
+! URxvt.letterSpace:       -1
+! URxvt.pointerBlank:      true
+! URxvt.pointerBlankDelay: 987654321
+! URxvt.saveLines:         65536
+! URxvt.scrollBar:         false
+! URxvt.font:              xft:SF Mono:pixelsize=16,xft:PingFang SC:pixelsize=16,xft:JoyPixels:pixelsize=16
+! URxvt.boldfont:          xft:SF Mono:style=Bold:pixelsize=16,xft:PingFang SC:style=Bold:pixelsize=16,xft:JoyPixels:pixelsize=16
+! URxvt.italicfont:        xft:SF Mono:style=Italic:pixelsize=16,xft:PingFang SC:style=Italic:pixelsize=16,xft:JoyPixels:pixelsize=16
+! URxvt.boldItalicfont:    xft:SF Mono:style=BoldItalic:pixelsize=16,xft:PingFang SC:style=BoldItalic:pixelsize=16,xft:JoyPixels:pixelsize=16
+! URxvt.iconFile:          /home/xha/.config/terminal.png
+! URxvt.scrollTtyOutput:   false
+! URxvt.scrollWithBuffer:  true
+! URxvt.scrollTtyKeypress: true
 
 
 Xcursor.theme: whiteglass

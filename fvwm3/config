@@ -1,7 +1,7 @@
 # ============================================================================
 # InfoStore / environment
 # ============================================================================
-InfoStoreAdd terminal "/home/xha/src/yadatty/yadatty"
+InfoStoreAdd terminal "urxvtc -rv"
 InfoStoreAdd terminal_exec_cmd "-e"
 InfoStoreAdd desktop_upperbound 2
 

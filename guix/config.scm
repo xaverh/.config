@@ -672,8 +672,7 @@ fi
                   (home-directory "/home/xha")
                   (supplementary-groups '("wheel" "netdev" "audio" "video" "input")))
                 %base-user-accounts))
-  (packages (append (list (specification->package "alacritty")
-                          (specification->package "alsa-utils")
+  (packages (append (list (specification->package "alsa-utils")
                           (specification->package "emacs-lucid")
                           (specification->package "emacs-guix")
                           (specification->package "font-open-sans")
@@ -685,7 +684,7 @@ fi
                           redsgi-cursors
                           (specification->package "nnn")
                           (specification->package "openssh")
-                          (specification->package "ratpoison")
+                          (specification->package "rxvt-unicode")
                           (specification->package "tmux")
                           (specification->package "vim")
                           (specification->package "xsetroot")

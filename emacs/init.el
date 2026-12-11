@@ -145,7 +145,7 @@
  ;; If you edit it by hand, you could mess it up, so be careful.
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
- '(default ((t (:slant normal :weight regular :height 143 :width normal :foundry "outline" :family "Comic Code"))))
+ '(default ((t (:inherit nil :extend nil :stipple nil :inverse-video nil :box nil :strike-through nil :overline nil :underline nil :slant normal :weight regular :height 143 :width normal :family "IBM Plex Mono Var"))))
  '(company-scrollbar-bg ((((type tty) (min-colors 256) (background dark)) (:background "color-241")) (((background dark)) (:background "#666666")) (((background light)) (:background "#dddddd"))))
  '(company-scrollbar-fg ((((type tty) (min-colors 256) (background dark)) (:background "color-248")) (((background dark)) (:background "#aaaaaa")) (((background light)) (:background "#888888"))))
  '(company-tooltip ((((type tty) (min-colors 256) (background dark)) (:background "color-235" :foreground "color-15")) (((background dark)) (:background "#222222" :foreground "#ffffff")) (((background light)) (:background "#efefef" :foreground "#000000"))))
@@ -169,14 +169,14 @@
  '(eshell-ls-special ((t (:inherit eshell-ls-unreadable))))
  '(eshell-ls-symlink ((t (:inherit eshell-ls-unreadable))))
  '(eshell-prompt ((((type tty) (min-colors 256) (background dark)) (:foreground "color-15" :bold t)) (((background dark)) (:foreground "#ffffff" :bold t)) (((background light)) (:foreground "#000000" :bold t))))
- '(font-lock-builtin-face ((t (:bold t))))
+ '(font-lock-builtin-face ((t (:weight bold))))
  '(font-lock-comment-face ((((type tty) (min-colors 256) (background dark)) (:foreground "color-248" :italic t)) (((background dark)) (:foreground "#aaaaaa" :italic t)) (((background light)) (:foreground "#888888" :italic t))))
  '(font-lock-constant-face ((t (:bold t :italic t))))
  '(font-lock-doc-face ((t (:inherit font-lock-comment-face))))
  '(font-lock-function-name-face ((t (:bold t))))
  '(font-lock-keyword-face ((t (:bold t))))
  '(font-lock-preprocessor-face ((t (:italic t))))
- '(font-lock-string-face ((((type tty) (min-colors 256) (background dark)) (:foreground "color-248")) (((background dark)) (:foreground "#a7bca4")) (((background light)) (:foreground "#3c5e2b"))))
+ '(font-lock-string-face ((((type tty) (min-colors 256) (background dark)) (:foreground "color-224")) (((background dark)) (:foreground "#a7bca4")) (((background light)) (:foreground "#3c5e2b"))))
  '(font-lock-type-face ((t (:italic t))))
  '(font-lock-variable-name-face ((((type tty) (min-colors 256) (background dark)) (:foreground "color-15" :italic t)) (((background dark)) (:foreground "#ffffff" :italic t)) (((background light)) (:foreground "#000000" :italic t))))
  '(font-lock-warning-face ((((type tty) (min-colors 256) (background dark)) (:foreground "color-15" :underline (:color "color-9" :style wave))) (((background dark)) (:foreground "#ffffff" :underline (:color "#ff0000" :style wave))) (((background light)) (:foreground "#000000" :underline (:color "#ff0000" :style wave)))))
