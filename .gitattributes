@@ -1,0 +1,4 @@
+*.json linguist-detectable
+*.jsonc linguist-detectable
+*.toml linguist-detectable
+*.yaml linguist-detectable
