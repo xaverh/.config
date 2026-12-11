@@ -3,3 +3,5 @@
 *.jsonc linguist-detectable
 *.toml linguist-detectable
 *.yaml linguist-detectable
+vimrc linguist-language=vim9
+gvimrc linguist-language=vim9
