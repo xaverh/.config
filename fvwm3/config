@@ -66,16 +66,6 @@ Style * ResizeOpaque, \
 	EdgeMoveResistance 2, \
 	EdgeMoveDelay 128, \
 	EdgeResizeDelay -1, \
-	FocusFollowsMouse, \
-	MouseFocusClickRaisesOff, \
-	!FPClickRaisesFocused, \
-	!FPClickRaisesUnfocused, \
-	FPClickDecorRaisesFocused, \
-	FPClickDecorRaisesUnfocused, \
-	FPAllowRaiseClickFunction, \
-	FPPassRaiseClick, \
-	!FPGrabFocusTransient, \
-	FPReleaseFocusTransient, \
 	Colorset 1, \
 	HilightColorset 2, \
 	MWMButtons, \
@@ -85,6 +75,8 @@ Style * ResizeOpaque, \
 	MinOverlapPercentPlacement, \
 	BorderWidth 7, HandleWidth 7, \
 	Title, Handles, !MWMFunctions, NoDecorHint, Lenience
+
+FocusStyle * ClickToFocus, GrabFocus, GrabFocusTransient, ReleaseFocusTransient, !EnterToFocus, !LeaveToUnfocus
 
 Style "Fvwm*" NoTitle, Sticky, WindowListSkip, NoHandles, BorderWidth 7
 Style "FvwmPager" NoTitle, Handles, !MWMFunctions, NoDecorHint, Lenience, Layer 1
@@ -223,6 +215,7 @@ Test (x audacious) + "Audacious " Exec exec audacious &
 DestroyMenu RootMenu
 AddToMenu   RootMenu "Toolchest" Title
 + "Terminal "       Exec exec $[infostore.terminal]
++ "Terminal server" Exec urxvtd -q -o -f
 + ""                Nop
 + "Internet "       Popup SurfMenu
 + "Graphics "       Popup GfxMenu
