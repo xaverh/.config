@@ -26,7 +26,7 @@
 ;; Set this to the hostname of the machine you are configuring.
 ;; "azealia" = 2013 Mac Pro (broadcom-sta, XFS root, swap)
 ;; "aaliyah" = Dell Latitude 5320 (Btrfs root, no swap)
-(define this-hostname "aaliyah")
+(define this-hostname "azealia")
 
 
 (define linux
@@ -683,7 +683,9 @@ fi
                           firefox-bin
                           redsgi-cursors
                           (specification->package "nnn")
+                          (specification->package "nsxiv")
                           (specification->package "openssh")
+                          (specification->package "rawtherapee")
                           (specification->package "rxvt-unicode")
                           (specification->package "tmux")
                           (specification->package "vim")
