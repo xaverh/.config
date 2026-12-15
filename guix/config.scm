@@ -647,6 +647,19 @@ else
 fi
 "))
 
+
+;; --- Custom st from https://github.com/xaverh/st (latest commit) ---
+(define st
+  (package
+    (inherit (@@ (gnu packages suckless) st))
+    (version "0.9.3-git")
+    (source (origin
+              (method url-fetch)
+              (uri "https://github.com/xaverh/st/archive/fdaadd5b1e1bc900769b3c38031c0a658e5cd4da.tar.gz")
+              (sha256
+               (base32 "j737mxsjtliqtdocboy34r5yb6wacut6ddp7q35dapo2mwfug5xq"))
+              (file-name (string-append "st-" version ".tar.gz"))))))
+
 (operating-system
   (kernel linux)
   (initrd microcode-initrd)
@@ -682,6 +695,7 @@ fi
                           (specification->package "htop")
                           firefox-bin
                           redsgi-cursors
+                          st
                           (specification->package "nnn")
                           (specification->package "nsxiv")
                           (specification->package "openssh")
@@ -798,3 +812,4 @@ EndSection"))))
               (device (uuid "A176-94B5" 'fat32))
               (type "vfat"))
              %base-file-systems))))
+
