@@ -484,83 +484,268 @@ MICROCODE-PACKAGES."
                                         (string-append #$libxrandr "/lib")
                                         (string-append #$libxrender "/lib"))
                                   ":")))
-              (mkdir-p out)
-              (invoke tar-bin "xf" source "-C" out)
-              (let ((firefox (string-append out "/firefox/firefox")))
-                (invoke patchelf-bin "--set-interpreter" interpreter firefox)
-                (invoke patchelf-bin "--set-rpath" rpath firefox))
-              (let ((desktop (string-append out "/firefox/browser/chrome/icons/default/default128.png")))
-                (when (file-exists? desktop)
-                  (install-file desktop (string-append out "/share/icons/hicolor/128x128/apps"))
-                  (rename-file (string-append out "/share/icons/hicolor/128x128/apps/default128.png")
-                               (string-append out "/share/icons/hicolor/128x128/apps/firefox.png"))))
-              (let ((desktop-file (string-append out "/share/applications/firefox.desktop")))
-                (mkdir-p (dirname desktop-file))
-                (call-with-output-file desktop-file
-                  (lambda (port)
-                    (format port "[Desktop Entry]
+              (setenv "PATH" (string-append #$coreutils "/bin:"
+                                            #$tar "/bin:"
+                                            #$xz "/bin"))
+              (invoke tar-bin "xf" source)
+              (chdir "firefox")
+              (define executables
+                '("firefox" "firefox-bin" "plugin-container" "updater"
+                  "crashreporter" "webapprt-stub" "glxtest" "vaapitest"
+                  "gfxtest"))               ; added
+              (for-each
+               (lambda (file)
+                 (when (file-exists? file)
+                   (invoke patchelf-bin
+                           "--no-clobber-old-sections"
+                           "--set-interpreter" interpreter
+                           file)
+                   (invoke patchelf-bin
+                           "--no-clobber-old-sections"
+                           "--set-rpath" rpath
+                           file)))
+               executables)
+              (for-each
+               (lambda (file)
+                 (when (and (string-suffix? ".so" file)
+                            (file-exists? file))
+                   (invoke patchelf-bin
+                           "--no-clobber-old-sections"
+                           "--set-rpath" rpath
+                           file)))
+               '("libxul.so" "libmozgtk.so" "liblgpllibs.so"
+                 "libmozsandbox.so" "libnspr4.so" "libnss3.so"
+                 "libnssutil3.so" "libplc4.so" "libplds4.so"
+                 "libsmime3.so" "libssl3.so"))
+              (mkdir-p (string-append out "/lib"))
+              (mkdir-p (string-append out "/bin"))
+              (copy-recursively "." (string-append out "/lib/firefox"))
+              (symlink (string-append out "/lib/firefox/firefox")
+                       (string-append out "/bin/firefox"))
+              (mkdir-p (string-append out "/share/applications"))
+              (call-with-output-file
+                  (string-append out "/share/applications/firefox.desktop")
+                (lambda (port)
+                  (format port "\
+[Desktop Entry]
 Name=Firefox
-Comment=Web Browser
-Exec=~a/firefox/firefox %u
+Exec=~a/bin/firefox %u
 Icon=firefox
-Terminal=false
 Type=Application
 Categories=Network;WebBrowser;
-MimeType=text/html;text/xml;application/xhtml+xml;application/xml;application/rss+xml;application/rdf+xml;image/gif;image/jpeg;image/png;x-scheme-handler/http;x-scheme-handler/https;x-scheme-handler/ftp;x-scheme-handler/chrome;text/plain;application/x-xpinstall;
+MimeType=text/html;text/xml;application/xhtml+xml;
 StartupNotify=true
-StartupWMClass=Firefox
-" (string-append out "/firefox")))))
-              (let ((bin (string-append out "/bin")))
-                (mkdir-p bin)
-                (symlink (string-append out "/firefox/firefox") (string-append bin "/firefox")))))))
-      (synopsis "Mozilla Firefox web browser (binary)")
-      (description "Mozilla Firefox web browser, binary distribution.")
+Terminal=false
+" out)))))))
+      (inputs
+       (list glibc
+             (list gcc "lib") glib
+             gtk+ gtk+-2 pango cairo freetype fontconfig at-spi2-core
+             dbus pulseaudio alsa-lib mesa libx11 libxcb libxi libxtst libxcomposite libxdamage
+             libxcursor libxext libxfixes libxrandr libxrender))
+      (propagated-inputs
+       (list gdk-pixbuf
+             librsvg
+             adwaita-icon-theme
+             dbus                      ; provides dbus-launch
+             desktop-file-utils        ; provides update-desktop-database
+             gsettings-desktop-schemas ; GSettings schemas
+             gtk+))
+      (native-inputs
+       (list tar xz patchelf coreutils))
+      (supported-systems '("x86_64-linux"))
       (home-page "https://www.mozilla.org/firefox/")
-      (license mpl2.0)
-      (supported-systems '("x86_64-linux")))))
+      (synopsis "Mozilla Firefox (official binary)")
+      (description "Official Mozilla Firefox binary, patched with patchelf 0.19.")
+      (license mpl2.0))))
 
-;; --- redSGI cursors from MaXX Desktop ---
+
+;; redSGI cursor theme extracted from MaXX Interactive Desktop 2.2.0
 (define redsgi-cursors
   (package
     (name "redsgi-cursors")
     (version "2.2.0")
     (source (origin
               (method url-fetch)
-              (uri "https://github.com/MaXX-Desktop/MaXX-Desktop/releases/download/2.2.0/MaXX-Desktop-2.2.0.tar.gz")
+              (uri (string-append "https://s3.ca-central-1.amazonaws.com/cdn.maxxinteractive.com/maxx-desktop-installer/MaXX-Desktop-v" version "-LINUX-x86_64-tar.gz"))
               (sha256
-               (base32 "0z8k0q8k0q8k0q8k0q8k0q8k0q8k0q8k0q8k0q8k0q8k0q8k0q8k"))))
+		(base32 "0mmirg8w2gjy5d65hfsvpfx2f4lsrbrnkxdzhmmx3zzarqw555sq"))))
     (build-system copy-build-system)
     (arguments
-     (list #:install-plan
-           #~`(("MaXX-Desktop-2.2.0/share/icons/redSGI" "share/icons/redSGI"))))
-    (home-page "https://github.com/MaXX-Desktop/MaXX-Desktop")
-    (synopsis "redSGI Xcursor theme from MaXX Desktop")
-    (description "The redSGI Xcursor theme extracted from MaXX Desktop 2.2.0.")
-    (license gpl2+)))
+     (list
+      #:install-plan
+      #~'(("redSGI" "share/icons/redSGI"))
+      #:phases
+      #~(modify-phases %standard-phases
+          (replace 'unpack
+            (lambda _
+              ;; Extract only the redSGI cursor theme from the large tarball
+              (invoke "tar" "xf" #$source
+                      "--strip-components=3"
+                      "MaXX/share/icons/redSGI"))))))
+    (native-inputs (list tar gzip))
+    (home-page "https://docs.maxxinteractive.com/")
+    (synopsis "redSGI cursor theme from MaXX Interactive Desktop")
+    (description
+     "The redSGI Xcursor theme (classic SGI-style red cursors) extracted from
+the MaXX Interactive Desktop 2.2.0 distribution.")
+(license (license "nonfree" "https://docs.maxxinteractive.com/books/licensing/page/sgi-special-license-agreement" #f))))
 
-;; --- font-ibm-plex override ---
+
+;; IBM Plex fonts (hinted OTF only, no variable fonts) from latest upstream commit.
+;; Inherits from Guix's font-ibm-plex and only overrides source + install phase.
 (define font-ibm-plex
   (package
     (inherit (@@ (gnu packages fonts) font-ibm-plex))
-    (version "6.4.0-git")
+    (version "0-ba3013d")
     (source (origin
-              (method url-fetch)
-              (uri "https://github.com/IBM/plex/archive/ba3013d.tar.gz")
+              (method git-fetch)
+              (uri (git-reference
+                    (url "https://github.com/IBM/plex")
+                    (commit "ba3013d72a8419a22c758cc51c44e04ac7ea565b")))
+              (file-name (git-file-name "font-ibm-plex" version))
               (sha256
-               (base32 "1jnl1kblhpkrvc0dz9nzplk6qsciwq9z6z4c5sllpizjpasil3d1"))
-              (file-name (string-append "font-ibm-plex-" version ".tar.gz"))))
+               (base32 "07cw01wg04jnwqlfa8mim7m6krifl0vk0lc2g2dmj2wxlf34xdf2"))))
     (arguments
-     (substitute-keyword-arguments (package-arguments (@@ (gnu packages fonts) font-ibm-plex))
+     (substitute-keyword-arguments
+         (package-arguments (@@ (gnu packages fonts) font-ibm-plex))
        ((#:phases phases)
         #~(modify-phases #$phases
             (replace 'install
-              (lambda _
-                (let ((dest (string-append #$output "/share/fonts/opentype")))
-                  (mkdir-p dest)
+              (lambda* (#:key outputs #:allow-other-keys)
+                (let* ((out (assoc-ref outputs "out"))
+                       (font-dir (string-append out "/share/fonts/opentype"))
+                       (doc-dir (string-append out "/share/doc/font-ibm-plex-"
+                                               #$version)))
+                  (mkdir-p font-dir)
+                  (mkdir-p doc-dir)
                   (for-each
-                   (lambda (f)
-                     (install-file f dest))
-                   (find-files "." "IBMPlex.*\.otf$")))))))))))
+                   (lambda (font)
+                     (install-file font font-dir))
+                   (find-files "." "\\.otf$"
+                               (lambda (file stat)
+                                 (and (not (string-contains file "variable"))
+                                      (or (string-contains file "/hinted/")
+                                          (not (string-contains file "/unhinted/")))))))
+                  (install-file "LICENSE.txt" doc-dir))))))))))
+
+;; Xft resources (moved from .Xdefaults).
+;; Installed to /etc/X11/Xresources and automatically loaded by the system
+;; xinitrc below (used when the user has no ~/.xinitrc).
+(define xft-resources
+  (plain-file "xft-resources"
+    "Xft.hinting: true
+Xft.autohint: false
+Xft.hintstyle: hintslight
+Xft.antialias: true
+Xft.rgba: none
+Xft.lcdfilter: lcddefault
+Xcursor.theme: redSGI
+"))
+
+;; Equivalent Fontconfig settings (applied system-wide via /etc/fonts/conf.d/)
+(define fontconfig-xft-equivalent
+  (plain-file "10-xft-equivalent.conf"
+    "<?xml version=\"1.0\"?>
+<!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">
+<fontconfig>
+  <match target=\"font\">
+    <edit name=\"hinting\" mode=\"assign\"><bool>true</bool></edit>
+    <edit name=\"autohint\" mode=\"assign\"><bool>false</bool></edit>
+    <edit name=\"hintstyle\" mode=\"assign\"><const>hintslight</const></edit>
+    <edit name=\"antialias\" mode=\"assign\"><bool>true</bool></edit>
+    <edit name=\"rgba\" mode=\"assign\"><const>none</const></edit>
+    <edit name=\"lcdfilter\" mode=\"assign\"><const>lcddefault</const></edit>
+  </match>
+</fontconfig>"))
+
+;; Prefer IBM Plex as the default sans, serif and monospace fonts.
+(define fontconfig-ibm-plex
+  (plain-file "50-ibm-plex.conf"
+    "<?xml version=\"1.0\"?>
+<!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">
+<fontconfig>
+  <!-- Strong aliases (preferred modern form). -->
+  <alias binding=\"strong\">
+    <family>sans-serif</family>
+    <prefer><family>IBM Plex Sans</family></prefer>
+  </alias>
+  <alias binding=\"strong\">
+    <family>serif</family>
+    <prefer><family>IBM Plex Serif</family></prefer>
+  </alias>
+  <alias binding=\"strong\">
+    <family>monospace</family>
+    <prefer><family>IBM Plex Mono</family></prefer>
+  </alias>
+  <!-- Also force-assign so nothing later can replace it. -->
+  <match target=\"pattern\">
+    <test qual=\"any\" name=\"family\"><string>sans-serif</string></test>
+    <edit name=\"family\" mode=\"assign\" binding=\"strong\"><string>IBM Plex Sans</string></edit>
+  </match>
+  <match target=\"pattern\">
+    <test qual=\"any\" name=\"family\"><string>serif</string></test>
+    <edit name=\"family\" mode=\"assign\" binding=\"strong\"><string>IBM Plex Serif</string></edit>
+  </match>
+  <match target=\"pattern\">
+    <test qual=\"any\" name=\"family\"><string>monospace</string></test>
+    <edit name=\"family\" mode=\"assign\" binding=\"strong\"><string>IBM Plex Mono</string></edit>
+  </match>
+
+  <!-- Reject DejaVu so it cannot be selected as a fallback. -->
+  <selectfont>
+    <rejectfont>
+      <pattern>
+        <patelt name="family"><string>DejaVu Sans</string></patelt>
+      </pattern>
+    </rejectfont>
+    <rejectfont>
+      <pattern>
+        <patelt name="family"><string>DejaVu Sans Mono</string></patelt>
+      </pattern>
+    </rejectfont>
+    <rejectfont>
+      <pattern>
+        <patelt name="family"><string>DejaVu Serif</string></patelt>
+      </pattern>
+    </rejectfont>
+    <rejectfont>
+      <pattern>
+        <patelt name="family"><string>DejaVu Sans Condensed</string></patelt>
+      </pattern>
+    </rejectfont>
+  </selectfont>
+</fontconfig>"))
+
+
+
+;; Xmodmap (moved from ~/.Xmodmap)
+(define system-xmodmap
+  (plain-file "Xmodmap"
+    "add mod3 = Scroll_Lock
+"))
+
+;; System xinitrc that loads the Xft resources then starts the session.
+;; Used by startx/xinit when the user has no ~/.xinitrc.
+(define system-xinitrc
+  (plain-file "xinitrc"
+    "#!/bin/sh
+# Load system X resources (Xft etc.)
+if [ -r /etc/X11/Xresources ]; then
+  xrdb -merge /etc/X11/Xresources
+fi
+# Apply system Xmodmap
+if [ -r /etc/X11/Xmodmap ]; then
+  xmodmap /etc/X11/Xmodmap 2>/dev/null || true
+fi
+# Start the requested client or fall back to fvwm3
+if [ $# -gt 0 ]; then
+  exec \"$@\"
+else
+  exec fvwm3
+fi
+"))
+
 
 ;; --- Custom st from https://github.com/xaverh/st (latest commit) ---
 (define st
@@ -571,7 +756,7 @@ StartupWMClass=Firefox
               (method url-fetch)
               (uri "https://github.com/xaverh/st/archive/fdaadd5b1e1bc900769b3c38031c0a658e5cd4da.tar.gz")
               (sha256
-               (base32 "0vrpnicadp83ldpzipqqgr903b0gp13vxc8bqa6hklcs95ggdxsg"))
+	       (base32 "0vrpnicadp83ldpzipqqgr903b0gp13vxc8bqa6hklcs95ggdxsg"))
               (file-name (string-append "st-" version ".tar.gz"))))))
 
 ;; --- Custom xterm compiled for 88-color support ---
@@ -739,3 +924,4 @@ EndSection"))))
               (device (uuid "A176-94B5" 'fat32))
               (type "vfat"))
              %base-file-systems))))
+
