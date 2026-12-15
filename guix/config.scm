@@ -659,6 +659,28 @@ Xcursor.theme: redSGI
   </match>
 </fontconfig>"))
 
+;; Prefer IBM Plex as the default sans, serif and monospace fonts.
+(define fontconfig-ibm-plex
+  (plain-file "50-ibm-plex.conf"
+    "<?xml version=\"1.0\"?>
+<!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">
+<fontconfig>
+  <alias>
+    <family>sans-serif</family>
+    <prefer><family>IBM Plex Sans</family></prefer>
+  </alias>
+  <alias>
+    <family>serif</family>
+    <prefer><family>IBM Plex Serif</family></prefer>
+  </alias>
+  <alias>
+    <family>monospace</family>
+    <prefer><family>IBM Plex Mono</family></prefer>
+  </alias>
+</fontconfig>"))
+
+
+
 ;; Xmodmap (moved from ~/.Xmodmap)
 (define system-xmodmap
   (plain-file "Xmodmap"
@@ -788,6 +810,7 @@ EndSection"))))
                       etc-service-type
                       `(("X11/Xresources" ,xft-resources)
                         ("fonts/conf.d/10-xft-equivalent.conf" ,fontconfig-xft-equivalent)
+                        ("fonts/conf.d/50-ibm-plex.conf" ,fontconfig-ibm-plex)
                         ("fonts/conf.d/70-yes-bitmaps.conf" ,(file-append (@ (gnu packages fontutils) fontconfig) "/share/fontconfig/conf.avail/70-yes-bitmaps.conf"))
                         ("X11/Xmodmap" ,system-xmodmap)
                         ("X11/xinit/xinitrc" ,system-xinitrc)))
