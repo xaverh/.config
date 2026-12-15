@@ -611,9 +611,12 @@ the MaXX Interactive Desktop 2.2.0 distribution.")
            #~(modify-phases %standard-phases
                (replace 'install
                  (lambda* (#:key outputs #:allow-other-keys)
-                   (let ((out (assoc-ref outputs "out"))
-                         (font-dir (string-append out "/share/fonts/opentype")))
+                   (let* ((out (assoc-ref outputs "out"))
+                          (font-dir (string-append out "/share/fonts/opentype"))
+                          (doc-dir (string-append out "/share/doc/font-ibm-plex-"
+                                                  #$version)))
                      (mkdir-p font-dir)
+                     (mkdir-p doc-dir)
                      (for-each
                       (lambda (font)
                         (install-file font font-dir))
@@ -622,10 +625,7 @@ the MaXX Interactive Desktop 2.2.0 distribution.")
                                     (and (not (string-contains file "variable"))
                                          (or (string-contains file "/hinted/")
                                              (not (string-contains file "/unhinted/")))))))
-                     ;; Also install the license.
-                     (install-file "LICENSE.txt"
-                                   (string-append out "/share/doc/font-ibm-plex-"
-                                                  #$version))))))))
+                     (install-file "LICENSE.txt" doc-dir)))))))
     (home-page "https://github.com/IBM/plex")
     (synopsis "IBM Plex typeface (hinted OpenType)")
     (description
