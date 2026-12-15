@@ -8,3 +8,5 @@
 vimrc linguist-language=vim9
 gvimrc linguist-language=vim9
 .editorconfig linguist-detectable
+*.xbm linguist-language=xbm
+*.xpm linguist-language=xpm
