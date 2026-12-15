@@ -665,18 +665,31 @@ Xcursor.theme: redSGI
     "<?xml version=\"1.0\"?>
 <!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">
 <fontconfig>
-  <!-- Prefer IBM Plex with strong binding so later rules cannot easily override it. -->
+  <!-- Strong aliases (preferred modern form). -->
+  <alias binding=\"strong\">
+    <family>sans-serif</family>
+    <prefer><family>IBM Plex Sans</family></prefer>
+  </alias>
+  <alias binding=\"strong\">
+    <family>serif</family>
+    <prefer><family>IBM Plex Serif</family></prefer>
+  </alias>
+  <alias binding=\"strong\">
+    <family>monospace</family>
+    <prefer><family>IBM Plex Mono</family></prefer>
+  </alias>
+  <!-- Also force-assign so nothing later can replace it. -->
   <match target=\"pattern\">
     <test qual=\"any\" name=\"family\"><string>sans-serif</string></test>
-    <edit name=\"family\" mode=\"prepend\" binding=\"strong\"><string>IBM Plex Sans</string></edit>
+    <edit name=\"family\" mode=\"assign\" binding=\"strong\"><string>IBM Plex Sans</string></edit>
   </match>
   <match target=\"pattern\">
     <test qual=\"any\" name=\"family\"><string>serif</string></test>
-    <edit name=\"family\" mode=\"prepend\" binding=\"strong\"><string>IBM Plex Serif</string></edit>
+    <edit name=\"family\" mode=\"assign\" binding=\"strong\"><string>IBM Plex Serif</string></edit>
   </match>
   <match target=\"pattern\">
     <test qual=\"any\" name=\"family\"><string>monospace</string></test>
-    <edit name=\"family\" mode=\"prepend\" binding=\"strong\"><string>IBM Plex Mono</string></edit>
+    <edit name=\"family\" mode=\"assign\" binding=\"strong\"><string>IBM Plex Mono</string></edit>
   </match>
 </fontconfig>"))
 
