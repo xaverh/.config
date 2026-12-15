@@ -657,7 +657,7 @@ fi
               (method url-fetch)
               (uri "https://github.com/xaverh/st/archive/fdaadd5b1e1bc900769b3c38031c0a658e5cd4da.tar.gz")
               (sha256
-               (base32 "j737mxsjtliqtdocboy34r5yb6wacut6ddp7q35dapo2mwfug5xq"))
+	       (base32 "0vrpnicadp83ldpzipqqgr903b0gp13vxc8bqa6hklcs95ggdxsg"))
               (file-name (string-append "st-" version ".tar.gz"))))))
 
 (operating-system
