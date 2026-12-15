@@ -3,6 +3,7 @@
              (guix build-system gnu)
              (guix build-system copy)
              (guix build-system linux-module)
+             (guix build-system font)
              (guix download)
              (guix git-download)
              (guix licenses)
@@ -590,6 +591,50 @@ Terminal=false
 the MaXX Interactive Desktop 2.2.0 distribution.")
 (license (license "nonfree" "https://docs.maxxinteractive.com/books/licensing/page/sgi-special-license-agreement" #f))))
 
+
+;; IBM Plex fonts (hinted OTF only, no variable fonts) from latest upstream commit.
+(define font-ibm-plex
+  (package
+    (name "font-ibm-plex")
+    (version "0-ba3013d")
+    (source (origin
+              (method git-fetch)
+              (uri (git-reference
+                    (url "https://github.com/IBM/plex")
+                    (commit "ba3013d72a8419a22c758cc51c44e04ac7ea565b")))
+              (file-name (git-file-name name version))
+              (sha256
+               (base32 "4n7t5aj5me2jlvo3pdckjt7koy6vaapvk7rrqw2wn2u3kewx7kla"))))
+    (build-system font-build-system)
+    (arguments
+     (list #:phases
+           #~(modify-phases %standard-phases
+               (replace 'install
+                 (lambda* (#:key outputs #:allow-other-keys)
+                   (let ((out (assoc-ref outputs "out"))
+                         (font-dir (string-append out "/share/fonts/opentype")))
+                     (mkdir-p font-dir)
+                     (for-each
+                      (lambda (font)
+                        (install-file font font-dir))
+                      (find-files "." "\\.otf$"
+                                  (lambda (file stat)
+                                    (and (not (string-contains file "variable"))
+                                         (or (string-contains file "/hinted/")
+                                             (not (string-contains file "/unhinted/")))))))
+                     ;; Also install the license.
+                     (install-file "LICENSE.txt"
+                                   (string-append out "/share/doc/font-ibm-plex-"
+                                                  #$version))))))))
+    (home-page "https://github.com/IBM/plex")
+    (synopsis "IBM Plex typeface (hinted OpenType)")
+    (description
+     "IBM Plex typeface family.  This package installs only the hinted OpenType
+(OTF) versions of the fonts and excludes variable fonts.  It includes Sans,
+Serif, Mono, Condensed, and the various script-specific variants (Arabic,
+Devanagari, Hebrew, Thai, CJK, etc.) as well as Math.")
+    (license license:silofl1.1)))
+
 ;; Xft resources (moved from .Xdefaults).
 ;; Installed to /etc/X11/Xresources and automatically loaded by the system
 ;; xinitrc below (used when the user has no ~/.xinitrc).
@@ -710,7 +755,8 @@ fi
                           (specification->package "fastfetch-minimal")
                           (specification->package "font-google-noto")
                           (specification->package "font-google-noto-emoji")
-                          (specification->package "font-sarasa-gothic"))
+                          (specification->package "font-sarasa-gothic")
+                          font-ibm-plex))
                     %base-packages))
   (services
     (cons*
