@@ -633,7 +633,7 @@ the MaXX Interactive Desktop 2.2.0 distribution.")
 (OTF) versions of the fonts and excludes variable fonts.  It includes Sans,
 Serif, Mono, Condensed, and the various script-specific variants (Arabic,
 Devanagari, Hebrew, Thai, CJK, etc.) as well as Math.")
-    (license license:silofl1.1)))
+    (license silofl1.1)))
 
 ;; Xft resources (moved from .Xdefaults).
 ;; Installed to /etc/X11/Xresources and automatically loaded by the system
