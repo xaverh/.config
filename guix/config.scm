@@ -756,7 +756,7 @@ fi
                           (specification->package "font-google-noto")
                           (specification->package "font-google-noto-emoji")
                           (specification->package "font-sarasa-gothic")
-                          font-ibm-plex))
+                          font-ibm-plex)
                     %base-packages))
   (services
     (cons*
