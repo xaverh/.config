@@ -696,28 +696,26 @@ Xcursor.theme: redSGI
   <selectfont>
     <rejectfont>
       <pattern>
-        <patelt name="family"><string>DejaVu Sans</string></patelt>
+        <patelt name=\"family\"><string>DejaVu Sans</string></patelt>
       </pattern>
     </rejectfont>
     <rejectfont>
       <pattern>
-        <patelt name="family"><string>DejaVu Sans Mono</string></patelt>
+        <patelt name=\"family\"><string>DejaVu Sans Mono</string></patelt>
       </pattern>
     </rejectfont>
     <rejectfont>
       <pattern>
-        <patelt name="family"><string>DejaVu Serif</string></patelt>
+        <patelt name=\"family\"><string>DejaVu Serif</string></patelt>
       </pattern>
     </rejectfont>
     <rejectfont>
       <pattern>
-        <patelt name="family"><string>DejaVu Sans Condensed</string></patelt>
+        <patelt name=\"family\"><string>DejaVu Sans Condensed</string></patelt>
       </pattern>
     </rejectfont>
   </selectfont>
 </fontconfig>"))
-
-
 
 ;; Xmodmap (moved from ~/.Xmodmap)
 (define system-xmodmap
