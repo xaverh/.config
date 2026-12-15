@@ -691,6 +691,30 @@ Xcursor.theme: redSGI
     <test qual=\"any\" name=\"family\"><string>monospace</string></test>
     <edit name=\"family\" mode=\"assign\" binding=\"strong\"><string>IBM Plex Mono</string></edit>
   </match>
+
+  <!-- Reject DejaVu so it cannot be selected as a fallback. -->
+  <selectfont>
+    <rejectfont>
+      <pattern>
+        <patelt name="family"><string>DejaVu Sans</string></patelt>
+      </pattern>
+    </rejectfont>
+    <rejectfont>
+      <pattern>
+        <patelt name="family"><string>DejaVu Sans Mono</string></patelt>
+      </pattern>
+    </rejectfont>
+    <rejectfont>
+      <pattern>
+        <patelt name="family"><string>DejaVu Serif</string></patelt>
+      </pattern>
+    </rejectfont>
+    <rejectfont>
+      <pattern>
+        <patelt name="family"><string>DejaVu Sans Condensed</string></patelt>
+      </pattern>
+    </rejectfont>
+  </selectfont>
 </fontconfig>"))
 
 
