@@ -665,18 +665,19 @@ Xcursor.theme: redSGI
     "<?xml version=\"1.0\"?>
 <!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">
 <fontconfig>
-  <alias>
-    <family>sans-serif</family>
-    <prefer><family>IBM Plex Sans</family></prefer>
-  </alias>
-  <alias>
-    <family>serif</family>
-    <prefer><family>IBM Plex Serif</family></prefer>
-  </alias>
-  <alias>
-    <family>monospace</family>
-    <prefer><family>IBM Plex Mono</family></prefer>
-  </alias>
+  <!-- Prefer IBM Plex with strong binding so later rules cannot easily override it. -->
+  <match target=\"pattern\">
+    <test qual=\"any\" name=\"family\"><string>sans-serif</string></test>
+    <edit name=\"family\" mode=\"prepend\" binding=\"strong\"><string>IBM Plex Sans</string></edit>
+  </match>
+  <match target=\"pattern\">
+    <test qual=\"any\" name=\"family\"><string>serif</string></test>
+    <edit name=\"family\" mode=\"prepend\" binding=\"strong\"><string>IBM Plex Serif</string></edit>
+  </match>
+  <match target=\"pattern\">
+    <test qual=\"any\" name=\"family\"><string>monospace</string></test>
+    <edit name=\"family\" mode=\"prepend\" binding=\"strong\"><string>IBM Plex Mono</string></edit>
+  </match>
 </fontconfig>"))
 
 
