@@ -749,7 +749,6 @@ fi
   (packages (append (list (specification->package "alsa-utils")
                           (specification->package "emacs-lucid")
                           (specification->package "emacs-guix")
-                          (specification->package "font-open-sans")
                           (specification->package "fvwm3")
                           (specification->package "gimp")
                           (specification->package "git")
@@ -769,9 +768,7 @@ fi
                           (specification->package "zsh")
                           (specification->package "zutty")
                           (specification->package "fastfetch-minimal")
-                          (specification->package "font-google-noto")
                           (specification->package "font-google-noto-emoji")
-                          (specification->package "font-sarasa-gothic")
                           font-ibm-plex)
                     %base-packages))
   (services

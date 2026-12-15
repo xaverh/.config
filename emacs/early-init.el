@@ -10,3 +10,6 @@
  scroll-bar-mode nil
  size-indication-mode t
  tool-bar-mode nil)
+
+(set-face-attribute 'default nil :family "monospace")
+
