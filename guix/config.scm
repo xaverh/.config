@@ -605,7 +605,7 @@ the MaXX Interactive Desktop 2.2.0 distribution.")
                     (commit "ba3013d72a8419a22c758cc51c44e04ac7ea565b")))
               (file-name (git-file-name "font-ibm-plex" version))
               (sha256
-               (base32 "4n7t5aj5me2jlvo3pdckjt7koy6vaapvk7rrqw2wn2u3kewx7kla"))))
+               (base32 "07cw01wg04jnwqlfa8mim7m6krifl0vk0lc2g2dmj2wxlf34xdf2"))))
     (arguments
      (substitute-keyword-arguments
          (package-arguments (@@ (gnu packages fonts) font-ibm-plex))
