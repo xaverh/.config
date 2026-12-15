@@ -627,7 +627,7 @@ the MaXX Interactive Desktop 2.2.0 distribution.")
                                  (and (not (string-contains file "variable"))
                                       (or (string-contains file "/hinted/")
                                           (not (string-contains file "/unhinted/")))))))
-                  (install-file "LICENSE.txt" doc-dir)))))))))
+                  (install-file "LICENSE.txt" doc-dir))))))))))
 
 ;; Xft resources (moved from .Xdefaults).
 ;; Installed to /etc/X11/Xresources and automatically loaded by the system
@@ -853,4 +853,3 @@ EndSection"))))
               (type "vfat"))
              %base-file-systems))))
 
-)
