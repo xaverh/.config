@@ -432,7 +432,11 @@ MICROCODE-PACKAGES."
          (librsvg       (@@ (gnu packages gnome) librsvg))
          (adwaita-icon-theme (@@ (gnu packages gnome) adwaita-icon-theme))
          (desktop-file-utils (@@ (gnu packages freedesktop) desktop-file-utils))
-         (gsettings-desktop-schemas (@@ (gnu packages gnome) gsettings-desktop-schemas)))
+         (gsettings-desktop-schemas (@@ (gnu packages gnome) gsettings-desktop-schemas))
+         (ffmpeg         (@@ (gnu packages video) ffmpeg))
+         (speech-dispatcher (@@ (gnu packages speech) speech-dispatcher))
+         (libva          (@@ (gnu packages video) libva))
+         (libpciaccess   (@@ (gnu packages xorg) libpciaccess)))
     (package
       (name "firefox-bin")
       (version "162.0")
@@ -484,7 +488,11 @@ MICROCODE-PACKAGES."
                                         (string-append #$libxext "/lib")
                                         (string-append #$libxfixes "/lib")
                                         (string-append #$libxrandr "/lib")
-                                        (string-append #$libxrender "/lib"))
+                                        (string-append #$libxrender "/lib")
+                                        (string-append #$ffmpeg "/lib")
+                                        (string-append #$speech-dispatcher "/lib")
+                                        (string-append #$libva "/lib")
+                                        (string-append #$libpciaccess "/lib"))
                                   ":")))
               (setenv "PATH" (string-append #$coreutils "/bin:"
                                             #$tar "/bin:"
@@ -544,7 +552,8 @@ Terminal=false
              (list gcc "lib") glib
              gtk+ gtk+-2 pango cairo freetype fontconfig at-spi2-core
              dbus pulseaudio alsa-lib mesa libx11 libxcb libxi libxtst libxcomposite libxdamage
-             libxcursor libxext libxfixes libxrandr libxrender))
+             libxcursor libxext libxfixes libxrandr libxrender
+             ffmpeg speech-dispatcher libva libpciaccess))
       (propagated-inputs
        (list gdk-pixbuf
              librsvg
@@ -843,6 +852,7 @@ fi
                           (specification->package "git")
                           (specification->package "htop")
                           firefox-bin
+                          (specification->package "speech-dispatcher")
                           redsgi-cursors
                           st
                           (specification->package "nnn")
@@ -961,4 +971,5 @@ EndSection"))))
               (device (uuid "A176-94B5" 'fat32))
               (type "vfat"))
              %base-file-systems))))
+
 
