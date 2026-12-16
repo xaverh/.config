@@ -4,9 +4,9 @@
 *.toml linguist-detectable
 *.yaml linguist-detectable
 *.xbm linguist-detectable
-*.xbm linguist-language=xbm
+*.xbm linguist-language=XBitmap
 *.xpm linguist-detectable
-*.xpm linguist-language=xpm
+*.xpm linguist-language=XPixmap
 vimrc linguist-language=vim9
 gvimrc linguist-language=vim9
 .editorconfig linguist-detectable
