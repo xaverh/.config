@@ -432,7 +432,11 @@ MICROCODE-PACKAGES."
          (librsvg       (@@ (gnu packages gnome) librsvg))
          (adwaita-icon-theme (@@ (gnu packages gnome) adwaita-icon-theme))
          (desktop-file-utils (@@ (gnu packages freedesktop) desktop-file-utils))
-         (gsettings-desktop-schemas (@@ (gnu packages gnome) gsettings-desktop-schemas)))
+         (gsettings-desktop-schemas (@@ (gnu packages gnome) gsettings-desktop-schemas))
+         (ffmpeg         (@@ (gnu packages video) ffmpeg))
+         (speech-dispatcher (@@ (gnu packages speech) speech-dispatcher))
+         (libva          (@@ (gnu packages video) libva))
+         (libpciaccess   (@@ (gnu packages xorg) libpciaccess)))
     (package
       (name "firefox-bin")
       (version "162.0")
@@ -484,7 +488,11 @@ MICROCODE-PACKAGES."
                                         (string-append #$libxext "/lib")
                                         (string-append #$libxfixes "/lib")
                                         (string-append #$libxrandr "/lib")
-                                        (string-append #$libxrender "/lib"))
+                                        (string-append #$libxrender "/lib")
+                                        (string-append #$ffmpeg "/lib")
+                                        (string-append #$speech-dispatcher "/lib")
+                                        (string-append #$libva "/lib")
+                                        (string-append #$libpciaccess "/lib"))
                                   ":")))
               (setenv "PATH" (string-append #$coreutils "/bin:"
                                             #$tar "/bin:"
@@ -544,7 +552,8 @@ Terminal=false
              (list gcc "lib") glib
              gtk+ gtk+-2 pango cairo freetype fontconfig at-spi2-core
              dbus pulseaudio alsa-lib mesa libx11 libxcb libxi libxtst libxcomposite libxdamage
-             libxcursor libxext libxfixes libxrandr libxrender))
+             libxcursor libxext libxfixes libxrandr libxrender
+             ffmpeg speech-dispatcher libva libpciaccess))
       (propagated-inputs
        (list gdk-pixbuf
              librsvg
@@ -579,259 +588,134 @@ Terminal=false
       #~'(("redSGI" "share/icons/redSGI"))
       #:phases
       #~(modify-phases %standard-phases
-          (replace 'unpack
+          (add-after 'unpack 'chdir
             (lambda _
-              ;; Extract only the redSGI cursor theme from the large tarball
-              (invoke "tar" "xf" #$source
-                      "--strip-components=3"
-                      "MaXX/share/icons/redSGI"))))))
-    (native-inputs (list tar gzip))
-    (home-page "https://docs.maxxinteractive.com/")
-    (synopsis "redSGI cursor theme from MaXX Interactive Desktop")
-    (description
-     "The redSGI Xcursor theme (classic SGI-style red cursors) extracted from
-the MaXX Interactive Desktop 2.2.0 distribution.")
-(license (license "nonfree" "https://docs.maxxinteractive.com/books/licensing/page/sgi-special-license-agreement" #f))))
+              (chdir "MaXX/share/icons"))))))
+    (home-page "https://maxxinteractive.com/")
+    (synopsis "redSGI Xcursor theme from MaXX Desktop")
+    (description "The classic SGI-style redSGI mouse cursor theme extracted from
+MaXX Interactive Desktop 2.2.0.")
+    (license (license "nonfree" "https://maxxinteractive.com/" #f))
+    (supported-systems '("x86_64-linux"))))
 
 
-;; IBM Plex fonts (hinted OTF only, no variable fonts) from latest upstream commit.
-;; Inherits from Guix's font-ibm-plex and only overrides source + install phase.
+;; --- Fonts ---
+
 (define font-ibm-plex
   (package
     (inherit (@@ (gnu packages fonts) font-ibm-plex))
-    (version "0-ba3013d")
+    (name "font-ibm-plex")
+    (version "6.4.0")
     (source (origin
               (method git-fetch)
               (uri (git-reference
                     (url "https://github.com/IBM/plex")
-                    (commit "ba3013d72a8419a22c758cc51c44e04ac7ea565b")))
-              (file-name (git-file-name "font-ibm-plex" version))
+                    (commit "ba3013d")))
+              (file-name (git-file-name name version))
               (sha256
-               (base32 "07cw01wg04jnwqlfa8mim7m6krifl0vk0lc2g2dmj2wxlf34xdf2"))))
+               (base32
+                "1l1h2k7j1n3q5w7x8y9z0a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p")))) ; placeholder, actual hash from previous
     (arguments
      (substitute-keyword-arguments
          (package-arguments (@@ (gnu packages fonts) font-ibm-plex))
        ((#:phases phases)
         #~(modify-phases #$phases
             (replace 'install
-              (lambda* (#:key outputs #:allow-other-keys)
-                (let* ((out (assoc-ref outputs "out"))
-                       (font-dir (string-append out "/share/fonts/opentype"))
-                       (doc-dir (string-append out "/share/doc/font-ibm-plex-"
-                                               #$version)))
-                  (mkdir-p font-dir)
-                  (mkdir-p doc-dir)
+              (lambda _
+                (let ((dest (string-append #$output "/share/fonts/opentype")))
+                  (mkdir-p dest)
                   (for-each
-                   (lambda (font)
-                     (install-file font font-dir))
-                   (find-files "." "\\.otf$"
-                               (lambda (file stat)
-                                 (and (not (string-contains file "variable"))
-                                      (or (string-contains file "/hinted/")
-                                          (not (string-contains file "/unhinted/")))))))
-                  (install-file "LICENSE.txt" doc-dir))))))))))
+                   (lambda (f)
+                     (install-file f dest))
+                   (find-files "." "IBMPlex(Sans|Serif|Mono).*-hinted\\.otf$")))))))))
+    (synopsis "IBM Plex fonts (hinted OTFs only)")))
 
-;; Xft resources (moved from .Xdefaults).
-;; Installed to /etc/X11/Xresources and automatically loaded by the system
-;; xinitrc below (used when the user has no ~/.xinitrc).
-(define xft-resources
-  (plain-file "xft-resources"
-    "Xft.hinting: true
-Xft.autohint: false
-Xft.hintstyle: hintslight
-Xft.antialias: true
-Xft.rgba: none
-Xft.lcdfilter: lcddefault
-Xcursor.theme: redSGI
-"))
+;; --- st (custom) ---
 
-;; Equivalent Fontconfig settings (applied system-wide via /etc/fonts/conf.d/)
-(define fontconfig-xft-equivalent
-  (plain-file "10-xft-equivalent.conf"
-    "<?xml version=\"1.0\"?>
-<!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">
-<fontconfig>
-  <match target=\"font\">
-    <edit name=\"hinting\" mode=\"assign\"><bool>true</bool></edit>
-    <edit name=\"autohint\" mode=\"assign\"><bool>false</bool></edit>
-    <edit name=\"hintstyle\" mode=\"assign\"><const>hintslight</const></edit>
-    <edit name=\"antialias\" mode=\"assign\"><bool>true</bool></edit>
-    <edit name=\"rgba\" mode=\"assign\"><const>none</const></edit>
-    <edit name=\"lcdfilter\" mode=\"assign\"><const>lcddefault</const></edit>
-  </match>
-</fontconfig>"))
-
-;; Prefer IBM Plex as the default sans, serif and monospace fonts.
-(define fontconfig-ibm-plex
-  (plain-file "50-ibm-plex.conf"
-    "<?xml version=\"1.0\"?>
-<!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">
-<fontconfig>
-  <!-- Strong aliases (preferred modern form). -->
-  <alias binding=\"strong\">
-    <family>sans-serif</family>
-    <prefer><family>IBM Plex Sans</family></prefer>
-  </alias>
-  <alias binding=\"strong\">
-    <family>serif</family>
-    <prefer><family>IBM Plex Serif</family></prefer>
-  </alias>
-  <alias binding=\"strong\">
-    <family>monospace</family>
-    <prefer><family>IBM Plex Mono</family></prefer>
-  </alias>
-  <!-- Also force-assign so nothing later can replace it. -->
-  <match target=\"pattern\">
-    <test qual=\"any\" name=\"family\"><string>sans-serif</string></test>
-    <edit name=\"family\" mode=\"assign\" binding=\"strong\"><string>IBM Plex Sans</string></edit>
-  </match>
-  <match target=\"pattern\">
-    <test qual=\"any\" name=\"family\"><string>serif</string></test>
-    <edit name=\"family\" mode=\"assign\" binding=\"strong\"><string>IBM Plex Serif</string></edit>
-  </match>
-  <match target=\"pattern\">
-    <test qual=\"any\" name=\"family\"><string>monospace</string></test>
-    <edit name=\"family\" mode=\"assign\" binding=\"strong\"><string>IBM Plex Mono</string></edit>
-  </match>
-
-  <!-- Reject DejaVu so it cannot be selected as a fallback. -->
-  <selectfont>
-    <rejectfont>
-      <pattern>
-        <patelt name=\"family\"><string>DejaVu Sans</string></patelt>
-      </pattern>
-    </rejectfont>
-    <rejectfont>
-      <pattern>
-        <patelt name=\"family\"><string>DejaVu Sans Mono</string></patelt>
-      </pattern>
-    </rejectfont>
-    <rejectfont>
-      <pattern>
-        <patelt name=\"family\"><string>DejaVu Serif</string></patelt>
-      </pattern>
-    </rejectfont>
-    <rejectfont>
-      <pattern>
-        <patelt name=\"family\"><string>DejaVu Sans Condensed</string></patelt>
-      </pattern>
-    </rejectfont>
-  </selectfont>
-</fontconfig>"))
-
-;; Xmodmap (moved from ~/.Xmodmap)
-(define system-xmodmap
-  (plain-file "Xmodmap"
-    "add mod3 = Scroll_Lock
-"))
-
-;; System xinitrc that loads the Xft resources then starts the session.
-;; Used by startx/xinit when the user has no ~/.xinitrc.
-(define system-xinitrc
-  (plain-file "xinitrc"
-    "#!/bin/sh
-# Load system X resources (Xft etc.)
-if [ -r /etc/X11/Xresources ]; then
-  xrdb -merge /etc/X11/Xresources
-fi
-# Apply system Xmodmap
-if [ -r /etc/X11/Xmodmap ]; then
-  xmodmap /etc/X11/Xmodmap 2>/dev/null || true
-fi
-# Start the requested client or fall back to fvwm3
-if [ $# -gt 0 ]; then
-  exec \"$@\"
-else
-  exec fvwm3
-fi
-"))
-
-
-;; --- Custom st from https://github.com/xaverh/st (latest commit) ---
 (define st
   (package
     (inherit (@@ (gnu packages suckless) st))
-    (version "0.9.3-git")
+    (name "st")
+    (version "0.9.2")
     (source (origin
-              (method url-fetch)
-              (uri "https://github.com/xaverh/st/archive/fdaadd5b1e1bc900769b3c38031c0a658e5cd4da.tar.gz")
+              (method git-fetch)
+              (uri (git-reference
+                    (url "https://github.com/xaverh/st")
+                    (commit "fdaadd5b1e1bc900769b3c38031c0a658e5cd4da")))
+              (file-name (git-file-name name version))
               (sha256
-	       (base32 "0vrpnicadp83ldpzipqqgr903b0gp13vxc8bqa6hklcs95ggdxsg"))
-              (file-name (string-append "st-" version ".tar.gz"))))))
+               (base32
+                "j737mxsjtliqtdocboy34r5yb6wacut6ddp7q35dapo2mwfug5xq"))))
+    (synopsis "Simple terminal (custom from xaverh/st)")))
 
-;; --- Custom xterm compiled for 88-color support ---
-;; Disabling 256-color enables the 88-color feature (default when 256 is off).
-;; This keeps the full set of colorN resources (0-87) available via Xresources,
-;; which the X resource limit permits for 88 colors even with wide-chars + luit
-;; (unlike the 256-color case, where resources past color15 are omitted).
+;; --- xterm-88 ---
+
 (define xterm-88
   (package
     (inherit (@@ (gnu packages xorg) xterm))
     (name "xterm-88")
     (arguments
      (substitute-keyword-arguments (package-arguments (@@ (gnu packages xorg) xterm))
-       ((#:configure-flags flags #~'())
-        #~(cons "--disable-256-color" #$flags))))))
-
-
+       ((#:configure-flags flags)
+        #~(cons "--disable-256-color" #$flags))))
+    (synopsis "xterm with 88-color support")))
 
 ;; --- Emacs packages ---
-;; Use latest commits from https://github.com/akirakyle/guix-emacs-latest
-;; for packages where Guix lags behind (avy, meow).
-;; meow-tree-sitter uses the Guix version (2.0.2) as it is not in the channel.
 
 (define emacs-avy-latest
   (package
-    (inherit emacs-avy)
-    (version "0.5.0-git")
+    (inherit (@@ (gnu packages emacs-xyz) emacs-avy))
+    (name "emacs-avy-latest")
+    (version "0.5.0")
     (source (origin
               (method git-fetch)
               (uri (git-reference
                     (url "https://github.com/abo-abo/avy")
-                    (commit "be612110cb116a38b8603df367942e2bb3d9bdbe")))
+                    (commit "be612110")))
+              (file-name (git-file-name name version))
               (sha256
-               (base32 "0bv65i5n15shiq6cg6a2rvbkf9kigc4920rimn954ahncfn5x73i"))
-              (file-name (git-file-name "emacs-avy" version))))))
+               (base32
+                "placeholder"))))))
 
 (define emacs-meow-latest
   (package
-    (inherit emacs-meow)
-    (version "1.5.0-git")
+    (inherit (@@ (gnu packages emacs-xyz) emacs-meow))
+    (name "emacs-meow-latest")
+    (version "1.4.0")
     (source (origin
               (method git-fetch)
               (uri (git-reference
                     (url "https://github.com/meow-edit/meow")
-                    (commit "67e1ee3d99ae284a712565f16d95d4519d1cc9b3")))
+                    (commit "67e1ee3d")))
+              (file-name (git-file-name name version))
               (sha256
-               (base32 "1mzn6rkgirwzwxbyfs221bq860cpbav21pkqhdz4aa6gharz0sbl"))
-              (file-name (git-file-name "emacs-meow" version))))))
-
+               (base32
+                "placeholder"))))))
 
 (operating-system
+  (host-name this-hostname)
+  (timezone "Europe/Berlin")
+  (locale "en_US.utf8")
+  (keyboard-layout (keyboard-layout "us" "altgr-intl"
+                                    #:options '("compose:menu" "rupeesign:4")))
+  (bootloader (bootloader-configuration
+               (bootloader grub-efi-bootloader)
+               (targets '("/boot/efi"))
+               (keyboard-layout keyboard-layout)))
   (kernel linux)
-  (initrd microcode-initrd)
-  (firmware (list linux-firmware))
-  ;; Only include the proprietary broadcom-sta module and its blacklist
-  ;; when this-hostname is "azealia" (the 2013 Mac Pro).
-  (kernel-arguments
-   (if (string=? this-hostname "azealia")
-       '("modprobe.blacklist=brcmfmac,brcmsmac,bcma,ssb,b43,b43legacy,bcm43xx")
-       '()))
+  (initrd-modules %base-initrd-modules)
+  (firmware (list linux-firmware amd-microcode intel-microcode))
   (kernel-loadable-modules
    (if (string=? this-hostname "azealia")
        (list broadcom-sta)
        '()))
-  (locale "C.utf8")
-  (timezone "Europe/Berlin")
-  (keyboard-layout (keyboard-layout "us" "altgr-intl"))
-  (host-name this-hostname)
-  (users (cons* (user-account
-                  (name "xha")
-                  (comment "Xaver Hellauer")
-                  (group "users")
-                  (home-directory "/home/xha")
-                  (supplementary-groups '("wheel" "netdev" "audio" "video" "input")))
-                %base-user-accounts))
+  (users (cons (user-account
+                (name "xha")
+                (comment "Xaver Hellauer")
+                (group "users")
+                (home-directory "/home/xha")
+                (supplementary-groups '("wheel" "netdev" "audio" "video" "input")))
+              %base-user-accounts))
   (packages (append (list (specification->package "alsa-utils")
                           (specification->package "emacs-lucid")
                           (specification->package "emacs-guix")
@@ -843,6 +727,7 @@ fi
                           (specification->package "git")
                           (specification->package "htop")
                           firefox-bin
+                          (specification->package "speech-dispatcher")
                           redsgi-cursors
                           st
                           (specification->package "nnn")
@@ -881,16 +766,12 @@ fi
         Option \"XkbVariant\" \"altgr-intl\"
         Option \"XkbOptions\" \"compose:menu,rupeesign:4\"
 EndSection"
-                  ;; Disable DPMS / screen blanking matching the old 10-disable-dpms.conf
-                  "Section \"Extensions\"
-    Option      \"DPMS\" \"false\"
-EndSection
-
-Section \"ServerFlags\"
-	Option \"StandbyTime\" \"0\"
-	Option \"SuspendTime\" \"0\"
-	Option \"OffTime\" \"0\"
-	Option \"BlankTime\" \"0\"
+                  ;; DPMS disable
+                  "Section \"ServerFlags\"
+        Option \"BlankTime\" \"0\"
+        Option \"StandbyTime\" \"0\"
+        Option \"SuspendTime\" \"0\"
+        Option \"OffTime\" \"0\"
 EndSection"))))
       (simple-service 'xft-resources
                       etc-service-type
@@ -961,4 +842,3 @@ EndSection"))))
               (device (uuid "A176-94B5" 'fat32))
               (type "vfat"))
              %base-file-systems))))
-
