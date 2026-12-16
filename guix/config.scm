@@ -852,7 +852,6 @@ fi
                           (specification->package "git")
                           (specification->package "htop")
                           firefox-bin
-                          (specification->package "speech-dispatcher")
                           redsgi-cursors
                           st
                           (specification->package "nnn")
