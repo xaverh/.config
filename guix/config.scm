@@ -3,6 +3,8 @@
              (guix build-system gnu)
              (guix build-system copy)
              (guix build-system linux-module)
+             (guix build-system font)
+             (guix build-system emacs)
              (guix download)
              (guix git-download)
              (guix licenses)
@@ -14,6 +16,7 @@
              (gnu packages compression)
              (gnu packages parallel)
              (gnu packages admin)
+             (gnu packages emacs-xyz)
              (gnu system linux-initrd)
              (guix modules)
              (srfi srfi-1)
@@ -26,7 +29,7 @@
 ;; Set this to the hostname of the machine you are configuring.
 ;; "azealia" = 2013 Mac Pro (broadcom-sta, XFS root, swap)
 ;; "aaliyah" = Dell Latitude 5320 (Btrfs root, no swap)
-(define this-hostname "aaliyah")
+(define this-hostname "azealia")
 
 
 (define linux
@@ -429,7 +432,11 @@ MICROCODE-PACKAGES."
          (librsvg       (@@ (gnu packages gnome) librsvg))
          (adwaita-icon-theme (@@ (gnu packages gnome) adwaita-icon-theme))
          (desktop-file-utils (@@ (gnu packages freedesktop) desktop-file-utils))
-         (gsettings-desktop-schemas (@@ (gnu packages gnome) gsettings-desktop-schemas)))
+         (gsettings-desktop-schemas (@@ (gnu packages gnome) gsettings-desktop-schemas))
+         (ffmpeg         (@@ (gnu packages video) ffmpeg))
+         (speech-dispatcher (@@ (gnu packages speech) speech-dispatcher))
+         (libva          (@@ (gnu packages video) libva))
+         (libpciaccess   (@@ (gnu packages xorg) libpciaccess)))
     (package
       (name "firefox-bin")
       (version "162.0")
@@ -481,7 +488,11 @@ MICROCODE-PACKAGES."
                                         (string-append #$libxext "/lib")
                                         (string-append #$libxfixes "/lib")
                                         (string-append #$libxrandr "/lib")
-                                        (string-append #$libxrender "/lib"))
+                                        (string-append #$libxrender "/lib")
+                                        (string-append #$ffmpeg "/lib")
+                                        (string-append #$speech-dispatcher "/lib")
+                                        (string-append #$libva "/lib")
+                                        (string-append #$libpciaccess "/lib"))
                                   ":")))
               (setenv "PATH" (string-append #$coreutils "/bin:"
                                             #$tar "/bin:"
@@ -541,7 +552,8 @@ Terminal=false
              (list gcc "lib") glib
              gtk+ gtk+-2 pango cairo freetype fontconfig at-spi2-core
              dbus pulseaudio alsa-lib mesa libx11 libxcb libxi libxtst libxcomposite libxdamage
-             libxcursor libxext libxfixes libxrandr libxrender))
+             libxcursor libxext libxfixes libxrandr libxrender
+             ffmpeg speech-dispatcher libva libpciaccess))
       (propagated-inputs
        (list gdk-pixbuf
              librsvg
@@ -590,6 +602,44 @@ Terminal=false
 the MaXX Interactive Desktop 2.2.0 distribution.")
 (license (license "nonfree" "https://docs.maxxinteractive.com/books/licensing/page/sgi-special-license-agreement" #f))))
 
+
+;; IBM Plex fonts (hinted OTF only, no variable fonts) from latest upstream commit.
+;; Inherits from Guix's font-ibm-plex and only overrides source + install phase.
+(define font-ibm-plex
+  (package
+    (inherit (@@ (gnu packages fonts) font-ibm-plex))
+    (version "0-ba3013d")
+    (source (origin
+              (method git-fetch)
+              (uri (git-reference
+                    (url "https://github.com/IBM/plex")
+                    (commit "ba3013d72a8419a22c758cc51c44e04ac7ea565b")))
+              (file-name (git-file-name "font-ibm-plex" version))
+              (sha256
+               (base32 "07cw01wg04jnwqlfa8mim7m6krifl0vk0lc2g2dmj2wxlf34xdf2"))))
+    (arguments
+     (substitute-keyword-arguments
+         (package-arguments (@@ (gnu packages fonts) font-ibm-plex))
+       ((#:phases phases)
+        #~(modify-phases #$phases
+            (replace 'install
+              (lambda* (#:key outputs #:allow-other-keys)
+                (let* ((out (assoc-ref outputs "out"))
+                       (font-dir (string-append out "/share/fonts/opentype"))
+                       (doc-dir (string-append out "/share/doc/font-ibm-plex-"
+                                               #$version)))
+                  (mkdir-p font-dir)
+                  (mkdir-p doc-dir)
+                  (for-each
+                   (lambda (font)
+                     (install-file font font-dir))
+                   (find-files "." "\\.otf$"
+                               (lambda (file stat)
+                                 (and (not (string-contains file "variable"))
+                                      (or (string-contains file "/hinted/")
+                                          (not (string-contains file "/unhinted/")))))))
+                  (install-file "LICENSE.txt" doc-dir))))))))))
+
 ;; Xft resources (moved from .Xdefaults).
 ;; Installed to /etc/X11/Xresources and automatically loaded by the system
 ;; xinitrc below (used when the user has no ~/.xinitrc).
@@ -620,6 +670,64 @@ Xcursor.theme: redSGI
   </match>
 </fontconfig>"))
 
+;; Prefer IBM Plex as the default sans, serif and monospace fonts.
+(define fontconfig-ibm-plex
+  (plain-file "50-ibm-plex.conf"
+    "<?xml version=\"1.0\"?>
+<!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">
+<fontconfig>
+  <!-- Strong aliases (preferred modern form). -->
+  <alias binding=\"strong\">
+    <family>sans-serif</family>
+    <prefer><family>IBM Plex Sans</family></prefer>
+  </alias>
+  <alias binding=\"strong\">
+    <family>serif</family>
+    <prefer><family>IBM Plex Serif</family></prefer>
+  </alias>
+  <alias binding=\"strong\">
+    <family>monospace</family>
+    <prefer><family>IBM Plex Mono</family></prefer>
+  </alias>
+  <!-- Also force-assign so nothing later can replace it. -->
+  <match target=\"pattern\">
+    <test qual=\"any\" name=\"family\"><string>sans-serif</string></test>
+    <edit name=\"family\" mode=\"assign\" binding=\"strong\"><string>IBM Plex Sans</string></edit>
+  </match>
+  <match target=\"pattern\">
+    <test qual=\"any\" name=\"family\"><string>serif</string></test>
+    <edit name=\"family\" mode=\"assign\" binding=\"strong\"><string>IBM Plex Serif</string></edit>
+  </match>
+  <match target=\"pattern\">
+    <test qual=\"any\" name=\"family\"><string>monospace</string></test>
+    <edit name=\"family\" mode=\"assign\" binding=\"strong\"><string>IBM Plex Mono</string></edit>
+  </match>
+
+  <!-- Reject DejaVu so it cannot be selected as a fallback. -->
+  <selectfont>
+    <rejectfont>
+      <pattern>
+        <patelt name=\"family\"><string>DejaVu Sans</string></patelt>
+      </pattern>
+    </rejectfont>
+    <rejectfont>
+      <pattern>
+        <patelt name=\"family\"><string>DejaVu Sans Mono</string></patelt>
+      </pattern>
+    </rejectfont>
+    <rejectfont>
+      <pattern>
+        <patelt name=\"family\"><string>DejaVu Serif</string></patelt>
+      </pattern>
+    </rejectfont>
+    <rejectfont>
+      <pattern>
+        <patelt name=\"family\"><string>DejaVu Sans Condensed</string></patelt>
+      </pattern>
+    </rejectfont>
+  </selectfont>
+</fontconfig>"))
+
 ;; Xmodmap (moved from ~/.Xmodmap)
 (define system-xmodmap
   (plain-file "Xmodmap"
@@ -646,6 +754,67 @@ else
   exec fvwm3
 fi
 "))
+
+
+;; --- Custom st from https://github.com/xaverh/st (latest commit) ---
+(define st
+  (package
+    (inherit (@@ (gnu packages suckless) st))
+    (version "0.9.3-git")
+    (source (origin
+              (method url-fetch)
+              (uri "https://github.com/xaverh/st/archive/fdaadd5b1e1bc900769b3c38031c0a658e5cd4da.tar.gz")
+              (sha256
+	       (base32 "0vrpnicadp83ldpzipqqgr903b0gp13vxc8bqa6hklcs95ggdxsg"))
+              (file-name (string-append "st-" version ".tar.gz"))))))
+
+;; --- Custom xterm compiled for 88-color support ---
+;; Disabling 256-color enables the 88-color feature (default when 256 is off).
+;; This keeps the full set of colorN resources (0-87) available via Xresources,
+;; which the X resource limit permits for 88 colors even with wide-chars + luit
+;; (unlike the 256-color case, where resources past color15 are omitted).
+(define xterm-88
+  (package
+    (inherit (@@ (gnu packages xorg) xterm))
+    (name "xterm-88")
+    (arguments
+     (substitute-keyword-arguments (package-arguments (@@ (gnu packages xorg) xterm))
+       ((#:configure-flags flags #~'())
+        #~(cons "--disable-256-color" #$flags))))))
+
+
+
+;; --- Emacs packages ---
+;; Use latest commits from https://github.com/akirakyle/guix-emacs-latest
+;; for packages where Guix lags behind (avy, meow).
+;; meow-tree-sitter uses the Guix version (2.0.2) as it is not in the channel.
+
+(define emacs-avy-latest
+  (package
+    (inherit emacs-avy)
+    (version "0.5.0-git")
+    (source (origin
+              (method git-fetch)
+              (uri (git-reference
+                    (url "https://github.com/abo-abo/avy")
+                    (commit "be612110cb116a38b8603df367942e2bb3d9bdbe")))
+              (sha256
+               (base32 "0bv65i5n15shiq6cg6a2rvbkf9kigc4920rimn954ahncfn5x73i"))
+              (file-name (git-file-name "emacs-avy" version))))))
+
+(define emacs-meow-latest
+  (package
+    (inherit emacs-meow)
+    (version "1.5.0-git")
+    (source (origin
+              (method git-fetch)
+              (uri (git-reference
+                    (url "https://github.com/meow-edit/meow")
+                    (commit "67e1ee3d99ae284a712565f16d95d4519d1cc9b3")))
+              (sha256
+               (base32 "1mzn6rkgirwzwxbyfs221bq860cpbav21pkqhdz4aa6gharz0sbl"))
+              (file-name (git-file-name "emacs-meow" version))))))
+
 
 (operating-system
   (kernel linux)
@@ -675,27 +844,31 @@ fi
   (packages (append (list (specification->package "alsa-utils")
                           (specification->package "emacs-lucid")
                           (specification->package "emacs-guix")
-                          (specification->package "font-open-sans")
+                          emacs-avy-latest
+                          emacs-meow-latest
+                          (specification->package "emacs-meow-tree-sitter")
                           (specification->package "fvwm3")
                           (specification->package "gimp")
                           (specification->package "git")
                           (specification->package "htop")
                           firefox-bin
                           redsgi-cursors
+                          st
                           (specification->package "nnn")
+                          (specification->package "nsxiv")
                           (specification->package "openssh")
+                          (specification->package "rawtherapee")
                           (specification->package "rxvt-unicode")
                           (specification->package "tmux")
                           (specification->package "vim")
                           (specification->package "xclock")
                           (specification->package "xsetroot")
-                          (specification->package "xterm")
+                          xterm-88
                           (specification->package "zsh")
                           (specification->package "zutty")
                           (specification->package "fastfetch-minimal")
-                          (specification->package "font-google-noto")
                           (specification->package "font-google-noto-emoji")
-                          (specification->package "font-sarasa-gothic"))
+                          font-ibm-plex)
                     %base-packages))
   (services
     (cons*
@@ -733,6 +906,7 @@ EndSection"))))
                       etc-service-type
                       `(("X11/Xresources" ,xft-resources)
                         ("fonts/conf.d/10-xft-equivalent.conf" ,fontconfig-xft-equivalent)
+                        ("fonts/conf.d/50-ibm-plex.conf" ,fontconfig-ibm-plex)
                         ("fonts/conf.d/70-yes-bitmaps.conf" ,(file-append (@ (gnu packages fontutils) fontconfig) "/share/fontconfig/conf.avail/70-yes-bitmaps.conf"))
                         ("X11/Xmodmap" ,system-xmodmap)
                         ("X11/xinit/xinitrc" ,system-xinitrc)))
@@ -797,3 +971,5 @@ EndSection"))))
               (device (uuid "A176-94B5" 'fat32))
               (type "vfat"))
              %base-file-systems))))
+
+
