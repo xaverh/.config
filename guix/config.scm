@@ -687,6 +687,7 @@ fi
                           (specification->package "rxvt-unicode")
                           (specification->package "tmux")
                           (specification->package "vim")
+                          (specification->package "xclock")
                           (specification->package "xsetroot")
                           (specification->package "xterm")
                           (specification->package "zsh")

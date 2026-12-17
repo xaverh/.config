@@ -83,7 +83,7 @@
    '("-" . negative-argument)
    '(";" . meow-reverse)
    '("," . meow-inner-of-thing)
-   '("." . meow-bounds-of-thing)
+   '("'" . meow-bounds-of-thing)
    '("[" . meow-beginning-of-thing)
    '("]" . meow-end-of-thing)
    '("a" . meow-append)
@@ -129,7 +129,7 @@
    '("y" . meow-save)
    '("Y" . meow-sync-grab)
    '("z" . meow-pop-selection)
-   '("'" . repeat)
+   '("." . repeat)
    '("<" . beginning-of-buffer)
    '(">" . end-of-buffer)
    '("<escape>" . ignore))
@@ -224,8 +224,10 @@
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
  '(column-number-mode t)
+ '(cua-mode t)
  '(global-display-line-numbers-mode t)
  '(indicate-empty-lines t)
+ '(line-number-mode nil)
  '(menu-bar-mode nil)
  '(scroll-bar-mode nil)
  '(size-indication-mode t)
