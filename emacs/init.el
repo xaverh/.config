@@ -97,7 +97,6 @@
  '("<" . beginning-of-buffer)
  '(">" . end-of-buffer)
  '("<escape>" . ignore))
-
 (meow-global-mode 1)
 
 (require 'meow-tree-sitter)
@@ -190,6 +189,7 @@
  '(cua-mode t)
  '(global-display-line-numbers-mode t)
  '(indicate-empty-lines t)
+ '(line-number-mode nil)
  '(menu-bar-mode nil)
  '(scroll-bar-mode nil)
  '(size-indication-mode t)
