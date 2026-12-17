@@ -755,35 +755,6 @@ else
 fi
 "))
 
-
-;; --- Custom st from https://github.com/xaverh/st (latest commit) ---
-(define st
-  (package
-    (inherit (@@ (gnu packages suckless) st))
-    (version "0.9.3-git")
-    (source (origin
-              (method url-fetch)
-              (uri "https://github.com/xaverh/st/archive/fdaadd5b1e1bc900769b3c38031c0a658e5cd4da.tar.gz")
-              (sha256
-	       (base32 "0vrpnicadp83ldpzipqqgr903b0gp13vxc8bqa6hklcs95ggdxsg"))
-              (file-name (string-append "st-" version ".tar.gz"))))))
-
-;; --- Custom xterm compiled for 88-color support ---
-;; Disabling 256-color enables the 88-color feature (default when 256 is off).
-;; This keeps the full set of colorN resources (0-87) available via Xresources,
-;; which the X resource limit permits for 88 colors even with wide-chars + luit
-;; (unlike the 256-color case, where resources past color15 are omitted).
-(define xterm-88
-  (package
-    (inherit (@@ (gnu packages xorg) xterm))
-    (name "xterm-88")
-    (arguments
-     (substitute-keyword-arguments (package-arguments (@@ (gnu packages xorg) xterm))
-       ((#:configure-flags flags #~'())
-        #~(cons "--disable-256-color" #$flags))))))
-
-
-
 ;; --- Emacs packages ---
 ;; Use latest commits from https://github.com/akirakyle/guix-emacs-latest
 ;; for packages where Guix lags behind (avy, meow).
@@ -853,7 +824,6 @@ fi
                           (specification->package "htop")
                           firefox-bin
                           redsgi-cursors
-                          st
                           (specification->package "nnn")
                           (specification->package "nsxiv")
                           (specification->package "openssh")
@@ -863,7 +833,6 @@ fi
                           (specification->package "vim")
                           (specification->package "xclock")
                           (specification->package "xsetroot")
-                          xterm-88
                           (specification->package "zsh")
                           (specification->package "zutty")
                           (specification->package "fastfetch-minimal")
