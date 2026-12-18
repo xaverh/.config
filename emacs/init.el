@@ -102,6 +102,11 @@
 (require 'meow-tree-sitter)
 (meow-tree-sitter-register-defaults)
 
+;; Fossil VC backend (emacs-vc-fossil).
+;; Register it and autoload so VC loads the backend only when needed.
+(add-to-list 'vc-handled-backends 'Fossil t)
+(autoload 'vc-fossil-registered "vc-fossil")
+
 ;; Prettier (formats on save). Only enable for languages it supports
 ;; and only when a prettier binary can be found (local node_modules
 ;; or on PATH). See https://prettier.io/docs/en/index.html.
