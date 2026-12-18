@@ -4,6 +4,7 @@
              (guix build-system copy)
              (guix build-system linux-module)
              (guix build-system font)
+             (guix build-system emacs)
              (guix download)
              (guix git-download)
              (guix licenses)
@@ -15,6 +16,7 @@
              (gnu packages compression)
              (gnu packages parallel)
              (gnu packages admin)
+             (gnu packages emacs-xyz)
              (gnu system linux-initrd)
              (guix modules)
              (srfi srfi-1)
@@ -430,7 +432,11 @@ MICROCODE-PACKAGES."
          (librsvg       (@@ (gnu packages gnome) librsvg))
          (adwaita-icon-theme (@@ (gnu packages gnome) adwaita-icon-theme))
          (desktop-file-utils (@@ (gnu packages freedesktop) desktop-file-utils))
-         (gsettings-desktop-schemas (@@ (gnu packages gnome) gsettings-desktop-schemas)))
+         (gsettings-desktop-schemas (@@ (gnu packages gnome) gsettings-desktop-schemas))
+         (ffmpeg         (@@ (gnu packages video) ffmpeg))
+         (speech-dispatcher (@@ (gnu packages speech) speech-dispatcher))
+         (libva          (@@ (gnu packages video) libva))
+         (libpciaccess   (@@ (gnu packages xorg) libpciaccess)))
     (package
       (name "firefox-bin")
       (version "162.0")
@@ -482,7 +488,11 @@ MICROCODE-PACKAGES."
                                         (string-append #$libxext "/lib")
                                         (string-append #$libxfixes "/lib")
                                         (string-append #$libxrandr "/lib")
-                                        (string-append #$libxrender "/lib"))
+                                        (string-append #$libxrender "/lib")
+                                        (string-append #$ffmpeg "/lib")
+                                        (string-append #$speech-dispatcher "/lib")
+                                        (string-append #$libva "/lib")
+                                        (string-append #$libpciaccess "/lib"))
                                   ":")))
               (setenv "PATH" (string-append #$coreutils "/bin:"
                                             #$tar "/bin:"
@@ -542,7 +552,8 @@ Terminal=false
              (list gcc "lib") glib
              gtk+ gtk+-2 pango cairo freetype fontconfig at-spi2-core
              dbus pulseaudio alsa-lib mesa libx11 libxcb libxi libxtst libxcomposite libxdamage
-             libxcursor libxext libxfixes libxrandr libxrender))
+             libxcursor libxext libxfixes libxrandr libxrender
+             ffmpeg speech-dispatcher libva libpciaccess))
       (propagated-inputs
        (list gdk-pixbuf
              librsvg
@@ -744,32 +755,47 @@ else
 fi
 "))
 
+;; --- Emacs packages ---
+;; Use latest commits from https://github.com/akirakyle/guix-emacs-latest
+;; for packages where Guix lags behind (avy, meow).
+;; meow-tree-sitter uses the Guix version (2.0.2) as it is not in the channel.
 
-;; --- Custom st from https://github.com/xaverh/st (latest commit) ---
-(define st
+(define emacs-avy-latest
   (package
-    (inherit (@@ (gnu packages suckless) st))
-    (version "0.9.3-git")
+    (inherit emacs-avy)
+    (version "0.5.0-git")
+    (source (origin
+              (method git-fetch)
+              (uri (git-reference
+                    (url "https://github.com/abo-abo/avy")
+                    (commit "be612110cb116a38b8603df367942e2bb3d9bdbe")))
+              (sha256
+               (base32 "0bv65i5n15shiq6cg6a2rvbkf9kigc4920rimn954ahncfn5x73i"))
+              (file-name (git-file-name "emacs-avy" version))))))
+
+(define emacs-meow-latest
+  (package
+    (inherit emacs-meow)
+    (version "1.5.0-git")
+    (source (origin
+              (method git-fetch)
+              (uri (git-reference
+                    (url "https://github.com/meow-edit/meow")
+                    (commit "67e1ee3d99ae284a712565f16d95d4519d1cc9b3")))
+              (sha256
+               (base32 "1mzn6rkgirwzwxbyfs221bq860cpbav21pkqhdz4aa6gharz0sbl"))
+              (file-name (git-file-name "emacs-meow" version))))))
+
+(define emacs-meow-tree-sitter-latest
+  (package
+    (inherit emacs-meow-tree-sitter)
+    (version "2.0.2-git")
     (source (origin
               (method url-fetch)
-              (uri "https://github.com/xaverh/st/archive/fdaadd5b1e1bc900769b3c38031c0a658e5cd4da.tar.gz")
+              (uri "https://github.com/skissue/meow-tree-sitter/archive/f050dc0867b7a37efc2c6432b33305a0f14b1029.tar.gz")
               (sha256
-	       (base32 "0vrpnicadp83ldpzipqqgr903b0gp13vxc8bqa6hklcs95ggdxsg"))
-              (file-name (string-append "st-" version ".tar.gz"))))))
-
-;; --- Custom xterm compiled for 88-color support ---
-;; Disabling 256-color enables the 88-color feature (default when 256 is off).
-;; This keeps the full set of colorN resources (0-87) available via Xresources,
-;; which the X resource limit permits for 88 colors even with wide-chars + luit
-;; (unlike the 256-color case, where resources past color15 are omitted).
-(define xterm-88
-  (package
-    (inherit (@@ (gnu packages xorg) xterm))
-    (name "xterm-88")
-    (arguments
-     (substitute-keyword-arguments (package-arguments (@@ (gnu packages xorg) xterm))
-       ((#:configure-flags flags #~'())
-        #~(cons "--disable-256-color" #$flags))))))
+               (base32 "00i25rkyzn5izc8d6mhg5vn9sl4v0y7spy7qnmg7fhcwa1j1jwa2"))
+              (file-name (git-file-name "emacs-meow-tree-sitter" version))))))
 
 (operating-system
   (kernel linux)
@@ -799,13 +825,15 @@ fi
   (packages (append (list (specification->package "alsa-utils")
                           (specification->package "emacs-lucid")
                           (specification->package "emacs-guix")
+                          emacs-avy-latest
+                          emacs-meow-latest
+                          emacs-meow-tree-sitter-latest
                           (specification->package "fvwm3")
                           (specification->package "gimp")
                           (specification->package "git")
                           (specification->package "htop")
                           firefox-bin
                           redsgi-cursors
-                          st
                           (specification->package "nnn")
                           (specification->package "nsxiv")
                           (specification->package "openssh")
@@ -813,8 +841,8 @@ fi
                           (specification->package "rxvt-unicode")
                           (specification->package "tmux")
                           (specification->package "vim")
+                          (specification->package "xclock")
                           (specification->package "xsetroot")
-                          xterm-88
                           (specification->package "zsh")
                           (specification->package "zutty")
                           (specification->package "fastfetch-minimal")
@@ -922,4 +950,5 @@ EndSection"))))
               (device (uuid "A176-94B5" 'fat32))
               (type "vfat"))
              %base-file-systems))))
+
 

@@ -3,11 +3,10 @@
 *.jsonc linguist-detectable
 *.toml linguist-detectable
 *.yaml linguist-detectable
-*.xbm linguist-detectable
-*.xbm linguist-language=xbm
-*.xpm linguist-detectable
-*.xpm linguist-language=xpm
-vimrc linguist-language=vim9
+config linguist-detectable
+ignore linguist-detectable
 gvimrc linguist-language=vim9
+vimrc linguist-language=vim9
 .editorconfig linguist-detectable
 .gitattributes linguist-detectable
+.gitignore linguist-detectable
