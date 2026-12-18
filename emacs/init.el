@@ -102,9 +102,18 @@
 (require 'meow-tree-sitter)
 (meow-tree-sitter-register-defaults)
 
-;; Prettier (formats on save). Only enable for languages it supports.
-;; See https://prettier.io/docs/en/index.html for the list.
+;; Prettier (formats on save). Only enable for languages it supports
+;; and only when a prettier binary can be found (local node_modules
+;; or on PATH). See https://prettier.io/docs/en/index.html.
 (require 'prettier-js)
+(setq prettier-js-use-modules-bin t)
+
+(defun my/prettier-js-maybe-enable ()
+  "Enable `prettier-js-mode' only if a prettier executable is available."
+  (when (or (prettier-js--find-node-modules-bin)
+            (executable-find prettier-js-command))
+    (prettier-js-mode 1)))
+
 (dolist (mode '(js-mode js2-mode rjsx-mode
                 typescript-mode typescript-ts-mode tsx-ts-mode
                 json-mode json-ts-mode
@@ -114,7 +123,7 @@
                 yaml-mode
                 graphql-mode
                 mdx-mode))
-  (add-hook (intern (format "%s-hook" mode)) #'prettier-js-mode))
+  (add-hook (intern (format "%s-hook" mode)) #'my/prettier-js-maybe-enable))
 
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
