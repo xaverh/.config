@@ -795,7 +795,10 @@ fi
               (uri "https://github.com/skissue/meow-tree-sitter/archive/f050dc0867b7a37efc2c6432b33305a0f14b1029.tar.gz")
               (sha256
                (base32 "00i25rkyzn5izc8d6mhg5vn9sl4v0y7spy7qnmg7fhcwa1j1jwa2"))
-              (file-name (git-file-name "emacs-meow-tree-sitter" version))))))
+              (file-name (git-file-name "emacs-meow-tree-sitter" version))))
+    (propagated-inputs
+     (modify-inputs (package-propagated-inputs emacs-meow-tree-sitter)
+       (replace "emacs-meow" emacs-meow-latest)))))
 
 (operating-system
   (kernel linux)
