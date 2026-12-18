@@ -102,6 +102,20 @@
 (require 'meow-tree-sitter)
 (meow-tree-sitter-register-defaults)
 
+;; Prettier (formats on save). Only enable for languages it supports.
+;; See https://prettier.io/docs/en/index.html for the list.
+(require 'prettier-js)
+(dolist (mode '(js-mode js2-mode rjsx-mode
+                typescript-mode typescript-ts-mode tsx-ts-mode
+                json-mode json-ts-mode
+                css-mode scss-mode less-css-mode
+                html-mode mhtml-mode web-mode vue-mode
+                markdown-mode gfm-mode
+                yaml-mode
+                graphql-mode
+                mdx-mode))
+  (add-hook (intern (format "%s-hook" mode)) #'prettier-js-mode))
+
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
  ;; If you edit it by hand, you could mess it up, so be careful.
