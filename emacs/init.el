@@ -14,7 +14,7 @@
 (require 'meow)
 (setq meow-cheatsheet-layout meow-cheatsheet-layout-qwerty)
 
-(meow-motion-define-key
+(meow-motion-overwrite-define-key
  '("j" . meow-next)
  '("k" . meow-prev)
  '("<escape>" . ignore))
