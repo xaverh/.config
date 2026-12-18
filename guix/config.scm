@@ -791,10 +791,12 @@ fi
     (inherit emacs-meow-tree-sitter)
     (version "2.0.2-git")
     (source (origin
-              (method url-fetch)
-              (uri "https://github.com/skissue/meow-tree-sitter/archive/f050dc0867b7a37efc2c6432b33305a0f14b1029.tar.gz")
+              (method git-fetch)
+              (uri (git-reference
+                    (url "https://github.com/skissue/meow-tree-sitter")
+                    (commit "f050dc0867b7a37efc2c6432b33305a0f14b1029")))
               (sha256
-               (base32 "00i25rkyzn5izc8d6mhg5vn9sl4v0y7spy7qnmg7fhcwa1j1jwa2"))
+               (base32 "1j9xqg1b88458xc9wr96swcim2rxrja9gimmfn6nx59b7glrwk04"))
               (file-name (git-file-name "emacs-meow-tree-sitter" version))))
     (propagated-inputs
      (modify-inputs (package-propagated-inputs emacs-meow-tree-sitter)
