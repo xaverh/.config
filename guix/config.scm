@@ -796,7 +796,7 @@ fi
                     (url "https://github.com/skissue/meow-tree-sitter")
                     (commit "f050dc0867b7a37efc2c6432b33305a0f14b1029")))
               (sha256
-               (base32 "1j9xqg1b88458xc9wr96swcim2rxrja9gimmfn6nx59b7glrwk04"))
+               (base32 "14fvrxpz6lrdqwa540llqjj98m7bdsv1np9nss9bdffckcgxyf7f"))
               (file-name (git-file-name "emacs-meow-tree-sitter" version))))
     (propagated-inputs
      (modify-inputs (package-propagated-inputs emacs-meow-tree-sitter)
