@@ -802,6 +802,19 @@ fi
      (modify-inputs (package-propagated-inputs emacs-meow-tree-sitter)
        (replace "emacs-meow" emacs-meow-latest)))))
 
+(define emacs-prettier-latest
+  (package
+    (inherit emacs-prettier)
+    (version "0.1.0-git")
+    (source (origin
+              (method git-fetch)
+              (uri (git-reference
+                    (url "https://github.com/prettier/prettier-emacs")
+                    (commit "29ea00ae63d2b45b5ae86a46a190924f2d589f2c")))
+              (sha256
+               (base32 "0000000000000000000000000000000000000000000000000000"))
+              (file-name (git-file-name "emacs-prettier" version))))))
+
 (operating-system
   (kernel linux)
   (initrd microcode-initrd)
@@ -833,6 +846,7 @@ fi
                           emacs-avy-latest
                           emacs-meow-latest
                           emacs-meow-tree-sitter-latest
+                          emacs-prettier-latest
                           (specification->package "fvwm3")
                           (specification->package "gimp")
                           (specification->package "git")
