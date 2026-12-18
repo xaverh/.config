@@ -847,6 +847,7 @@ fi
                           emacs-meow-latest
                           emacs-meow-tree-sitter-latest
                           emacs-prettier-latest
+			  (specification->package "emacs-vc-fossil")
                           (specification->package "fvwm3")
                           (specification->package "gimp")
                           (specification->package "git")
