@@ -29,7 +29,7 @@
 ;; Set this to the hostname of the machine you are configuring.
 ;; "azealia" = 2013 Mac Pro (broadcom-sta, XFS root, swap)
 ;; "aaliyah" = Dell Latitude 5320 (Btrfs root, no swap)
-(define this-hostname "azealia")
+(define this-hostname "aaliyah")
 
 
 (define linux
@@ -439,7 +439,7 @@ MICROCODE-PACKAGES."
          (libpciaccess   (@@ (gnu packages xorg) libpciaccess)))
     (package
       (name "firefox-bin")
-      (version "162.0")
+      (version "162.0.1")
       (source
        (origin
          (method url-fetch)
@@ -447,7 +447,7 @@ MICROCODE-PACKAGES."
                              version "/linux-x86_64/en-US/firefox-"
                              version ".tar.xz"))
          (sha256
-          (base32 "00vwfjhva850wf8il33cqzpih7nc7wf73z0bd1wycaialjr1bl1w"))))
+          (base32 "06hd64gfsblacf6xxllfxcj6anmj9vzhgpppzyhz31q17j61zfhb"))))
       (build-system trivial-build-system)
       (arguments
        (list
@@ -812,7 +812,7 @@ fi
                     (url "https://github.com/prettier/prettier-emacs")
                     (commit "29ea00ae63d2b45b5ae86a46a190924f2d589f2c")))
               (sha256
-               (base32 "0000000000000000000000000000000000000000000000000000"))
+               (base32 "1xz4jva7alrzcgc89zlavb3vidpcw9i2zdh95p4k848ij9dqsd8l"))
               (file-name (git-file-name "emacs-prettier" version))))))
 
 (operating-system
@@ -859,6 +859,7 @@ fi
                           (specification->package "openssh")
                           (specification->package "rawtherapee")
                           (specification->package "rxvt-unicode")
+                          (specification->package "stumpwm")
                           (specification->package "tmux")
                           (specification->package "vim")
                           (specification->package "xclock")
