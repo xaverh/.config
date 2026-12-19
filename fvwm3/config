@@ -76,7 +76,7 @@ FocusStyle * ClickToFocus, GrabFocus, GrabFocusTransient, ReleaseFocusTransient,
 
 Style "Fvwm*" NoTitle, Sticky, WindowListSkip, NoHandles, BorderWidth 7
 Style "FvwmPager" NoTitle, Handles, !MWMFunctions, NoDecorHint, Lenience, Layer 1
-Style "xclock" NoTitle, Handles, !MWMFunctions, NoDecorHint, Lenience, Layer 1
+Style "xclock" NoTitle, Handles, !MWMFunctions, NoDecorHint, Lenience, Layer 1, WindowListSkip
 
 # Icon box and appearance
 Style * IconBox 1680x305+135+6, IconGrid 1 1, IconFill Left Top
