@@ -868,6 +868,22 @@ between tiles without explicit user input.  Configuration is done via
 config.h at build time.")
     (license expat)))
 
+
+;; --- herbstluftwm: Guix still ships 0.9.5; override to 0.9.6 in this file ---
+(define herbstluftwm
+  (package
+    (inherit (@ (gnu packages window-management) herbstluftwm))
+    (version "0.9.6")
+    (source (origin
+              (method url-fetch)
+              (uri (string-append
+                    "https://herbstluftwm.org/tarballs/herbstluftwm-"
+                    version ".tar.gz"))
+              (sha256
+               (base32
+                "1sy6j6616yxyhavswdzb8a6fmb5wvb4mbav1sk0mx0swrlhrg373"))
+              (file-name (string-append "herbstluftwm-" version ".tar.gz"))))))
+
 (operating-system
   (kernel linux)
   (initrd microcode-initrd)
@@ -913,6 +929,7 @@ config.h at build time.")
                           (specification->package "rawtherapee")
                           (specification->package "rxvt-unicode")
                           (specification->package "stumpwm")
+                          herbstluftwm
                           xoat
                           (specification->package "tmux")
                           (specification->package "vim")
