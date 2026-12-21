@@ -815,6 +815,54 @@ fi
                (base32 "1xz4jva7alrzcgc89zlavb3vidpcw9i2zdh95p4k848ij9dqsd8l"))
               (file-name (git-file-name "emacs-prettier" version))))))
 
+
+;; --- xoat: obstinate asymmetric tiling window manager ---
+(define xoat
+  (package
+    (name "xoat")
+    (version "0-d7de4ff")
+    (source (origin
+              (method url-fetch)
+              (uri "https://github.com/seanpringle/xoat/archive/d7de4ff112d8e63a3338158907b7c4d673373258.tar.gz")
+              (sha256
+               (base32 "wuv7b5sjaaclymg35v7x4lfwljm6vw3urpzuutzlgahunpqqujnq"))
+              (file-name (string-append name "-" version ".tar.gz"))))
+    (build-system gnu-build-system)
+    (arguments
+     (list #:tests? #f
+           #:phases
+           #~(modify-phases %standard-phases
+               (delete 'configure)
+               (replace 'build
+                 (lambda _
+                   (invoke "make" "normal")))
+               (replace 'install
+                 (lambda* (#:key outputs #:allow-other-keys)
+                   (let ((out (assoc-ref outputs "out")))
+                     (install-file "xoat" (string-append out "/bin"))
+                     (mkdir-p (string-append out "/share/man/man1"))
+                     (install-file "xoat.1" (string-append out "/share/man/man1"))
+                     (let ((doc (string-append out "/share/doc/xoat-" #$version)))
+                       (mkdir-p doc)
+                       (for-each (lambda (f)
+                                   (install-file f doc))
+                                 '("README.md" "xoat.md" "xoatrc" "xinitrc"
+                                   "status" "config.h")))))))))
+    (inputs
+     (list (@ (gnu packages xorg) libx11)
+           (@ (gnu packages xorg) libxft)
+           (@ (gnu packages xorg) libxinerama)))
+    (native-inputs
+     (list (@ (gnu packages pkg-config) pkg-config)))
+    (home-page "https://github.com/seanpringle/xoat")
+    (synopsis "X Obstinate Asymmetric Tiler")
+    (description
+     "An obstinate, asymmetric, static tiling window manager for X11.
+Designed for wide screens with multi-head support.  Windows never move
+between tiles without explicit user input.  Configuration is done via
+config.h at build time.")
+    (license expat)))
+
 (operating-system
   (kernel linux)
   (initrd microcode-initrd)
@@ -860,6 +908,7 @@ fi
                           (specification->package "rawtherapee")
                           (specification->package "rxvt-unicode")
                           (specification->package "stumpwm")
+                          xoat
                           (specification->package "tmux")
                           (specification->package "vim")
                           (specification->package "xclock")
@@ -971,5 +1020,6 @@ EndSection"))))
               (device (uuid "A176-94B5" 'fat32))
               (type "vfat"))
              %base-file-systems))))
+
 
 
