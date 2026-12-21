@@ -835,6 +835,7 @@ fi
                (delete 'configure)
                (replace 'build
                  (lambda _
+                   (setenv "CC" "gcc")
                    (invoke "make" "normal")))
                (replace 'install
                  (lambda* (#:key outputs #:allow-other-keys)
@@ -850,8 +851,12 @@ fi
                                    "status" "config.h")))))))))
     (inputs
      (list (@ (gnu packages xorg) libx11)
+           (@ (gnu packages xorg) libxext)
            (@ (gnu packages xorg) libxft)
-           (@ (gnu packages xorg) libxinerama)))
+           (@ (gnu packages xorg) libxinerama)
+           (@ (gnu packages xorg) libxrender)
+           (@ (gnu packages fontutils) freetype)
+           (@ (gnu packages fontutils) fontconfig)))
     (native-inputs
      (list (@ (gnu packages pkg-config) pkg-config)))
     (home-page "https://github.com/seanpringle/xoat")
