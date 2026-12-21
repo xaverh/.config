@@ -825,7 +825,7 @@ fi
               (method url-fetch)
               (uri "https://github.com/seanpringle/xoat/archive/d7de4ff112d8e63a3338158907b7c4d673373258.tar.gz")
               (sha256
-               (base32 "wuv7b5sjaaclymg35v7x4lfwljm6vw3urpzuutzlgahunpqqujnq"))
+               (base32 "0nx222z4c3rh5d7lmwwbfkdylnasnqn7wzzdvcqbq10097vg0axm"))
               (file-name (string-append name "-" version ".tar.gz"))))
     (build-system gnu-build-system)
     (arguments
