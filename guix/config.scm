@@ -19,6 +19,7 @@
              (gnu packages emacs-xyz)
              (gnu system linux-initrd)
              (guix modules)
+             (guix transformations)          ; for options->transformation / --tune
              (srfi srfi-1)
              (ice-9 match)
              (ice-9 binary-ports)
@@ -999,6 +1000,17 @@ fi
   (timezone "Europe/Berlin")
   (keyboard-layout (keyboard-layout "us" "altgr-intl"))
   (host-name this-hostname)
+  ;; Tune tunable packages for the host CPU.
+  ;; aaliyah = Dell Latitude 5320 (Tiger Lake)
+  ;; azealia = 2013 Mac Pro (Ivy Bridge)
+  (transformation
+   (options->transformation
+    `((tune . ,(cond
+                ((string=? this-hostname "aaliyah") "tigerlake")
+                ((string=? this-hostname "azealia") "ivybridge")
+                (else "generic"))))
+    ;; Avoid warnings for the many packages that are not marked tunable?
+    #:warn? #f))
   (users (cons* (user-account
                   (name "xha")
                   (comment "Xaver Hellauer")
