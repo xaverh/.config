@@ -439,7 +439,7 @@ MICROCODE-PACKAGES."
          (libpciaccess   (@@ (gnu packages xorg) libpciaccess)))
     (package
       (name "firefox-bin")
-      (version "162.0.1")
+      (version "162.0.2")
       (source
        (origin
          (method url-fetch)
@@ -447,7 +447,7 @@ MICROCODE-PACKAGES."
                              version "/linux-x86_64/en-US/firefox-"
                              version ".tar.xz"))
          (sha256
-          (base32 "06hd64gfsblacf6xxllfxcj6anmj9vzhgpppzyhz31q17j61zfhb"))))
+          (base32 "0cba20apm73bj6v4hrawp4lql3wrq4gnkz1bg0bkv2ryf4x02j9x"))))
       (build-system trivial-build-system)
       (arguments
        (list
@@ -1021,7 +1021,6 @@ fi
                           (specification->package "rawtherapee")
                           (specification->package "rxvt-unicode")
                           herbstluftwm
-                          xoat
                           (specification->package "tmux")
                           (specification->package "vim")
                           (specification->package "xclock")
