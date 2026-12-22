@@ -459,7 +459,6 @@ MICROCODE-PACKAGES."
                          (ice-9 popen)
                          (ice-9 rdelim)
                          (ice-9 regex)
-                         (ice-9 wait)
                          (srfi srfi-1))
             (let* ((out          #$output)
                    (source       #$(package-source this-package))
