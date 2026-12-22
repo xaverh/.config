@@ -454,15 +454,20 @@ MICROCODE-PACKAGES."
         #:modules '((guix build utils))
         #:builder
         #~(begin
-            (use-modules (guix build utils))
+            (use-modules (guix build utils)
+                         (ice-9 ftw)
+                         (ice-9 popen)
+                         (ice-9 rdelim)
+                         (ice-9 regex)
+                         (ice-9 wait)
+                         (srfi srfi-1))
             (let* ((out          #$output)
                    (source       #$(package-source this-package))
                    (tar-bin      (string-append #$tar "/bin/tar"))
                    (patchelf-bin (string-append #$patchelf "/bin/patchelf"))
                    (interpreter  (string-append #$glibc "/lib/ld-linux-x86-64.so.2"))
                    (gcc-lib      #$(gexp-input gcc "lib"))
-                   (rpath        (string-join
-                                  (list (string-append #$glibc "/lib")
+                   (lib-dirs     (list (string-append #$glibc "/lib")
                                         (string-append gcc-lib "/lib")
                                         (string-append #$glib "/lib")
                                         (string-append #$gtk+ "/lib")
@@ -492,13 +497,115 @@ MICROCODE-PACKAGES."
                                         (string-append #$ffmpeg "/lib")
                                         (string-append #$speech-dispatcher "/lib")
                                         (string-append #$libva "/lib")
-                                        (string-append #$libpciaccess "/lib"))
-                                  ":")))
+                                        (string-append #$libpciaccess "/lib")))
+                   ;; $ORIGIN/ffmpeg is first on purpose.  dlopen gives up
+                   ;; when a candidate exists but open() returns EACCES, which
+                   ;; is how the RDD/utility broker rejects /gnu/store.
+                   (rpath        (string-append "$ORIGIN/ffmpeg:"
+                                                (string-join lib-dirs ":")))
+                   (vendor-rpath (string-append "$ORIGIN:"
+                                                (string-join lib-dirs ":"))))
+              (unsetenv "LD_LIBRARY_PATH")
+              (unsetenv "LD_PRELOAD")
+              (setenv "LC_ALL" "C")
               (setenv "PATH" (string-append #$coreutils "/bin:"
                                             #$tar "/bin:"
                                             #$xz "/bin"))
               (invoke tar-bin "xf" source)
               (chdir "firefox")
+              ;; Path of a resolved NEEDED entry, or #f for the loader itself.
+              (define (dep-path line file)
+                (cond
+                 ((string-match "not found" line)
+                  (error "unresolved dynamic dependency" file line))
+                 ((string-match "=>[ \t]+(/[^ \t]+)" line)
+                  => (lambda (m) (match:substring m 1)))
+                 (else #f)))
+
+              (define (ldd-lines file)
+                (let* ((port (open-pipe* OPEN_READ interpreter "--list" file))
+                       (lines
+                        (let loop ((acc '()))
+                          (let ((line (read-line port)))
+                            (if (eof-object? line)
+                                (reverse acc)
+                                (loop (cons line acc))))))
+                       (status (close-pipe port)))
+                  (unless (eqv? 0 (status:exit-val status))
+                    (error "ld.so --list failed" file status lines))
+                  lines))
+
+              (define (library-soname file)
+                (let* ((port (open-pipe* OPEN_READ patchelf-bin
+                                         "--print-soname" file))
+                       (line (read-line port))
+                       (status (close-pipe port)))
+                  (unless (eqv? 0 (status:exit-val status))
+                    (error "patchelf --print-soname failed" file line))
+                  (if (or (eof-object? line)
+                          (string-null? (string-trim-both line)))
+                      (basename file)
+                      (string-trim-both line))))
+
+              ;; SONAMEs Firefox already loads.  Kept out of $ORIGIN/ffmpeg so
+              ;; this directory being first on the rpath does not shadow them.
+              (define (needed-basenames files)
+                (delete-duplicates
+                 (append-map
+                  (lambda (file)
+                    (filter-map
+                     (lambda (line)
+                       (let ((path (dep-path line file)))
+                         ;; Compare SONAMEs, not the on-disk filename.
+                         ;; ldd may print libfoo.so.1.2.3 while DT_SONAME
+                         ;; is libfoo.so.1.
+                         (and path (library-soname path))))
+                     (ldd-lines file)))
+                  (filter file-exists? files))))
+
+              ;; Non-glibc store objects reachable from SEEDS.  Canonicalized
+              ;; so a SONAME symlink and its target are not vendored twice.
+              (define (collect-deps seeds)
+                (define (codec-dep? path)
+                  (and (string? path)
+                       (string-prefix? "/gnu/store/" path)
+                       (not (string-prefix? (string-append #$glibc "/") path))
+                       (file-exists? path)))
+                (let loop ((queue (map canonicalize-path seeds))
+                           (seen '())
+                           (acc '()))
+                  (if (null? queue)
+                      (reverse acc)
+                      (let ((file (car queue)))
+                        (if (member file seen)
+                            (loop (cdr queue) seen acc)
+                            (let* ((deps (filter-map
+                                          (lambda (line)
+                                            (let ((path (dep-path line file)))
+                                              (and (codec-dep? path)
+                                                   (canonicalize-path path))))
+                                          (ldd-lines file)))
+                                   (fresh (filter
+                                           (lambda (d)
+                                             (not (or (member d seen)
+                                                      (member d queue)
+                                                      (member d acc))))
+                                           deps)))
+                              (loop (append (cdr queue) fresh)
+                                    (cons file seen)
+                                    (cons file acc))))))))
+
+              (define (soname-libs dir)
+                (let ((names (scandir dir)))
+                  (unless names
+                    (error "cannot read ffmpeg library directory" dir))
+                  (filter-map
+                   (lambda (name)
+                     (and (string-match
+                           "^lib(avcodec|avutil|avformat|swresample|swscale)\\.so\\.[0-9]+$"
+                           name)
+                          (string-append dir "/" name)))
+                   names)))
               (define executables
                 '("firefox" "firefox-bin" "plugin-container" "updater"
                   "crashreporter" "webapprt-stub" "glxtest" "vaapitest"
@@ -530,6 +637,41 @@ MICROCODE-PACKAGES."
               (mkdir-p (string-append out "/lib"))
               (mkdir-p (string-append out "/bin"))
               (copy-recursively "." (string-append out "/lib/firefox"))
+              ;; H.264/AAC (YouTube live, and AAC beside VP9/AV1 video) are not in
+              ;; bundled ffvpx.  Firefox dlopens libavcodec inside the RDD and
+              ;; utility sandboxes, which can read the install directory but
+              ;; not /gnu/store, so an rpath into the store is denied.
+              (let* ((ffdir (string-append out "/lib/firefox/ffmpeg"))
+                     (needed (needed-basenames
+                              '("firefox" "firefox-bin" "plugin-container"
+                                "libxul.so" "libmozgtk.so" "liblgpllibs.so"
+                                "libmozsandbox.so")))
+                     (seeds (soname-libs (string-append #$ffmpeg "/lib"))))
+                (when (null? seeds)
+                  (error "ffmpeg has no versioned libavcodec SONAME"))
+                (mkdir-p ffdir)
+                (let ((copied
+                       (fold
+                        (lambda (src n)
+                          (let* ((soname (library-soname src))
+                                 (dest (string-append ffdir "/" soname)))
+                            (if (member soname needed)
+                                n
+                                (begin
+                                  (when (file-exists? dest)
+                                    (error "codec library name collision"
+                                           dest src))
+                                  (copy-file src dest)
+                                  (chmod dest #o644)
+                                  (invoke patchelf-bin
+                                          "--set-rpath" vendor-rpath dest)
+                                  (+ n 1)))))
+                        0
+                        (collect-deps seeds))))
+                  (when (zero? copied)
+                    (error "no ffmpeg codec libraries to vendor"))
+                  (format #t "vendored ~a ffmpeg libraries into ~a~%"
+                          copied ffdir)))
               (symlink (string-append out "/lib/firefox/firefox")
                        (string-append out "/bin/firefox"))
               (mkdir-p (string-append out "/share/applications"))
@@ -567,7 +709,12 @@ Terminal=false
       (supported-systems '("x86_64-linux"))
       (home-page "https://www.mozilla.org/firefox/")
       (synopsis "Mozilla Firefox (official binary)")
-      (description "Official Mozilla Firefox binary, patched with patchelf 0.19.")
+      (description
+       "Official Mozilla Firefox binary, patched with patchelf 0.19.  H.264,
+AAC and the other codecs the official build does not ship come from Guix's
+ffmpeg, copied next to libxul so the sandboxed decoders can open them.  The
+RDD and utility sandboxes allow the install directory, but not /gnu/store,
+so an rpath pointing at the store is not enough.")
       (license mpl2.0))))
 
 
