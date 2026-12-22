@@ -501,7 +501,7 @@ MICROCODE-PACKAGES."
                    ;; $ORIGIN/ffmpeg is first on purpose.  dlopen gives up
                    ;; when a candidate exists but open() returns EACCES, which
                    ;; is how the RDD/utility broker rejects /gnu/store.
-                   (rpath        (string-append "$ORIGIN/ffmpeg:"
+                   (rpath        (string-append "$ORIGIN/ffmpeg:$ORIGIN:"
                                                 (string-join lib-dirs ":")))
                    (vendor-rpath (string-append "$ORIGIN:"
                                                 (string-join lib-dirs ":"))))
@@ -523,7 +523,13 @@ MICROCODE-PACKAGES."
                  (else #f)))
 
               (define (ldd-lines file)
-                (let* ((port (open-pipe* OPEN_READ interpreter "--list" file))
+                ;; A name with no "/" is a library search, not a file.
+                ;; ld.so --list firefox -> "cannot open shared object file: firefox".
+                (let* ((listed (if (or (string-prefix? "/" file)
+                                       (string-prefix? "./" file))
+                                   file
+                                   (string-append "./" file)))
+                       (port (open-pipe* OPEN_READ interpreter "--list" listed))
                        (lines
                         (let loop ((acc '()))
                           (let ((line (read-line port)))
@@ -532,7 +538,7 @@ MICROCODE-PACKAGES."
                                 (loop (cons line acc))))))
                        (status (close-pipe port)))
                   (unless (eqv? 0 (status:exit-val status))
-                    (error "ld.so --list failed" file status lines))
+                    (error "ld.so --list failed" listed status lines))
                   lines))
 
               (define (library-soname file)
