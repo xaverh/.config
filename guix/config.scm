@@ -1,1 +1,1153 @@
-PLACEHOLDER_WILL_BE_REPLACED
+(use-modules (gnu)
+             (guix build-system trivial)
+             (guix build-system gnu)
+             (guix build-system copy)
+             (guix build-system linux-module)
+             (guix build-system font)
+             (guix build-system emacs)
+             (guix download)
+             (guix git-download)
+             (guix licenses)
+             (guix packages)
+             (guix gexp)
+             (guix utils)
+             (gnu packages linux)
+             (gnu packages base)
+             (gnu packages compression)
+             (gnu packages parallel)
+             (gnu packages admin)
+             (gnu packages emacs-xyz)
+             (gnu system linux-initrd)
+             (guix modules)
+             (guix transformations)          ; for options->transformation / --tune
+             (srfi srfi-1)
+             (ice-9 match)
+             (ice-9 binary-ports)
+             (guix build utils))
+
+(use-service-modules cups dbus desktop networking ssh sound xorg)
+
+;; Set this to the hostname of the machine you are configuring.
+;; "azealia" = 2013 Mac Pro (broadcom-sta, XFS root, swap)
+;; "aaliyah" = Dell Latitude 5320 (Btrfs root, no swap)
+(define this-hostname "aaliyah")
+
+
+(define linux
+  ;; Inlined from the former single-use corrupt-linux.
+  ;; TODO: This very directly depends on guix internals.
+  ;; letrec* so extract-sources can call itself.
+  (letrec* ((freedo linux-libre)
+         (name "linux")
+         (configs "")
+         (defconfig "nonguix_defconfig")
+         (modconfig #f)
+         (gexp-inputs (@@ (guix gexp) gexp-inputs))
+         (linux-srcarch (@@ (gnu packages linux) linux-srcarch))
+         (extract-gexp-inputs (compose gexp-inputs force origin-uri))
+         (origin->input-things
+          (lambda (origin)
+            (map gexp-input-thing (extract-gexp-inputs origin))))
+         (extract-sources
+          (lambda (inputs)
+            (fold (λ (input sources)
+                    (if (origin? input)
+                        (if (string? (origin-uri input))
+                            (acons (origin-uri input) (origin-hash input) sources)
+                            (append sources
+                                    (extract-sources (origin->input-things input))))
+                        sources))
+                  '()
+                  inputs)))
+         (version (package-version freedo))
+         (url (string-append "mirror://kernel.org/linux/kernel/v" (version-major version) ".x/linux-" version ".tar.xz"))
+         (pristine-source (package-source freedo))
+         (inputs (map gexp-input-thing (extract-gexp-inputs pristine-source)))
+         (sources (extract-sources inputs))
+         (hash (or (assoc-ref sources url)
+                   (error "fail to find hash for" freedo)))
+         (patches
+          (delete (@@ (gnu packages linux) %boot-logo-patch)
+                  (origin-patches pristine-source))))
+    (package
+      (inherit
+       (customize-linux
+        #:name name
+        #:linux
+        (package
+          (inherit freedo)
+          (version version)
+          (arguments
+           (substitute-keyword-arguments (package-arguments freedo)
+             ((#:phases phases '%standard-phases)
+              #~(modify-phases #$phases
+                  (add-before 'configure 'nonguix-configure
+                    (lambda args
+                      (let ((defconfig
+                             (format #f "arch/~a/configs/nonguix_defconfig"
+                                     #$(linux-srcarch))))
+                        (apply (assoc-ref #$phases 'configure) args)
+                        (modify-defconfig
+                         ".config" '(
+                                     ;; Driver for MT7612U-based wireless USB 3.0 dongles.
+                                     "CONFIG_MT76x2U=m"
+                                     ;; Enable support for CIK (Sea Islands) asics
+                                     "CONFIG_DRM_AMDGPU_CIK=y"
+                                     "CONFIG_DRM_AMDGPU_SI=y"
+                                     ;; Driver for MediaTek mt7921e wireless chipset
+                                     "CONFIG_MT7921E=m"
+                                     ;; Activate driver module for RT1318/RT713 (Lunar Lake)
+                                     "CONFIG_SND_SOC_INTEL_USER_FRIENDLY_LONG_NAMES=y"
+                                     "CONFIG_SND_SOC_INTEL_SOUNDWIRE_SOF_MACH=m"))
+                        (invoke "make" "savedefconfig")
+                        (rename-file "defconfig" defconfig)))))))))
+        #:source (origin
+                   (method url-fetch)
+                   (uri url)
+                   (hash hash)
+                   (patches patches))
+        #:configs configs
+        #:defconfig defconfig
+        #:modconfig modconfig))
+      (home-page "https://www.kernel.org/")
+      (synopsis "Linux kernel with nonfree binary blobs included")
+      (description
+       "The unmodified Linux kernel, including nonfree blobs, for running Guix System
+on hardware which requires nonfree software to function."))))
+
+;; --- Firmware ---
+
+(define linux-firmware
+  (package
+    (name "linux-firmware")
+    (version "20261019")
+    (source (origin
+              (method url-fetch)
+              (uri (string-append "mirror://kernel.org/linux/kernel/firmware/linux-firmware-" version ".tar.xz"))
+              (sha256
+               (base32
+                "1jnl1kblhpkrvc0dz9nzplk6qsciwq9z6z4c5sllpizjpasil3d1"))))
+    (build-system gnu-build-system)
+    (arguments
+     (list #:tests? #f
+           #:strip-binaries? #f
+           #:validate-runpath? #f
+           #:make-flags #~(list (string-append "DESTDIR=" #$output))
+           #:phases
+           #~(modify-phases %standard-phases
+               (add-after 'unpack 'patch-out-check_whence.py
+                 (lambda _
+                   (substitute* "copy-firmware.sh"
+                     (("./check_whence.py")
+                      "true"))))
+               (delete 'configure)
+               (replace 'install
+                 (lambda* (#:key (parallel-build? #t) (make-flags '())
+                           #:allow-other-keys)
+                   (let ((num-jobs (if parallel-build?
+                                       (number->string (parallel-job-count))
+                                       "1")))
+                     (setenv "ZSTD_CLEVEL" "19")
+                     (setenv "ZSTD_NBTHREADS" num-jobs)
+                     (apply invoke "make" "install-zst" "-j" num-jobs
+                            make-flags)))))))
+    (native-inputs (list parallel rdfind zstd))
+    (home-page
+     "https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git")
+    (synopsis "Nonfree firmware blobs for Linux")
+    (description "Nonfree firmware blobs for enabling support for various
+hardware in the Linux kernel.")
+    (license
+     (license "nonfree" "https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/WHENCE" #f))))
+
+(define (select-firmware keep)
+  "Modify linux-firmware copy list to retain only files matching KEEP regex."
+  #~(lambda _
+      (use-modules (ice-9 regex))
+      (substitute* "WHENCE"
+        (("^(File|RawFile): *([^ ]*)(.*)" _ type file rest)
+         (string-append (if (string-match #$keep file) type "Skip") ": " file rest))
+        (("^Link: *(.*) *-> *(.*)" _ file target)
+         (string-append (if (string-match #$keep target) "Link" "Skip")
+                        ": " file " -> " target)))))
+
+(define intel-microcode
+  (package
+    (name "intel-microcode")
+    (version "20250512")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files.git")
+             (commit (string-append "microcode-" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "0da4aj0hpj6xn9vfb0k7mznndv53ihbv3mhjz71skwmy1vbibay5"))))
+    (build-system copy-build-system)
+    (arguments
+     (list #:install-plan
+           #~(let ((doc (string-append "share/doc/" #$name "-" #$version "/")))
+               `(("intel-ucode" "lib/firmware/")
+                 ("README.md" ,doc)
+                 ("releasenote.md" ,doc)
+                 ("security.md" ,doc)))))
+    (home-page
+     "https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files")
+    (synopsis "Processor microcode firmware for Intel CPUs")
+    (description "Updated system processor microcode for Intel processors.")
+    (license (license "nonfree" "file://license" #f))))
+
+(define amd-microcode
+  (package
+    (inherit linux-firmware)
+    (name "amd-microcode")
+    (arguments
+     (cons* #:license-file-regexp "LICENSE.amd-ucode"
+            (substitute-keyword-arguments (package-arguments linux-firmware)
+              ((#:phases phases #~%standard-phases)
+               #~(modify-phases #$phases
+                   (add-after 'unpack 'select-firmware
+                     #$(select-firmware "^amd-ucode/")))))))
+    (synopsis "Processor microcode firmware for AMD CPUs")
+    (description "Updated system processor microcode for AMD x86-64 processors.")
+    (license
+     (license "nonfree" "https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/LICENSE.amd-ucode" #f))))
+
+;; --- broadcom-sta (wl) proprietary kernel module for BCM4360 etc. ---
+(define broadcom-sta
+  (package
+    (name "broadcom-sta")
+    (version "6.30.223.271")
+    (source (origin
+              (method url-fetch/tarbomb)
+              (uri "https://docs.broadcom.com/docs-and-downloads/docs/linux_sta/hybrid-v35_64-nodebug-pcoem-6_30_223_271.tar.gz")
+              (sha256
+               (base32 "1gj485qqr190idilacpxwgqyw21il03zph2rddizgj7fbd6pfyaz"))))
+    (build-system linux-module-build-system)
+    (arguments
+     (list #:linux linux
+           #:tests? #f
+           #:phases
+           #~(modify-phases %standard-phases
+               (add-after 'unpack 'apply-patches
+                 (lambda* (#:key inputs #:allow-other-keys)
+                   ;; Patches from joanbm/broadcom-wl-linux-mainline (used by Gentoo for 7.3)
+                   (let* ((tarball (assoc-ref inputs "wl-patches"))
+                          (dest (string-append (getcwd) "/wl-patches")))
+                     (mkdir-p dest)
+                     (invoke "tar" "xf" tarball "-C" dest)
+                     (let ((patches (sort (find-files dest "[.]patch$") string<?)))
+                       (for-each
+                        (lambda (p)
+                          (system* "patch" "-p1" "--forward" "--input" p))
+                        patches))))))))
+    (native-inputs
+     (list (origin
+             (method url-fetch)
+             (uri "https://github.com/joanbm/broadcom-wl-linux-mainline/archive/337e6e38b1a60ad783206dc09762f9981421ba73.tar.gz")
+             (sha256
+              (base32 "041gh3wrqbpg0c0qa0mi9kcsxh1m6aa1g15gq0wpc0s6fm01465w"))
+             (file-name "wl-patches"))))
+    (home-page "https://www.broadcom.com/support/802.11")
+    (synopsis "Broadcom 802.11 Linux STA wireless driver (wl)")
+    (description "Proprietary hybrid Linux driver for Broadcom BCM43xx chips,
+including the BCM4360 found in the 2013 Mac Pro.  This is the usual working
+solution when the in-tree b43/brcmfmac drivers do not support the hardware.
+Patches are from joanbm/broadcom-wl-linux-mainline (the set Gentoo uses for
+kernel 7.3).")
+    (license (license "nonfree" "https://www.broadcom.com/support/802.11" #f))
+    (supported-systems '("x86_64-linux"))))
+
+
+
+;; --- Microcode initrd (self-contained, no nonguix modules) ---
+
+
+;; Only import Guix/GNU modules; exclude the one that pulls in (gcrypt hash)
+(define (import-microcode-module? module)
+  "Return true if MODULE is a Guix or GNU module that is safe for the initrd.
+   Excludes (guix store deduplication) and everything else (ice-9, srfi, ...)."
+  (and (or (eq? (car module) 'guix)
+           (eq? (car module) 'gnu))
+       (not (equal? module '(guix store deduplication)))))
+
+(define (concatenate-files-gexp)
+  #~(define (concatenate-files files result)
+      "Make RESULT the concatenation of all of FILES (binary-safe)."
+      (call-with-output-file result
+        (lambda (out)
+          (for-each
+           (lambda (file)
+             (call-with-input-file file
+               (lambda (in)
+                 (let loop ()
+                   (let ((bv (get-bytevector-some in)))
+                     (unless (eof-object? bv)
+                       (put-bytevector out bv)
+                       (loop)))))
+               #:binary #t))
+           files))
+        #:binary #t)))
+
+(define* (microcode-initrd file-systems
+                           #:key
+                           (initrd base-initrd)
+                           (microcode-packages (list amd-microcode
+                                                     intel-microcode))
+                           #:allow-other-keys
+                           #:rest rest)
+  "Build INITRD, extended to include x86 processor microcode from
+MICROCODE-PACKAGES."
+  (let ((args (strip-keyword-arguments '(#:initrd #:microcode-packages) rest)))
+    (combined-initrd (microcode-initrd* microcode-packages)
+                     (apply initrd file-systems
+                            args))))
+
+(define (microcode-initrd* microcode-packages)
+  "Build an uncompressed initrd containing x86 processor microcode."
+  (define builder
+    (with-imported-modules (source-module-closure
+                            '((gnu build linux-initrd)
+                              (guix build utils))
+                            #:select? import-microcode-module?)
+      #~(begin
+          (use-modules (gnu build linux-initrd)
+                       (guix build utils)
+                       (ice-9 binary-ports))
+          #$(concatenate-files-gexp)
+          (let* ((initrd (string-append #$output "/initrd.cpio"))
+                 (dest-dir "kernel/x86/microcode")
+                 (amd-bin   (string-append dest-dir "/AuthenticAMD.bin"))
+                 (intel-bin (string-append dest-dir "/GenuineIntel.bin")))
+            (mkdir-p dest-dir)
+            (for-each
+             (lambda (package)
+               (let ((intel-ucode (string-append package
+                                                 "/lib/firmware/intel-ucode"))
+                     (amd-ucode (string-append package
+                                               "/lib/firmware/amd-ucode")))
+                 (when (directory-exists? intel-ucode)
+                   (concatenate-files (find-files intel-ucode ".*")
+                                      intel-bin))
+                 (when (directory-exists? amd-ucode)
+                   (concatenate-files (find-files amd-ucode
+                                                  "^microcode_amd.*\\.bin$")
+                                      amd-bin))))
+             '#$microcode-packages)
+            (mkdir-p #$output)
+            (write-cpio-archive initrd "kernel" #:compress? #f)))))
+  (file-append (computed-file "microcode-initrd" builder)
+               "/initrd.cpio"))
+
+(define (combined-initrd . initrds)
+  "Return a combined initrd by concatenating INITRDS."
+  (define builder
+    (with-imported-modules (source-module-closure
+                            '((guix build utils))
+                            #:select? import-microcode-module?)
+      #~(begin
+          (use-modules (guix build utils)
+                       (ice-9 binary-ports))
+          #$(concatenate-files-gexp)
+          (let ((initrd (string-append #$output "/initrd.img"))
+                (references
+                 (let loop ((lst '#$initrds) (acc '()))
+                   (if (null? lst)
+                       (reverse acc)
+                       (let* ((initrd (car lst))
+                              (ref (string-append (dirname initrd) "/references")))
+                         (loop (cdr lst)
+                               (if (file-exists? ref)
+                                   (cons ref acc)
+                                   acc))))))
+                (new-references
+                 (string-append #$output "/references")))
+            (mkdir-p #$output)
+            (concatenate-files '#$initrds initrd)
+            (when (not (null? references))
+              (concatenate-files references new-references))))))
+  (file-append (computed-file "combined-initrd" builder)
+               "/initrd.img"))
+
+;; --- Original user packages: patchelf and firefox-bin ---
+
+(define patchelf-0.19
+  (let* ((gcc     (@@ (gnu packages gcc) gcc))
+         (binutils (@@ (gnu packages base) binutils))
+         (glibc   (@@ (gnu packages base) glibc)))
+    (package
+      (name "patchelf")
+      (version "0.19.0")
+      (source
+       (origin
+         (method url-fetch)
+         (uri (string-append "https://github.com/NixOS/patchelf/releases/download/"
+                             version "/patchelf-" version ".tar.bz2"))
+         (sha256
+          (base32 "1x987whhmhh71bpyd2i2r5pgjfkd2cgklzcybf4mf1vkaznd72di"))))
+      (build-system gnu-build-system)
+      (arguments
+       (list #:tests? #f))
+      (inputs
+       (list (list gcc "lib") glibc))
+      (native-inputs
+       (list gcc binutils))
+      (synopsis "Modify ELF interpreter and RPATH (0.19)")
+      (description "PatchELF 0.19, required for --no-clobber-old-sections.")
+      (home-page "https://github.com/NixOS/patchelf")
+      (license gpl3+)
+      (supported-systems '("x86_64-linux")))))
+
+(define firefox-bin
+  (let* ((glibc         (@@ (gnu packages base) glibc))
+         (gtk+          (@@ (gnu packages gtk) gtk+))
+         (gtk+-2        (@@ (gnu packages gtk) gtk+-2))
+         (glib          (@@ (gnu packages glib) glib))
+	 (at-spi2-core  (@@ (gnu packages gtk) at-spi2-core))
+         (pango         (@@ (gnu packages gtk) pango))
+         (cairo         (@@ (gnu packages gtk) cairo))
+         (freetype      (@@ (gnu packages fontutils) freetype))
+         (fontconfig    (@@ (gnu packages fontutils) fontconfig))
+         (dbus          (@@ (gnu packages glib) dbus))
+         (pulseaudio    (@@ (gnu packages pulseaudio) pulseaudio))
+         (alsa-lib      (@@ (gnu packages linux) alsa-lib))
+         (mesa          (@@ (gnu packages gl) mesa))
+         (libx11        (@@ (gnu packages xorg) libx11))
+         (libxtst       (@@ (gnu packages xorg) libxtst))
+	 (libxcb        (@@ (gnu packages xorg) libxcb))
+         (libxcomposite (@@ (gnu packages xorg) libxcomposite))
+         (libxdamage    (@@ (gnu packages xorg) libxdamage))
+	 (libxcursor    (@@ (gnu packages xorg) libxcursor))
+         (libxext       (@@ (gnu packages xorg) libxext))
+	 (libxi         (@@ (gnu packages xorg) libxi))
+         (libxfixes     (@@ (gnu packages xorg) libxfixes))
+	 (libxrandr     (@@ (gnu packages xorg) libxrandr))
+         (libxrender    (@@ (gnu packages xorg) libxrender))
+         (gcc           (@@ (gnu packages gcc) gcc))
+         (tar           (@@ (gnu packages base) tar))
+         (xz            (@@ (gnu packages compression) xz))
+         (patchelf      patchelf-0.19)
+         (coreutils     (@@ (gnu packages base) coreutils))
+         (gdk-pixbuf    (@@ (gnu packages gtk) gdk-pixbuf))
+         (librsvg       (@@ (gnu packages gnome) librsvg))
+         (adwaita-icon-theme (@@ (gnu packages gnome) adwaita-icon-theme))
+         (desktop-file-utils (@@ (gnu packages freedesktop) desktop-file-utils))
+         (gsettings-desktop-schemas (@@ (gnu packages gnome) gsettings-desktop-schemas))
+         (ffmpeg         (@@ (gnu packages video) ffmpeg))
+         (speech-dispatcher (@@ (gnu packages speech) speech-dispatcher))
+         (libva          (@@ (gnu packages video) libva))
+         (libpciaccess   (@@ (gnu packages xorg) libpciaccess)))
+    (package
+      (name "firefox-bin")
+      (version "162.0.2")
+      (source
+       (origin
+         (method url-fetch)
+         (uri (string-append "https://ftp.mozilla.org/pub/firefox/releases/"
+                             version "/linux-x86_64/en-US/firefox-"
+                             version ".tar.xz"))
+         (sha256
+          (base32 "0cba20apm73bj6v4hrawp4lql3wrq4gnkz1bg0bkv2ryf4x02j9x"))))
+      (build-system trivial-build-system)
+      (arguments
+       (list
+        #:modules '((guix build utils))
+        #:builder
+        #~(begin
+            (use-modules (guix build utils)
+                         (ice-9 ftw)
+                         (ice-9 popen)
+                         (ice-9 rdelim)
+                         (ice-9 regex)
+                         (srfi srfi-1))
+            (let* ((out          #$output)
+                   (source       #$(package-source this-package))
+                   (tar-bin      (string-append #$tar "/bin/tar"))
+                   (patchelf-bin (string-append #$patchelf "/bin/patchelf"))
+                   (interpreter  (string-append #$glibc "/lib/ld-linux-x86-64.so.2"))
+                   (gcc-lib      #$(gexp-input gcc "lib"))
+                   (lib-dirs     (list (string-append #$glibc "/lib")
+                                        (string-append gcc-lib "/lib")
+                                        (string-append #$glib "/lib")
+                                        (string-append #$gtk+ "/lib")
+                                        (string-append #$gtk+-2 "/lib")
+                                        (string-append #$at-spi2-core "/lib")
+                                        (string-append #$gdk-pixbuf "/lib")
+                                        (string-append #$librsvg "/lib")
+                                        (string-append #$pango "/lib")
+                                        (string-append #$cairo "/lib")
+                                        (string-append #$freetype "/lib")
+                                        (string-append #$fontconfig "/lib")
+                                        (string-append #$dbus "/lib")
+                                        (string-append #$pulseaudio "/lib")
+                                        (string-append #$alsa-lib "/lib")
+                                        (string-append #$mesa "/lib")
+                                        (string-append #$libx11 "/lib")
+                                        (string-append #$libxcb "/lib")
+                                        (string-append #$libxi "/lib")
+                                        (string-append #$libxtst "/lib")
+                                        (string-append #$libxcomposite "/lib")
+                                        (string-append #$libxdamage "/lib")
+                                        (string-append #$libxcursor "/lib")
+                                        (string-append #$libxext "/lib")
+                                        (string-append #$libxfixes "/lib")
+                                        (string-append #$libxrandr "/lib")
+                                        (string-append #$libxrender "/lib")
+                                        (string-append #$ffmpeg "/lib")
+                                        (string-append #$speech-dispatcher "/lib")
+                                        (string-append #$libva "/lib")
+                                        (string-append #$libpciaccess "/lib")))
+                   ;; $ORIGIN/ffmpeg is first on purpose.  dlopen gives up
+                   ;; when a candidate exists but open() returns EACCES, which
+                   ;; is how the RDD/utility broker rejects /gnu/store.
+                   (rpath        (string-append "$ORIGIN/ffmpeg:$ORIGIN:"
+                                                (string-join lib-dirs ":")))
+                   (vendor-rpath (string-append "$ORIGIN:"
+                                                (string-join lib-dirs ":"))))
+              (unsetenv "LD_LIBRARY_PATH")
+              (unsetenv "LD_PRELOAD")
+              (setenv "LC_ALL" "C")
+              (setenv "PATH" (string-append #$coreutils "/bin:"
+                                            #$tar "/bin:"
+                                            #$xz "/bin"))
+              (invoke tar-bin "xf" source)
+              (chdir "firefox")
+              ;; Path of a resolved NEEDED entry, or #f for the loader itself.
+              (define (dep-path line file)
+                (cond
+                 ((string-match "not found" line)
+                  (error "unresolved dynamic dependency" file line))
+                 ((string-match "=>[ \t]+(/[^ \t]+)" line)
+                  => (lambda (m) (match:substring m 1)))
+                 (else #f)))
+
+              (define (ldd-lines file)
+                ;; A name with no "/" is a library search, not a file.
+                ;; ld.so --list firefox -> "cannot open shared object file: firefox".
+                (let* ((listed (if (or (string-prefix? "/" file)
+                                       (string-prefix? "./" file))
+                                   file
+                                   (string-append "./" file)))
+                       (port (open-pipe* OPEN_READ interpreter "--list" listed))
+                       (lines
+                        (let loop ((acc '()))
+                          (let ((line (read-line port)))
+                            (if (eof-object? line)
+                                (reverse acc)
+                                (loop (cons line acc))))))
+                       (status (close-pipe port)))
+                  (unless (eqv? 0 (status:exit-val status))
+                    (error "ld.so --list failed" listed status lines))
+                  lines))
+
+              (define (library-soname file)
+                (let* ((port (open-pipe* OPEN_READ patchelf-bin
+                                         "--print-soname" file))
+                       (line (read-line port))
+                       (status (close-pipe port)))
+                  (unless (eqv? 0 (status:exit-val status))
+                    (error "patchelf --print-soname failed" file line))
+                  (if (or (eof-object? line)
+                          (string-null? (string-trim-both line)))
+                      (basename file)
+                      (string-trim-both line))))
+
+              ;; SONAMEs Firefox already loads.  Kept out of $ORIGIN/ffmpeg so
+              ;; this directory being first on the rpath does not shadow them.
+              (define (needed-basenames files)
+                (delete-duplicates
+                 (append-map
+                  (lambda (file)
+                    (filter-map
+                     (lambda (line)
+                       (let ((path (dep-path line file)))
+                         ;; Compare SONAMEs, not the on-disk filename.
+                         ;; ldd may print libfoo.so.1.2.3 while DT_SONAME
+                         ;; is libfoo.so.1.
+                         (and path (library-soname path))))
+                     (ldd-lines file)))
+                  (filter file-exists? files))))
+
+              ;; Non-glibc store objects reachable from SEEDS.  Canonicalized
+              ;; so a SONAME symlink and its target are not vendored twice.
+              (define (collect-deps seeds)
+                (define (codec-dep? path)
+                  (and (string? path)
+                       (string-prefix? "/gnu/store/" path)
+                       (not (string-prefix? (string-append #$glibc "/") path))
+                       (file-exists? path)))
+                (let loop ((queue (map canonicalize-path seeds))
+                           (seen '())
+                           (acc '()))
+                  (if (null? queue)
+                      (reverse acc)
+                      (let ((file (car queue)))
+                        (if (member file seen)
+                            (loop (cdr queue) seen acc)
+                            (let* ((deps (filter-map
+                                          (lambda (line)
+                                            (let ((path (dep-path line file)))
+                                              (and (codec-dep? path)
+                                                   (canonicalize-path path))))
+                                          (ldd-lines file)))
+                                   (fresh (filter
+                                           (lambda (d)
+                                             (not (or (member d seen)
+                                                      (member d queue)
+                                                      (member d acc))))
+                                           deps)))
+                              (loop (append (cdr queue) fresh)
+                                    (cons file seen)
+                                    (cons file acc))))))))
+
+              (define (soname-libs dir)
+                (let ((names (scandir dir)))
+                  (unless names
+                    (error "cannot read ffmpeg library directory" dir))
+                  (filter-map
+                   (lambda (name)
+                     (and (string-match
+                           "^lib(avcodec|avutil|avformat|swresample|swscale)\\.so\\.[0-9]+$"
+                           name)
+                          (string-append dir "/" name)))
+                   names)))
+              (define executables
+                '("firefox" "firefox-bin" "plugin-container" "updater"
+                  "crashreporter" "webapprt-stub" "glxtest" "vaapitest"
+                  "gfxtest"))               ; added
+              (for-each
+               (lambda (file)
+                 (when (file-exists? file)
+                   (invoke patchelf-bin
+                           "--no-clobber-old-sections"
+                           "--set-interpreter" interpreter
+                           file)
+                   (invoke patchelf-bin
+                           "--no-clobber-old-sections"
+                           "--set-rpath" rpath
+                           file)))
+               executables)
+              (for-each
+               (lambda (file)
+                 (when (and (string-suffix? ".so" file)
+                            (file-exists? file))
+                   (invoke patchelf-bin
+                           "--no-clobber-old-sections"
+                           "--set-rpath" rpath
+                           file)))
+               '("libxul.so" "libmozgtk.so" "liblgpllibs.so"
+                 "libmozsandbox.so" "libnspr4.so" "libnss3.so"
+                 "libnssutil3.so" "libplc4.so" "libplds4.so"
+                 "libsmime3.so" "libssl3.so"))
+              (mkdir-p (string-append out "/lib"))
+              (mkdir-p (string-append out "/bin"))
+              (copy-recursively "." (string-append out "/lib/firefox"))
+              ;; H.264/AAC (YouTube live, and AAC beside VP9/AV1 video) are not in
+              ;; bundled ffvpx.  Firefox dlopens libavcodec inside the RDD and
+              ;; utility sandboxes, which can read the install directory but
+              ;; not /gnu/store, so an rpath into the store is denied.
+              (let* ((ffdir (string-append out "/lib/firefox/ffmpeg"))
+                     (needed (needed-basenames
+                              '("firefox" "firefox-bin" "plugin-container"
+                                "libxul.so" "libmozgtk.so" "liblgpllibs.so"
+                                "libmozsandbox.so")))
+                     (seeds (soname-libs (string-append #$ffmpeg "/lib"))))
+                (when (null? seeds)
+                  (error "ffmpeg has no versioned libavcodec SONAME"))
+                (mkdir-p ffdir)
+                (let ((copied
+                       (fold
+                        (lambda (src n)
+                          (let* ((soname (library-soname src))
+                                 (dest (string-append ffdir "/" soname)))
+                            (if (member soname needed)
+                                n
+                                (begin
+                                  (when (file-exists? dest)
+                                    (error "codec library name collision"
+                                           dest src))
+                                  (copy-file src dest)
+                                  (chmod dest #o644)
+                                  (invoke patchelf-bin
+                                          "--set-rpath" vendor-rpath dest)
+                                  (+ n 1)))))
+                        0
+                        (collect-deps seeds))))
+                  (when (zero? copied)
+                    (error "no ffmpeg codec libraries to vendor"))
+                  (format #t "vendored ~a ffmpeg libraries into ~a~%"
+                          copied ffdir)))
+              (symlink (string-append out "/lib/firefox/firefox")
+                       (string-append out "/bin/firefox"))
+              (mkdir-p (string-append out "/share/applications"))
+              (call-with-output-file
+                  (string-append out "/share/applications/firefox.desktop")
+                (lambda (port)
+                  (format port "\
+[Desktop Entry]
+Name=Firefox
+Exec=~a/bin/firefox %u
+Icon=firefox
+Type=Application
+Categories=Network;WebBrowser;
+MimeType=text/html;text/xml;application/xhtml+xml;
+StartupNotify=true
+Terminal=false
+" out)))))))
+      (inputs
+       (list glibc
+             (list gcc "lib") glib
+             gtk+ gtk+-2 pango cairo freetype fontconfig at-spi2-core
+             dbus pulseaudio alsa-lib mesa libx11 libxcb libxi libxtst libxcomposite libxdamage
+             libxcursor libxext libxfixes libxrandr libxrender
+             ffmpeg speech-dispatcher libva libpciaccess))
+      (propagated-inputs
+       (list gdk-pixbuf
+             librsvg
+             adwaita-icon-theme
+             dbus                      ; provides dbus-launch
+             desktop-file-utils        ; provides update-desktop-database
+             gsettings-desktop-schemas ; GSettings schemas
+             gtk+))
+      (native-inputs
+       (list tar xz patchelf coreutils))
+      (supported-systems '("x86_64-linux"))
+      (home-page "https://www.mozilla.org/firefox/")
+      (synopsis "Mozilla Firefox (official binary)")
+      (description
+       "Official Mozilla Firefox binary, patched with patchelf 0.19.  H.264,
+AAC and the other codecs the official build does not ship come from Guix's
+ffmpeg, copied next to libxul so the sandboxed decoders can open them.  The
+RDD and utility sandboxes allow the install directory, but not /gnu/store,
+so an rpath pointing at the store is not enough.")
+      (license mpl2.0))))
+
+
+;; redSGI cursor theme extracted from MaXX Interactive Desktop 2.2.0
+(define redsgi-cursors
+  (package
+    (name "redsgi-cursors")
+    (version "2.2.0")
+    (source (origin
+              (method url-fetch)
+              (uri (string-append "https://s3.ca-central-1.amazonaws.com/cdn.maxxinteractive.com/maxx-desktop-installer/MaXX-Desktop-v" version "-LINUX-x86_64-tar.gz"))
+              (sha256
+		(base32 "0mmirg8w2gjy5d65hfsvpfx2f4lsrbrnkxdzhmmx3zzarqw555sq"))))
+    (build-system copy-build-system)
+    (arguments
+     (list
+      #:install-plan
+      #~'(("redSGI" "share/icons/redSGI"))
+      #:phases
+      #~(modify-phases %standard-phases
+          (replace 'unpack
+            (lambda _
+              ;; Extract only the redSGI cursor theme from the large tarball
+              (invoke "tar" "xf" #$source
+                      "--strip-components=3"
+                      "MaXX/share/icons/redSGI"))))))
+    (native-inputs (list tar gzip))
+    (home-page "https://docs.maxxinteractive.com/")
+    (synopsis "redSGI cursor theme from MaXX Interactive Desktop")
+    (description
+     "The redSGI Xcursor theme (classic SGI-style red cursors) extracted from
+the MaXX Interactive Desktop 2.2.0 distribution.")
+(license (license "nonfree" "https://docs.maxxinteractive.com/books/licensing/page/sgi-special-license-agreement" #f))))
+
+
+;; IBM Plex fonts (hinted OTF only, no variable fonts) from latest upstream commit.
+;; Inherits from Guix's font-ibm-plex and only overrides source + install phase.
+(define font-ibm-plex
+  (package
+    (inherit (@@ (gnu packages fonts) font-ibm-plex))
+    (version "0-ba3013d")
+    (source (origin
+              (method git-fetch)
+              (uri (git-reference
+                    (url "https://github.com/IBM/plex")
+                    (commit "ba3013d72a8419a22c758cc51c44e04ac7ea565b")))
+              (file-name (git-file-name "font-ibm-plex" version))
+              (sha256
+               (base32 "07cw01wg04jnwqlfa8mim7m6krifl0vk0lc2g2dmj2wxlf34xdf2"))))
+    (arguments
+     (substitute-keyword-arguments
+         (package-arguments (@@ (gnu packages fonts) font-ibm-plex))
+       ((#:phases phases)
+        #~(modify-phases #$phases
+            (replace 'install
+              (lambda* (#:key outputs #:allow-other-keys)
+                (let* ((out (assoc-ref outputs "out"))
+                       (font-dir (string-append out "/share/fonts/opentype"))
+                       (doc-dir (string-append out "/share/doc/font-ibm-plex-"
+                                               #$version)))
+                  (mkdir-p font-dir)
+                  (mkdir-p doc-dir)
+                  (for-each
+                   (lambda (font)
+                     (install-file font font-dir))
+                   (find-files "." "\\.otf$"
+                               (lambda (file stat)
+                                 (and (not (string-contains file "variable"))
+                                      (or (string-contains file "/hinted/")
+                                          (not (string-contains file "/unhinted/")))))))
+                  (install-file "LICENSE.txt" doc-dir))))))))))
+
+;; Xft resources (moved from .Xdefaults).
+;; Installed to /etc/X11/Xresources and automatically loaded by the system
+;; xinitrc below (used when the user has no ~/.xinitrc).
+(define xft-resources
+  (plain-file "xft-resources"
+    "Xft.hinting: true
+Xft.autohint: false
+Xft.hintstyle: hintslight
+Xft.antialias: true
+Xft.rgba: none
+Xft.lcdfilter: lcddefault
+Xcursor.theme: redSGI
+"))
+
+;; Equivalent Fontconfig settings (applied system-wide via /etc/fonts/conf.d/)
+(define fontconfig-xft-equivalent
+  (plain-file "10-xft-equivalent.conf"
+    "<?xml version=\"1.0\"?>
+<!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">
+<fontconfig>
+  <match target=\"font\">
+    <edit name=\"hinting\" mode=\"assign\"><bool>true</bool></edit>
+    <edit name=\"autohint\" mode=\"assign\"><bool>false</bool></edit>
+    <edit name=\"hintstyle\" mode=\"assign\"><const>hintslight</const></edit>
+    <edit name=\"antialias\" mode=\"assign\"><bool>true</bool></edit>
+    <edit name=\"rgba\" mode=\"assign\"><const>none</const></edit>
+    <edit name=\"lcdfilter\" mode=\"assign\"><const>lcddefault</const></edit>
+  </match>
+</fontconfig>"))
+
+;; Prefer IBM Plex as the default sans, serif and monospace fonts.
+(define fontconfig-ibm-plex
+  (plain-file "50-ibm-plex.conf"
+    "<?xml version=\"1.0\"?>
+<!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">
+<fontconfig>
+  <!-- Strong aliases (preferred modern form). -->
+  <alias binding=\"strong\">
+    <family>sans-serif</family>
+    <prefer><family>IBM Plex Sans</family></prefer>
+  </alias>
+  <alias binding=\"strong\">
+    <family>serif</family>
+    <prefer><family>IBM Plex Serif</family></prefer>
+  </alias>
+  <alias binding=\"strong\">
+    <family>monospace</family>
+    <prefer><family>IBM Plex Mono</family></prefer>
+  </alias>
+  <!-- Also force-assign so nothing later can replace it. -->
+  <match target=\"pattern\">
+    <test qual=\"any\" name=\"family\"><string>sans-serif</string></test>
+    <edit name=\"family\" mode=\"assign\" binding=\"strong\"><string>IBM Plex Sans</string></edit>
+  </match>
+  <match target=\"pattern\">
+    <test qual=\"any\" name=\"family\"><string>serif</string></test>
+    <edit name=\"family\" mode=\"assign\" binding=\"strong\"><string>IBM Plex Serif</string></edit>
+  </match>
+  <match target=\"pattern\">
+    <test qual=\"any\" name=\"family\"><string>monospace</string></test>
+    <edit name=\"family\" mode=\"assign\" binding=\"strong\"><string>IBM Plex Mono</string></edit>
+  </match>
+
+  <!-- Reject DejaVu so it cannot be selected as a fallback. -->
+  <selectfont>
+    <rejectfont>
+      <pattern>
+        <patelt name=\"family\"><string>DejaVu Sans</string></patelt>
+      </pattern>
+    </rejectfont>
+    <rejectfont>
+      <pattern>
+        <patelt name=\"family\"><string>DejaVu Sans Mono</string></patelt>
+      </pattern>
+    </rejectfont>
+    <rejectfont>
+      <pattern>
+        <patelt name=\"family\"><string>DejaVu Serif</string></patelt>
+      </pattern>
+    </rejectfont>
+    <rejectfont>
+      <pattern>
+        <patelt name=\"family\"><string>DejaVu Sans Condensed</string></patelt>
+      </pattern>
+    </rejectfont>
+  </selectfont>
+</fontconfig>"))
+
+;; Xmodmap (moved from ~/.Xmodmap)
+(define system-xmodmap
+  (plain-file "Xmodmap"
+    "add mod3 = Scroll_Lock
+"))
+
+;; System xinitrc that loads the Xft resources then starts the session.
+;; Used by startx/xinit when the user has no ~/.xinitrc.
+(define system-xinitrc
+  (plain-file "xinitrc"
+    "#!/bin/sh
+# Load system X resources (Xft etc.)
+if [ -r /etc/X11/Xresources ]; then
+  xrdb -merge /etc/X11/Xresources
+fi
+# Apply system Xmodmap
+if [ -r /etc/X11/Xmodmap ]; then
+  xmodmap /etc/X11/Xmodmap 2>/dev/null || true
+fi
+# Start the requested client or fall back to fvwm3
+if [ $# -gt 0 ]; then
+  exec \"$@\"
+else
+  exec fvwm3
+fi
+"))
+
+;; --- Emacs packages ---
+;; Use latest commits from https://github.com/akirakyle/guix-emacs-latest
+;; for packages where Guix lags behind (avy, meow).
+;; meow-tree-sitter uses the Guix version (2.0.2) as it is not in the channel.
+
+(define emacs-avy-latest
+  (package
+    (inherit emacs-avy)
+    (version "0.5.0-git")
+    (source (origin
+              (method git-fetch)
+              (uri (git-reference
+                    (url "https://github.com/abo-abo/avy")
+                    (commit "be612110cb116a38b8603df367942e2bb3d9bdbe")))
+              (sha256
+               (base32 "0bv65i5n15shiq6cg6a2rvbkf9kigc4920rimn954ahncfn5x73i"))
+              (file-name (git-file-name "emacs-avy" version))))))
+
+(define emacs-meow-latest
+  (package
+    (inherit emacs-meow)
+    (version "1.5.0-git")
+    (source (origin
+              (method git-fetch)
+              (uri (git-reference
+                    (url "https://github.com/meow-edit/meow")
+                    (commit "67e1ee3d99ae284a712565f16d95d4519d1cc9b3")))
+              (sha256
+               (base32 "1mzn6rkgirwzwxbyfs221bq860cpbav21pkqhdz4aa6gharz0sbl"))
+              (file-name (git-file-name "emacs-meow" version))))))
+
+(define emacs-meow-tree-sitter-latest
+  (package
+    (inherit emacs-meow-tree-sitter)
+    (version "2.0.2-git")
+    (source (origin
+              (method git-fetch)
+              (uri (git-reference
+                    (url "https://github.com/skissue/meow-tree-sitter")
+                    (commit "f050dc0867b7a37efc2c6432b33305a0f14b1029")))
+              (sha256
+               (base32 "14fvrxpz6lrdqwa540llqjj98m7bdsv1np9nss9bdffckcgxyf7f"))
+              (file-name (git-file-name "emacs-meow-tree-sitter" version))))
+    (propagated-inputs
+     (modify-inputs (package-propagated-inputs emacs-meow-tree-sitter)
+       (replace "emacs-meow" emacs-meow-latest)))))
+
+(define emacs-prettier-latest
+  (package
+    (inherit emacs-prettier)
+    (version "0.1.0-git")
+    (source (origin
+              (method git-fetch)
+              (uri (git-reference
+                    (url "https://github.com/prettier/prettier-emacs")
+                    (commit "29ea00ae63d2b45b5ae86a46a190924f2d589f2c")))
+              (sha256
+               (base32 "1xz4jva7alrzcgc89zlavb3vidpcw9i2zdh95p4k848ij9dqsd8l"))
+              (file-name (git-file-name "emacs-prettier" version))))))
+
+(define herbstluftwm
+  (package
+    (inherit (@ (gnu packages window-management) herbstluftwm))
+    (version "0.9.6")
+    (source (origin
+              (method url-fetch)
+              (uri (string-append
+                    "https://herbstluftwm.org/tarballs/herbstluftwm-"
+                    version ".tar.gz"))
+              (sha256
+               (base32
+                "1sy6j6616yxyhavswdzb8a6fmb5wvb4mbav1sk0mx0swrlhrg373"))
+              (file-name (string-append "herbstluftwm-" version ".tar.gz"))))))
+
+(operating-system
+  (kernel linux)
+  (initrd microcode-initrd)
+  (firmware (list linux-firmware))
+  ;; Only include the proprietary broadcom-sta module and its blacklist
+  ;; when this-hostname is "azealia" (the 2013 Mac Pro).
+  (kernel-arguments
+   (if (string=? this-hostname "azealia")
+       '("modprobe.blacklist=brcmfmac,brcmsmac,bcma,ssb,b43,b43legacy,bcm43xx")
+       '()))
+  (kernel-loadable-modules
+   (if (string=? this-hostname "azealia")
+       (list broadcom-sta)
+       '()))
+  (locale "C.utf8")
+  (timezone "Europe/Berlin")
+  (keyboard-layout (keyboard-layout "us" "altgr-intl"))
+  (host-name this-hostname)
+  ;; Tune tunable packages for the host CPU.
+  ;; aaliyah = Dell Latitude 5320 (Tiger Lake)
+  ;; azealia = 2013 Mac Pro (Ivy Bridge)
+  (transformation
+   (options->transformation
+    `((tune . ,(cond
+                ((string=? this-hostname "aaliyah") "tigerlake")
+                ((string=? this-hostname "azealia") "ivybridge")
+                (else "generic"))))
+    ;; Avoid warnings for the many packages that are not marked tunable?
+    #:warn? #f))
+  (users (cons* (user-account
+                  (name "xha")
+                  (comment "Xaver Hellauer")
+                  (group "users")
+                  (home-directory "/home/xha")
+                  (supplementary-groups '("wheel" "netdev" "audio" "video" "input")))
+                %base-user-accounts))
+  (packages (append (list (specification->package "alsa-utils")
+                          (specification->package "emacs-lucid")
+                          (specification->package "emacs-guix")
+                          emacs-avy-latest
+                          emacs-meow-latest
+                          emacs-meow-tree-sitter-latest
+                          emacs-prettier-latest
+			  (specification->package "emacs-vc-fossil")
+                          (specification->package "fvwm3")
+                          (specification->package "gimp")
+                          (specification->package "git")
+                          (specification->package "htop")
+                          firefox-bin
+                          redsgi-cursors
+                          (specification->package "nnn")
+                          (specification->package "nsxiv")
+                          (specification->package "openssh")
+                          (specification->package "rawtherapee")
+                          (specification->package "rxvt-unicode")
+                          herbstluftwm
+                          (specification->package "tmux")
+                          (specification->package "vim")
+                          (specification->package "xclock")
+                          (specification->package "xsetroot")
+                          (specification->package "zsh")
+                          (specification->package "fastfetch-minimal")
+                          (specification->package "font-google-noto-emoji")
+                          font-ibm-plex)
+                    %base-packages))
+  (services
+    (cons*
+      (simple-service 'nonguix-substitutes guix-service-type
+                      (guix-extension
+                        (substitute-urls (list "https://substitutes.nonguix.org"))
+                        (authorized-keys (list (plain-file "non-guix.pub"
+                                 "(public-key (ecc (curve Ed25519) (q #C1FD53E5D4CE971933EC50C9F307AE2171A2D3B52C804642A7A35F84F3A4EA98#)))")))))
+      (service startx-command-service-type
+               (xorg-configuration
+                (keyboard-layout keyboard-layout)
+                (extra-config
+                 (list
+                  ;; Keyboard layout matching the old 00-keyboard.conf
+                  "Section \"InputClass\"
+        Identifier \"system-keyboard\"
+        MatchIsKeyboard \"on\"
+        Option \"XkbLayout\" \"us\"
+        Option \"XkbModel\" \"pc105\"
+        Option \"XkbVariant\" \"altgr-intl\"
+        Option \"XkbOptions\" \"compose:menu,rupeesign:4\"
+EndSection"
+                  ;; Disable DPMS / screen blanking matching the old 10-disable-dpms.conf
+                  "Section \"Extensions\"
+    Option      \"DPMS\" \"false\"
+EndSection
+
+Section \"ServerFlags\"
+	Option \"StandbyTime\" \"0\"
+	Option \"SuspendTime\" \"0\"
+	Option \"OffTime\" \"0\"
+	Option \"BlankTime\" \"0\"
+EndSection"))))
+      (simple-service 'xft-resources
+                      etc-service-type
+                      `(("X11/Xresources" ,xft-resources)
+                        ("fonts/conf.d/10-xft-equivalent.conf" ,fontconfig-xft-equivalent)
+                        ("fonts/conf.d/50-ibm-plex.conf" ,fontconfig-ibm-plex)
+                        ("fonts/conf.d/70-yes-bitmaps.conf" ,(file-append (@ (gnu packages fontutils) fontconfig) "/share/fontconfig/conf.avail/70-yes-bitmaps.conf"))
+                        ("X11/Xmodmap" ,system-xmodmap)
+                        ("X11/xinit/xinitrc" ,system-xinitrc)))
+
+      (simple-service 'guix-artwork
+                      profile-service-type
+                      %base-packages-artwork)
+      fontconfig-file-system-service
+      (service dbus-root-service-type)
+      (service iwd-service-type
+               (iwd-configuration
+                 (shepherd-provision '(iwd wireless-daemon networking))
+                 (config
+                   (iwd-settings
+                     (general
+                       (iwd-general-settings
+                         (enable-network-configuration? #t)))
+                     (network
+                       (iwd-network-settings
+                         (enable-ipv6? #t)
+                         (name-resolving-service 'resolvconf)))))))
+      (service ntp-service-type)
+      (service x11-socket-directory-service-type)
+      (service alsa-service-type)
+      (simple-service 'mozilla-system-env
+		      session-environment-service-type
+		      '(("MOZ_LEGACY_PROFILES" . "1") ; prevent firefox from creating new profiles after updates
+                        ("XCURSOR_THEME" . "redSGI")))
+      %base-services))
+ (bootloader (bootloader-configuration
+              (bootloader grub-efi-bootloader)
+              (targets (list "/boot/efi"))
+              (keyboard-layout keyboard-layout)))
+
+ (swap-devices
+  (if (string=? this-hostname "azealia")
+      (list (swap-space
+             (target (uuid "c47cc434-f51a-47ee-8723-39bbf281a2e7"))))
+      '()))
+
+ ;; File systems depend on the machine.
+ ;; azealia (2013 Mac Pro): XFS root + EFI
+ ;; aaliyah (Dell Latitude 5320): Btrfs root with subvolume + EFI
+ (file-systems
+  (if (string=? this-hostname "azealia")
+      (cons* (file-system
+              (mount-point "/boot/efi")
+              (device (uuid "D11E-7442" 'fat32))
+              (type "vfat"))
+             (file-system
+              (mount-point "/")
+              (device (uuid "af8585c9-9c76-4268-84a1-2a26d89e0f52" 'xfs))
+              (type "xfs"))
+             %base-file-systems)
+      (cons* (file-system
+              (mount-point "/")
+              (options "subvol=/@guix,compress=zstd:5")
+              (device (uuid "8627cce6-a6df-4f9d-ad38-4978b04d5716" 'btrfs))
+              (type "btrfs"))
+             (file-system
+              (mount-point "/boot/efi")
+              (device (uuid "A176-94B5" 'fat32))
+              (type "vfat"))
+             %base-file-systems))))
+
+
+
