@@ -16,10 +16,7 @@
              (gnu packages compression)
              (gnu packages parallel)
              (gnu packages admin)
-             (gnu packages check)       ; libfaketime
              (gnu packages emacs-xyz)
-             (gnu packages perl)
-             (gnu packages xorg)        ; fonttosfnt
              (gnu system linux-initrd)
              (guix modules)
              (guix transformations)          ; for options->transformation / --tune
@@ -813,10 +810,12 @@ the MaXX Interactive Desktop 2.2.0 distribution.")
                (base32
                 "0c0np8m9gnjv4swzs09mijgrivzfalg6q7l1smf5s6jfg7c6sl4r"))))
     (build-system gnu-build-system)
-    ;; perl runs bdfmangle; fonttosfnt wraps the BDF in an OTB sfnt.
-    ;; libfaketime is picked up by ./configure so fonttosfnt's embedded
-    ;; timestamp is fixed (otherwise the OTB files are not reproducible).
-    (native-inputs (list perl fonttosfnt libfaketime))
+    ;; perl runs bdfmangle.  fonttosfnt wraps the BDF in an OTB sfnt.
+    ;; libfaketime stays off PATH: ./configure wraps fonttosfnt with it
+    ;; when the binary exists, and that wrapper can fail the OTB step.
+    (native-inputs
+     (list (@@ (gnu packages perl) perl)
+           (@@ (gnu packages xorg) fonttosfnt)))
     (arguments
      (list
       #:tests? #f                       ; no test suite
@@ -848,12 +847,15 @@ the MaXX Interactive Desktop 2.2.0 distribution.")
               (let* ((out (assoc-ref outputs "out"))
                      (font-dir (string-append out "/share/fonts/misc"))
                      (doc-dir (string-append out "/share/doc/font-uw-ttyp0-"
-                                             #$version)))
+                                             #$version))
+                     (fonts (find-files "genotb" "\\.otb$")))
+                (when (null? fonts)
+                  (error "uw-ttyp0 produced no .otb fonts"))
                 (mkdir-p font-dir)
                 (mkdir-p doc-dir)
                 (for-each (lambda (font)
                             (install-file font font-dir))
-                          (find-files "genotb" "\\.otb$"))
+                          fonts)
                 (install-file "LICENSE" doc-dir)
                 (install-file "README" doc-dir)))))))
     (home-page "https://people.mpi-inf.mpg.de/~uwe/misc/uw-ttyp0/")
@@ -884,7 +886,12 @@ Xft.lcdfilter: lcddefault
 Xcursor.theme: redSGI
 "))
 
-;; Equivalent Fontconfig settings (applied system-wide via /etc/fonts/conf.d/)
+;; Equivalent Fontconfig settings.
+;; Guix's fontconfig reads only the config compiled into the store
+;; (which rejects bitmap faces via 70-no-bitmaps-except-emoji).  It does
+;; not read /etc/fonts, and <include prefix="xdg"> is only ~/.config.
+;; /etc/fonts/fonts.conf below includes the store config and then
+;; /etc/fonts/conf.d.  FONTCONFIG_FILE selects it.
 (define fontconfig-xft-equivalent
   (plain-file "10-xft-equivalent.conf"
     "<?xml version=\"1.0\"?>
@@ -957,6 +964,47 @@ Xcursor.theme: redSGI
     </rejectfont>
   </selectfont>
 </fontconfig>"))
+
+;; Accept bitmap faces.  Checked before the store config's rejectfont, so
+;; Ttyp0 OTB (outline=false, scalable=false) shows up in fc-list and
+;; outline fonts are left alone.  Do not use fontconfig's own
+;; 70-yes-bitmaps.conf: older copies of that file are an empty no-op.
+(define fontconfig-yes-bitmaps
+  (plain-file "70-yes-bitmaps.conf"
+    "<?xml version=\"1.0\"?>
+<!DOCTYPE fontconfig SYSTEM \"urn:fontconfig:fonts.dtd\">
+<fontconfig>
+  <description>Accept bitmap fonts</description>
+  <selectfont>
+    <acceptfont>
+      <pattern>
+        <patelt name=\"outline\"><bool>false</bool></patelt>
+      </pattern>
+    </acceptfont>
+  </selectfont>
+</fontconfig>
+"))
+
+;; Wrapper selected by FONTCONFIG_FILE.  The second include is what makes
+;; 70-yes-bitmaps.conf actually run.
+(define fontconfig-system-conf
+  (mixed-text-file "fonts.conf"
+    "<?xml version=\"1.0\"?>
+<!DOCTYPE fontconfig SYSTEM \"urn:fontconfig:fonts.dtd\">
+<fontconfig>
+  <include ignore_missing=\"no\">"
+    (file-append (@ (gnu packages fontutils) fontconfig)
+                 "/etc/fonts/fonts.conf")
+    "</include>
+  <include ignore_missing=\"yes\">/etc/fonts/conf.d</include>
+</fontconfig>
+"))
+
+(define fontconfig-profile
+  (plain-file "fontconfig.sh"
+    "# Guix fontconfig does not read /etc/fonts unless told to.
+export FONTCONFIG_FILE=/etc/fonts/fonts.conf
+"))
 
 ;; Xmodmap (moved from ~/.Xmodmap)
 (define system-xmodmap
@@ -1161,9 +1209,11 @@ EndSection"))))
       (simple-service 'xft-resources
                       etc-service-type
                       `(("X11/Xresources" ,xft-resources)
+                        ("fonts/fonts.conf" ,fontconfig-system-conf)
                         ("fonts/conf.d/10-xft-equivalent.conf" ,fontconfig-xft-equivalent)
                         ("fonts/conf.d/50-ibm-plex.conf" ,fontconfig-ibm-plex)
-                        ("fonts/conf.d/70-yes-bitmaps.conf" ,(file-append (@ (gnu packages fontutils) fontconfig) "/share/fontconfig/conf.avail/70-yes-bitmaps.conf"))
+                        ("fonts/conf.d/70-yes-bitmaps.conf" ,fontconfig-yes-bitmaps)
+                        ("profile.d/fontconfig.sh" ,fontconfig-profile)
                         ("X11/Xmodmap" ,system-xmodmap)
                         ("X11/xinit/xinitrc" ,system-xinitrc)))
 
@@ -1190,7 +1240,10 @@ EndSection"))))
       (simple-service 'mozilla-system-env
 		      session-environment-service-type
 		      '(("MOZ_LEGACY_PROFILES" . "1") ; prevent firefox from creating new profiles after updates
-                        ("XCURSOR_THEME" . "redSGI")))
+                        ("XCURSOR_THEME" . "redSGI")
+                        ;; Same hook as /etc/profile.d/fontconfig.sh, for
+                        ;; sessions that load /etc/environment but not a login shell.
+                        ("FONTCONFIG_FILE" . "/etc/fonts/fonts.conf")))
       %base-services))
  (bootloader (bootloader-configuration
               (bootloader grub-efi-bootloader)
