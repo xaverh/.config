@@ -16,7 +16,10 @@
              (gnu packages compression)
              (gnu packages parallel)
              (gnu packages admin)
+             (gnu packages check)       ; libfaketime
              (gnu packages emacs-xyz)
+             (gnu packages perl)
+             (gnu packages xorg)        ; fonttosfnt
              (gnu system linux-initrd)
              (guix modules)
              (guix transformations)          ; for options->transformation / --tune
@@ -793,6 +796,80 @@ the MaXX Interactive Desktop 2.2.0 distribution.")
                                           (not (string-contains file "/unhinted/")))))))
                   (install-file "LICENSE.txt" doc-dir))))))))))
 
+;; UW ttyp0 2.1 as OpenType Bitmap (.otb) only.
+;; U+0027 apostrophe stays at the upstream default, which is the curly
+;; glyph (VARIANTS.dat: PApostropheStraight is the straight alternative).
+;; Digit zero is switched from the plain form to Digit0Slashed.
+(define font-uw-ttyp0
+  (package
+    (name "font-uw-ttyp0")
+    (version "2.1")
+    (source (origin
+              (method url-fetch)
+              (uri (string-append
+                    "https://people.mpi-inf.mpg.de/~uwe/misc/uw-ttyp0/uw-ttyp0-"
+                    version ".tar.gz"))
+              (sha256
+               (base32
+                "0c0np8m9gnjv4swzs09mijgrivzfalg6q7l1smf5s6jfg7c6sl4r"))))
+    (build-system gnu-build-system)
+    ;; perl runs bdfmangle; fonttosfnt wraps the BDF in an OTB sfnt.
+    ;; libfaketime is picked up by ./configure so fonttosfnt's embedded
+    ;; timestamp is fixed (otherwise the OTB files are not reproducible).
+    (native-inputs (list perl fonttosfnt libfaketime))
+    (arguments
+     (list
+      #:tests? #f                       ; no test suite
+      #:phases
+      #~(modify-phases %standard-phases
+          (add-after 'unpack 'select-otb-variants
+            (lambda _
+              ;; PCF is the only format enabled upstream that we do not
+              ;; want.  BDF and the console targets are already off.
+              (substitute* "TARGETS.dat"
+                (("^GEN_PCF = 1") "GEN_PCF = 0"))
+              (substitute* "VARIANTS.dat"
+                (("^#COPYTO Digit0Slashed Digit0")
+                 "COPYTO Digit0Slashed Digit0"))))
+          ;; Not an Autoconf script: it rejects --build/--host and the
+          ;; other flags gnu-build-system would pass.
+          (replace 'configure
+            (lambda* (#:key outputs #:allow-other-keys)
+              (let ((out (assoc-ref outputs "out")))
+                (invoke "./configure"
+                        (string-append "--prefix=" out)
+                        (string-append "--otbdir=" out
+                                       "/share/fonts/misc")))))
+          ;; Upstream 'make install' also runs mkfontscale/mkfontdir.
+          ;; Fontconfig (what Xft and Pango use for .otb) does not need
+          ;; fonts.dir, so just install the faces and the license.
+          (replace 'install
+            (lambda* (#:key outputs #:allow-other-keys)
+              (let* ((out (assoc-ref outputs "out"))
+                     (font-dir (string-append out "/share/fonts/misc"))
+                     (doc-dir (string-append out "/share/doc/font-uw-ttyp0-"
+                                             #$version)))
+                (mkdir-p font-dir)
+                (mkdir-p doc-dir)
+                (for-each (lambda (font)
+                            (install-file font font-dir))
+                          (find-files "genotb" "\\.otb$"))
+                (install-file "LICENSE" doc-dir)
+                (install-file "README" doc-dir)))))))
+    (home-page "https://people.mpi-inf.mpg.de/~uwe/misc/uw-ttyp0/")
+    (synopsis "Monospace bitmap fonts for X11")
+    (description
+     "UW ttyp0 is a family of monospaced bitmap fonts covering Latin,
+Cyrillic, Greek, Armenian, Georgian, Hebrew, Tifinagh, Thai, Braille and
+IPA, plus punctuation, symbols and Powerline delimiters.  This package
+installs the OpenType Bitmap (.otb) cuts only, with a slashed zero and
+the default curly apostrophe.  The fontconfig family is Ttyp0 OTB.")
+    (license (list expat
+                   (license "ttyp0"
+                            "https://people.mpi-inf.mpg.de/~uwe/misc/uw-ttyp0/"
+                            "Fonts and data files are under the ttyp0 License.
+The bundled build utilities are under the Expat license.")))))
+
 ;; Xft resources (moved from .Xdefaults).
 ;; Installed to /etc/X11/Xresources and automatically loaded by the system
 ;; xinitrc below (used when the user has no ~/.xinitrc).
@@ -1046,7 +1123,8 @@ fi
                           (specification->package "zsh")
                           (specification->package "fastfetch-minimal")
                           (specification->package "font-google-noto-emoji")
-                          font-ibm-plex)
+                          font-ibm-plex
+                          font-uw-ttyp0)
                     %base-packages))
   (services
     (cons*
