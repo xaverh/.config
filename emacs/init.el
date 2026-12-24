@@ -11,7 +11,7 @@
   (package-initialize)
   (unless package-archive-contents
     (package-refresh-contents))
-  (dolist (pkg '(avy meow meow-tree-sitter))
+  (dolist (pkg '(avy meow meow-tree-sitter prettier-js))
     (unless (package-installed-p pkg)
       (package-install pkg))))
 
@@ -100,11 +100,12 @@
  '("w" . meow-mark-word)
  '("W" . meow-mark-symbol)
  '("x" . meow-delete)
- '("X" . meow-goto-line)
+ '("X" . avy-goto-line)
  '("y" . meow-save)
  '("Y" . meow-sync-grab)
  '("z" . meow-pop-selection)
  '("." . repeat)
+ '("/" . avy-isearch)
  '("<" . beginning-of-buffer)
  '(">" . end-of-buffer)
  '("<escape>" . ignore))
@@ -146,7 +147,7 @@
  ;; If you edit it by hand, you could mess it up, so be careful.
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
- '(default ((t (:inherit nil :extend nil :stipple nil :inverse-video nil :box nil :strike-through nil :overline nil :underline nil :slant normal :weight regular :height 143 :width normal :family "Ttyp0 OTB"))))
+ '(default ((t (:inherit nil :extend nil :stipple nil :inverse-video nil :box nil :strike-through nil :overline nil :underline nil :slant normal :weight regular :height 140 :width normal :family "Ttyp0 OTB" :foundry "UW  "))))
  '(completions-common-part ((t (:weight bold :underline t))))
  '(diff-hl-change ((((type tty) (min-colors 256) (background dark)) (:background "color-214" :foreground "color-214")) (t (:background "#fda50f" :foreground "#fda50f"))))
  '(diff-hl-delete ((((type tty) (min-colors 256) (background dark)) (:background "color-9" :foreground "color-9")) (t (:background "#ff0000" :foreground "#ff0000"))))
@@ -217,17 +218,17 @@
  '(cua-mode t)
  '(global-display-line-numbers-mode nil)
  '(history-delete-duplicates t)
- '(history-length 1000)
+ '(history-length 1024)
  '(indicate-empty-lines t)
- '(line-number-mode t)
  '(menu-bar-mode nil)
  '(package-selected-packages '(avy meow meow-tree-sitter))
  '(recentf-auto-cleanup 300)
  '(recentf-max-menu-items 100)
- '(recentf-max-saved-items 100)
+ '(recentf-max-saved-items 128)
  '(recentf-mode t)
  '(savehist-mode t)
  '(scroll-bar-mode nil)
  '(size-indication-mode t)
- '(tool-bar-mode nil))
+ '(tool-bar-mode nil)
+ '(visual-bell-mode t))
 
