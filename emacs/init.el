@@ -1,4 +1,4 @@
-;;; -*- lexical-binding: t -*-
+;; -*- lexical-binding: t -*-
 
 ;; Packages are provided by Guix (system profile).
 ;; On non-Guix systems (e.g. Windows) fall back to package.el + MELPA.
@@ -146,11 +146,12 @@
  ;; If you edit it by hand, you could mess it up, so be careful.
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
- '(default ((t (:inherit nil :extend nil :stipple nil :inverse-video nil :box nil :strike-through nil :overline nil :underline nil :slant normal :weight regular :height 143 :width normal :family "IBM Plex Mono Var"))))
+ '(default ((t (:inherit nil :extend nil :stipple nil :inverse-video nil :box nil :strike-through nil :overline nil :underline nil :slant normal :weight regular :height 143 :width normal :family "Ttyp0 OTB"))))
  '(completions-common-part ((t (:weight bold :underline t))))
  '(diff-hl-change ((((type tty) (min-colors 256) (background dark)) (:background "color-214" :foreground "color-214")) (t (:background "#fda50f" :foreground "#fda50f"))))
  '(diff-hl-delete ((((type tty) (min-colors 256) (background dark)) (:background "color-9" :foreground "color-9")) (t (:background "#ff0000" :foreground "#ff0000"))))
  '(diff-hl-insert ((((type tty) (min-colors 256) (background dark)) (:background "color-10" :foreground "color-10")) (t (:background "#00ff00" :foreground "#00ff00"))))
+ '(elisp-condition ((t (:foreground "red"))))
  '(eshell-ls-archive ((t (:inherit eshell-ls-unreadable))))
  '(eshell-ls-backup ((t (:inherit eshell-ls-unreadable))))
  '(eshell-ls-clutter ((t (:inherit eshell-ls-unreadable))))
@@ -200,7 +201,7 @@
  '(org-special-keyword ((((type tty) (min-colors 256) (background dark)) (:weight bold :foreground "color-248")) (((background dark)) (:weight bold :foreground "#aaaaaa")) (((background light)) (:weight bold :foreground "#888888"))))
  '(org-table ((((type tty) (min-colors 256) (background dark)) (:foreground "color-248")) (((background dark)) (:foreground "#aaaaaa")) (((background light)) (:foreground "#888888"))))
  '(org-todo ((((type tty) (min-colors 256) (background dark)) (:weight bold :foreground "color-214")) (t (:weight bold :foreground "#fda50f"))))
- '(region ((((type tty) (min-colors 256) (background dark)) (:background "color-214" :foreground "color-15")) (((background dark)) (:background "#fda50f" :foreground "#ffffff")) (((background light)) (:background "#fda50f" :foreground "#000000"))))
+ '(region ((((class color) (min-colors 88) (background dark)) (:extend t :background "blue4")) (((class color) (min-colors 88) (background light)) (:extend t :background "lightgoldenrod2")) (((class color) (min-colors 16) (background dark)) (:extend t :background "blue4")) (((class color) (min-colors 16) (background light)) (:extend t :background "lightgoldenrod2")) (((class color) (min-colors 8)) (:extend t :background "blue4" :foreground "white")) (((type tty) (class mono)) (:inverse-video t)) (t (:extend t :background "gray"))))
  '(secondary-selection ((((type tty) (class color) (min-colors 256)) (:background "yellow1")) (((type graphic) (class color) (background dark)) (:background "yellow4")) (((type graphic) (class color) (background light)) (:background "lemon chiffon")) (t (:extend t :inverse-video t))))
  '(show-paren-match ((((type tty) (min-colors 256) (background dark)) (:background "color-0" :foreground "color-10" :weight bold)) (((background dark)) (:background "#000000" :foreground "#00ff00" :weight bold)) (((background light)) (:background "#ffffff" :foreground "#00ff00" :weight bold))))
  '(show-paren-mismatch ((((type tty) (min-colors 256) (background dark)) (:background "color-0" :foreground "color-9" :weight bold)) (((background dark)) (:background "#000000" :foreground "#ff0000" :weight bold)) (((background light)) (:background "#ffffff" :foreground "#ff0000" :weight bold))))
@@ -215,10 +216,17 @@
  '(column-number-mode t)
  '(cua-mode t)
  '(global-display-line-numbers-mode nil)
+ '(history-delete-duplicates t)
+ '(history-length 1000)
  '(indicate-empty-lines t)
  '(line-number-mode t)
  '(menu-bar-mode nil)
  '(package-selected-packages '(avy meow meow-tree-sitter))
+ '(recentf-auto-cleanup 300)
+ '(recentf-max-menu-items 100)
+ '(recentf-max-saved-items 100)
+ '(recentf-mode t)
+ '(savehist-mode t)
  '(scroll-bar-mode nil)
  '(size-indication-mode t)
  '(tool-bar-mode nil))
