@@ -885,17 +885,15 @@ Xft.lcdfilter: lcddefault
 Xcursor.theme: redSGI
 "))
 
-;; User Fontconfig.  The stock config (in the fontconfig store item)
-;; includes ~/.config/fontconfig/fonts.conf and rejects bitmap faces.
-;; It does not read /etc/fonts.  Do not set FONTCONFIG_FILE: that
-;; replaces the stock config instead of extending it.
-;; Installed by the activation service below.  Guix Home's
-;; home-fontconfig-service-type writes this same path, but a
-;; home-environment also installs ~/.profile and a home profile.
-(define fontconfig-fonts-conf
-  (plain-file "fonts.conf"
+;; System fontconfig.  libfontconfig opens the fonts.conf compiled into
+;; the store item and does not read /etc/fonts.  FONTCONFIG_FILE, set
+;; for every PAM session, selects the file below.  That file includes
+;; the stock config and then these rules, so bitmap faces are accepted
+;; and the defaults are not thrown away.
+(define fontconfig-local-conf
+  (plain-file "fonts.local.conf"
     "<?xml version=\"1.0\"?>
-<!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">
+<!DOCTYPE fontconfig SYSTEM \"urn:fontconfig:fonts.dtd\">
 <fontconfig>
 	<description>Local preferences</description>
 	<alias>
@@ -982,8 +980,6 @@ Xcursor.theme: redSGI
 			<family>emoji</family>
 		</prefer>
 	</alias>
-	<!-- Accept is tested before the stock reject of outline=false,
-	     so Ttyp0 OTB is listed and outline fonts are left alone. -->
 	<selectfont>
 		<acceptfont>
 			<pattern>
@@ -1015,14 +1011,19 @@ Xcursor.theme: redSGI
 </fontconfig>
 "))
 
-;; Drop a FONTCONFIG_FILE left over from the generation that pointed it
-;; at /etc/fonts/fonts.conf.  While that variable is set, fontconfig
-;; never opens the stock config or the file above.
-(define fontconfig-unset-override
-  (plain-file "fontconfig-unset.sh"
-    "if [ \"$FONTCONFIG_FILE\" = /etc/fonts/fonts.conf ]; then
-  unset FONTCONFIG_FILE
-fi
+(define fontconfig-fonts-conf
+  (mixed-text-file "fonts.conf"
+    "<?xml version=\"1.0\"?>
+<!DOCTYPE fontconfig SYSTEM \"urn:fontconfig:fonts.dtd\">
+<fontconfig>
+  <include ignore_missing=\"no\">"
+    (file-append (@ (gnu packages fontutils) fontconfig)
+                 "/etc/fonts/fonts.conf")
+    "</include>
+  <include ignore_missing=\"no\">"
+    fontconfig-local-conf
+    "</include>
+</fontconfig>
 "))
 
 ;; Xmodmap (moved from ~/.Xmodmap)
@@ -1227,35 +1228,10 @@ Section \"ServerFlags\"
 EndSection"))))
       (simple-service 'xft-resources
                       etc-service-type
-                      `(("X11/Xresources" ,xft-resources)
-                        ("profile.d/fontconfig-unset.sh" ,fontconfig-unset-override)
+                      `(("fonts/fonts.conf" ,fontconfig-fonts-conf)
+                        ("X11/Xresources" ,xft-resources)
                         ("X11/Xmodmap" ,system-xmodmap)
                         ("X11/xinit/xinitrc" ,system-xinitrc)))
-      (simple-service 'user-fontconfig
-                      activation-service-type
-                      #~(begin
-                          (define (ensure-directory path)
-                            (unless (file-exists? path)
-                              (ensure-directory (dirname path))
-                              (mkdir path)))
-                          (let* ((dir "/home/xha/.config/fontconfig")
-                                 (dest (string-append dir "/fonts.conf"))
-                                 (target #$fontconfig-fonts-conf)
-                                 (st (false-if-exception (lstat dest))))
-                            (ensure-directory dir)
-                            (unless (and st
-                                         (eq? 'symlink (stat:type st))
-                                         (string=? (readlink dest) target))
-                              (when st
-                                (unless (eq? 'symlink (stat:type st))
-                                  (let ((backup (string-append dest ".guix-backup")))
-                                    (unless (file-exists? backup)
-                                      (copy-file dest backup))))
-                                (delete-file dest))
-                              (symlink target dest))
-                            (let ((pw (false-if-exception (getpw "xha"))))
-                              (when pw
-                                (chown dir (passwd:uid pw) (passwd:gid pw)))))))
 
       (simple-service 'guix-artwork
                       profile-service-type
@@ -1280,7 +1256,8 @@ EndSection"))))
       (simple-service 'mozilla-system-env
 		      session-environment-service-type
 		      '(("MOZ_LEGACY_PROFILES" . "1") ; prevent firefox from creating new profiles after updates
-                        ("XCURSOR_THEME" . "redSGI")))
+                        ("XCURSOR_THEME" . "redSGI")
+                        ("FONTCONFIG_FILE" . "/etc/fonts/fonts.conf")))
       %base-services))
  (bootloader (bootloader-configuration
               (bootloader grub-efi-bootloader)
