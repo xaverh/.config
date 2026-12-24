@@ -1029,6 +1029,7 @@ fi
                           (specification->package "fvwm3")
                           (specification->package "gimp")
                           (specification->package "git")
+                          (specification->package "hsetroot")
                           (specification->package "htop")
                           firefox-bin
                           redsgi-cursors

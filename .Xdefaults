@@ -41,5 +41,4 @@ Emacs.pane.menubar.foreground: navajoWhite
 Emacs*shadowThickness: 1
 Emacs*cursorColor: Green
 Emacs*pointerColor: Red
-Emacs*scrollBarWidth: 10
 
