@@ -885,79 +885,145 @@ Xft.lcdfilter: lcddefault
 Xcursor.theme: redSGI
 "))
 
-;; Equivalent Fontconfig settings (applied system-wide via /etc/fonts/conf.d/)
-(define fontconfig-xft-equivalent
-  (plain-file "10-xft-equivalent.conf"
+;; User Fontconfig.  The stock config (in the fontconfig store item)
+;; includes ~/.config/fontconfig/fonts.conf and rejects bitmap faces.
+;; It does not read /etc/fonts.  Do not set FONTCONFIG_FILE: that
+;; replaces the stock config instead of extending it.
+;; Installed by the activation service below.  Guix Home's
+;; home-fontconfig-service-type writes this same path, but a
+;; home-environment also installs ~/.profile and a home profile.
+(define fontconfig-fonts-conf
+  (plain-file "fonts.conf"
     "<?xml version=\"1.0\"?>
 <!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">
 <fontconfig>
-  <match target=\"font\">
-    <edit name=\"hinting\" mode=\"assign\"><bool>true</bool></edit>
-    <edit name=\"autohint\" mode=\"assign\"><bool>false</bool></edit>
-    <edit name=\"hintstyle\" mode=\"assign\"><const>hintslight</const></edit>
-    <edit name=\"antialias\" mode=\"assign\"><bool>true</bool></edit>
-    <edit name=\"rgba\" mode=\"assign\"><const>none</const></edit>
-    <edit name=\"lcdfilter\" mode=\"assign\"><const>lcddefault</const></edit>
-  </match>
-</fontconfig>"))
+	<description>Local preferences</description>
+	<alias>
+		<family>serif</family>
+		<prefer>
+			<family>IBM Plex Serif</family>
+			<family>Times New Roman</family>
+			<family>New York Small</family>
+			<family>SimSun</family>
+		</prefer>
+	</alias>
+	<alias>
+		<family>sans-serif</family>
+		<prefer>
+			<family>IBM Plex Sans</family>
+			<family>SF Pro Text</family>
+			<family>Source Han Sans</family>
+			<family>Helvetica Neue World</family>
+		</prefer>
+	</alias>
+	<alias>
+		<family>monospace</family>
+		<prefer>
+			<family>IBM Plex Mono</family>
+			<family>SF Mono</family>
+			<family>PragmataPro Liga</family>
+			<family>PragmataPro Mono Liga</family>
+			<family>PragmataPro</family>
+			<family>PragmataPro Mono</family>
+		</prefer>
+	</alias>
+	<alias>
+		<family>fantasy</family>
+		<prefer>
+			<family>Gryffensee Pro</family>
+		</prefer>
+	</alias>
+	<alias>
+		<family>cursive</family>
+		<prefer>
+			<family>Comic Sans MS</family>
+		</prefer>
+	</alias>
+	<alias>
+		<family>system-ui</family>
+		<prefer>
+			<family>SF Pro Text</family>
+		</prefer>
+	</alias>
+	<match>
+		<test name=\"prgname\">
+			<string>application</string>
+		</test>
+		<edit name=\"family\" mode=\"prepend\" binding=\"weak\">
+			<string>JoyPixels</string>
+		</edit>
+	</match>
+	<match target=\"font\">
+		<test name=\"fontformat\" compare=\"not_eq\">
+			<string />
+		</test>
+		<test name=\"family\">
+			<string>IBM Plex Mono</string>
+		</test>
+		<edit name=\"fontfeatures\" mode=\"assign_replace\">
+			<string>ss03</string>
+		</edit>
+	</match>
+	<alias binding=\"weak\">
+		<family>sans-serif</family>
+		<prefer>
+			<family>emoji</family>
+		</prefer>
+	</alias>
+	<alias binding=\"weak\">
+		<family>serif</family>
+		<prefer>
+			<family>emoji</family>
+		</prefer>
+	</alias>
+	<alias binding=\"weak\">
+		<family>monospace</family>
+		<prefer>
+			<family>emoji</family>
+		</prefer>
+	</alias>
+	<!-- Accept is tested before the stock reject of outline=false,
+	     so Ttyp0 OTB is listed and outline fonts are left alone. -->
+	<selectfont>
+		<acceptfont>
+			<pattern>
+				<patelt name=\"outline\"><bool>false</bool></patelt>
+			</pattern>
+		</acceptfont>
+	</selectfont>
+	<selectfont>
+		<rejectfont>
+			<pattern>
+				<patelt name=\"family\"><string>DejaVu Sans</string></patelt>
+			</pattern>
+		</rejectfont>
+	</selectfont>
+	<selectfont>
+		<rejectfont>
+			<pattern>
+				<patelt name=\"family\"><string>Liberation Mono</string></patelt>
+			</pattern>
+		</rejectfont>
+	</selectfont>
+	<selectfont>
+		<rejectfont>
+			<pattern>
+				<patelt name=\"family\"><string>Cantarell</string></patelt>
+			</pattern>
+		</rejectfont>
+	</selectfont>
+</fontconfig>
+"))
 
-;; Prefer IBM Plex as the default sans, serif and monospace fonts.
-(define fontconfig-ibm-plex
-  (plain-file "50-ibm-plex.conf"
-    "<?xml version=\"1.0\"?>
-<!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">
-<fontconfig>
-  <!-- Strong aliases (preferred modern form). -->
-  <alias binding=\"strong\">
-    <family>sans-serif</family>
-    <prefer><family>IBM Plex Sans</family></prefer>
-  </alias>
-  <alias binding=\"strong\">
-    <family>serif</family>
-    <prefer><family>IBM Plex Serif</family></prefer>
-  </alias>
-  <alias binding=\"strong\">
-    <family>monospace</family>
-    <prefer><family>IBM Plex Mono</family></prefer>
-  </alias>
-  <!-- Also force-assign so nothing later can replace it. -->
-  <match target=\"pattern\">
-    <test qual=\"any\" name=\"family\"><string>sans-serif</string></test>
-    <edit name=\"family\" mode=\"assign\" binding=\"strong\"><string>IBM Plex Sans</string></edit>
-  </match>
-  <match target=\"pattern\">
-    <test qual=\"any\" name=\"family\"><string>serif</string></test>
-    <edit name=\"family\" mode=\"assign\" binding=\"strong\"><string>IBM Plex Serif</string></edit>
-  </match>
-  <match target=\"pattern\">
-    <test qual=\"any\" name=\"family\"><string>monospace</string></test>
-    <edit name=\"family\" mode=\"assign\" binding=\"strong\"><string>IBM Plex Mono</string></edit>
-  </match>
-
-  <!-- Reject DejaVu so it cannot be selected as a fallback. -->
-  <selectfont>
-    <rejectfont>
-      <pattern>
-        <patelt name=\"family\"><string>DejaVu Sans</string></patelt>
-      </pattern>
-    </rejectfont>
-    <rejectfont>
-      <pattern>
-        <patelt name=\"family\"><string>DejaVu Sans Mono</string></patelt>
-      </pattern>
-    </rejectfont>
-    <rejectfont>
-      <pattern>
-        <patelt name=\"family\"><string>DejaVu Serif</string></patelt>
-      </pattern>
-    </rejectfont>
-    <rejectfont>
-      <pattern>
-        <patelt name=\"family\"><string>DejaVu Sans Condensed</string></patelt>
-      </pattern>
-    </rejectfont>
-  </selectfont>
-</fontconfig>"))
+;; Drop a FONTCONFIG_FILE left over from the generation that pointed it
+;; at /etc/fonts/fonts.conf.  While that variable is set, fontconfig
+;; never opens the stock config or the file above.
+(define fontconfig-unset-override
+  (plain-file "fontconfig-unset.sh"
+    "if [ \"$FONTCONFIG_FILE\" = /etc/fonts/fonts.conf ]; then
+  unset FONTCONFIG_FILE
+fi
+"))
 
 ;; Xmodmap (moved from ~/.Xmodmap)
 (define system-xmodmap
@@ -1162,11 +1228,34 @@ EndSection"))))
       (simple-service 'xft-resources
                       etc-service-type
                       `(("X11/Xresources" ,xft-resources)
-                        ("fonts/conf.d/10-xft-equivalent.conf" ,fontconfig-xft-equivalent)
-                        ("fonts/conf.d/50-ibm-plex.conf" ,fontconfig-ibm-plex)
-                        ("fonts/conf.d/70-yes-bitmaps.conf" ,(file-append (@ (gnu packages fontutils) fontconfig) "/share/fontconfig/conf.avail/70-yes-bitmaps.conf"))
+                        ("profile.d/fontconfig-unset.sh" ,fontconfig-unset-override)
                         ("X11/Xmodmap" ,system-xmodmap)
                         ("X11/xinit/xinitrc" ,system-xinitrc)))
+      (simple-service 'user-fontconfig
+                      activation-service-type
+                      #~(begin
+                          (define (ensure-directory path)
+                            (unless (file-exists? path)
+                              (ensure-directory (dirname path))
+                              (mkdir path)))
+                          (let* ((dir "/home/xha/.config/fontconfig")
+                                 (dest (string-append dir "/fonts.conf"))
+                                 (target #$fontconfig-fonts-conf)
+                                 (st (false-if-exception (lstat dest))))
+                            (ensure-directory dir)
+                            (unless (and st
+                                         (eq? 'symlink (stat:type st))
+                                         (string=? (readlink dest) target))
+                              (when st
+                                (unless (eq? 'symlink (stat:type st))
+                                  (let ((backup (string-append dest ".guix-backup")))
+                                    (unless (file-exists? backup)
+                                      (copy-file dest backup))))
+                                (delete-file dest))
+                              (symlink target dest))
+                            (let ((pw (false-if-exception (getpw "xha"))))
+                              (when pw
+                                (chown dir (passwd:uid pw) (passwd:gid pw)))))))
 
       (simple-service 'guix-artwork
                       profile-service-type
