@@ -1538,7 +1538,7 @@ exec swc-launch tohu \"$@\"
              xcb-util-wm
              xorg-server-xwayland))
       (native-inputs
-       (list (@ (gnu packages ninja) ninja)
+       (list (@ (gnu packages build-tools) ninja)
              pkg-config))
       (home-page "https://git.sr.ht/~shrub900/tohu")
       (synopsis "Floating Wayland compositor, reference for neuswc")
@@ -1564,7 +1564,7 @@ server-side decorations.  Mod+Enter spawns @command{foot}; Mod+d runs @command{n
                 (file-name (git-file-name name version))
                 (sha256
                  (base32
-                  "0b10cvbhjna7gv539wkxpwf91rjcslpkz3cza9hh9x7qkd5i5vpn"))))
+                  "06lgy5z6ybl6dfhd4m747bqr07r537il9hf8aw352gs4lk5sa150"))))
       (build-system gnu-build-system)
       (arguments
        (list #:tests? #f
