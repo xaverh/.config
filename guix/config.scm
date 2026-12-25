@@ -5,6 +5,7 @@
              (guix build-system linux-module)
              (guix build-system font)
              (guix build-system emacs)
+             (guix build-system meson)
              (guix download)
              (guix git-download)
              (guix licenses)
@@ -17,7 +18,14 @@
              (gnu packages parallel)
              (gnu packages admin)
              (gnu packages emacs-xyz)
+             (gnu packages freedesktop)
+             (gnu packages fontutils)
+             (gnu packages lua)
+             (gnu packages pkg-config)
+             (gnu packages xdisorg)
+             (gnu packages xorg)
              (gnu system linux-initrd)
+             (gnu system privilege)
              (guix modules)
              (guix transformations)          ; for options->transformation / --tune
              (srfi srfi-1)
@@ -1127,6 +1135,222 @@ fi
                 "1sy6j6616yxyhavswdzb8a6fmb5wvb4mbav1sk0mx0swrlhrg373"))
               (file-name (string-append "herbstluftwm-" version ".tar.gz"))))))
 
+
+;; --- neuwm stack ---
+;; neuwm needs the pfr forks of neuwld and neuswc (not upstream wld/swc)
+;; plus neuipc.  All four are defined here so the config stays a monofile.
+
+(define neuipc
+  (let ((commit "d654f2fa0013237f1681fd1d8c6653a38c3cc753"))
+    (package
+      (name "neuipc")
+      (version (git-version "0.1.0" "0" commit))
+      (source (origin
+                (method git-fetch)
+                (uri (git-reference
+                      (url "https://codeberg.org/binkd/neuipc")
+                      (commit commit)))
+                (file-name (git-file-name name version))
+                (sha256
+                 (base32
+                  "1krs9nv50vnrxhkzdb7c72l5n49vnn7y2zmzm359v9ayff0ivy6q"))))
+      (build-system meson-build-system)
+      (arguments
+       (list #:tests? #f))
+      (home-page "https://codeberg.org/binkd/neuipc")
+      (synopsis "Unix-socket IPC library for Wayland compositors")
+      (description
+       "neuipc is a small Unix-domain-socket IPC library used by neuwm.
+Clients send one command per line and can subscribe to compositor events.")
+      (license isc))))
+
+(define neuwld
+  (let ((commit "6707c534f7de3d1e05213db4a46a1e708dcf8be8"))
+    (package
+      (name "neuwld")
+      (version (git-version "0.0" "0" commit))
+      (source (origin
+                (method git-fetch)
+                (uri (git-reference
+                      (url "https://git.sr.ht/~pfr/neuwld")
+                      (commit commit)))
+                (file-name (git-file-name name version))
+                (sha256
+                 (base32
+                  "043am6hiaw3i4kl4jq3mminq1kkb8367r5smrizplb96151rzijd"))))
+      (build-system meson-build-system)
+      (arguments
+       (list #:tests? #f
+             ;; Upstream defaults to a static library.  A shared library
+             ;; links cleanly into neuswc and neuwm on Guix.
+             #:configure-flags
+             #~(list "-Ddefault_library=shared"
+                     "-Ddrm=enabled"
+                     "-Dwayland=enabled")))
+      (inputs
+       (list fontconfig
+             freetype
+             libdrm
+             pixman
+             wayland))
+      (native-inputs
+       (list pkg-config))
+      (home-page "https://git.sr.ht/~pfr/neuwld")
+      (synopsis "Wayland drawing library, with lazy shadow buffers")
+      (description
+       "neuwld is a fork of wld, a primitive drawing library targeted at
+Wayland.  This fork lazily allocates shadow buffers so software DRM
+(dumb buffers) stays fast enough for neuwm.  The installed pkg-config
+file is named @code{wld}.")
+      (license expat))))
+
+(define neuswc
+  (let ((commit "83609c80d7dd021ba212a21703a0c962c6774b2a"))
+    (package
+      (name "neuswc")
+      (version (git-version "0.0" "0" commit))
+      (source (origin
+                (method git-fetch)
+                (uri (git-reference
+                      (url "https://git.sr.ht/~pfr/neuswc")
+                      (commit commit)))
+                (file-name (git-file-name name version))
+                (sha256
+                 (base32
+                  "0q7h1jp2ykgzv8kinxbdgabxbvk5ipv2rsya18lnrrmjg096h69s"))))
+      (build-system meson-build-system)
+      (arguments
+       (list #:tests? #f
+             #:configure-flags
+             #~(list "-Dxwayland=enabled"
+                     "-Dvideo=drm"
+                     "-Dinput=libinput")
+             #:phases
+             #~(modify-phases %standard-phases
+                 ;; The builder cannot install a setuid binary into the
+                 ;; store.  privileged-programs makes the setuid copy.
+                 (add-after 'unpack 'do-not-install-setuid
+                   (lambda _
+                     (substitute* "launch/meson.build"
+                       (("install_mode: 'rwsr-xr-x',")
+                        ""))))
+                 ;; Xwayland is only looked up on PATH.  Pin the store path
+                 ;; so it works without a profile entry.
+                 (add-after 'unpack 'patch-xwayland-path
+                   (lambda* (#:key inputs #:allow-other-keys)
+                     (substitute* "libswc/xserver.c"
+                       (("execlp\\(\"Xwayland\", \"Xwayland\"")
+                        (string-append
+                         "execl(\""
+                         (search-input-file inputs "bin/Xwayland")
+                         "\", \"Xwayland\""))))))))
+      (inputs
+       (list eudev
+             libdrm
+             libinput
+             libxcb
+             libxkbcommon
+             neuwld
+             pixman
+             wayland
+             wayland-protocols
+             xcb-util-wm
+             xorg-server-xwayland))
+      (native-inputs
+       (list pkg-config))
+      (home-page "https://git.sr.ht/~pfr/neuswc")
+      (synopsis "Wayland compositor library, with pan and pointer fixes")
+      (description
+       "neuswc is a fork of swc, a library for writing a small Wayland
+compositor.  This fork adds @code{swc_set_pan}, keeps the zoom layer from
+being affected by viewport panning, and includes pointer fixes neuwm
+depends on.  It installs @command{swc-launch}, @command{swcsnap}, and the
+@code{swc} pkg-config file.  Run the setuid @command{swc-launch} from
+@file{/run/privileged/bin}, not the copy in the store.")
+      (license expat))))
+
+(define neuwm
+  (let ((commit "ca950c52a28d1fa04d848856e9652d68f2cf88ce"))
+    (package
+      (name "neuwm")
+      (version (git-version "0.1" "0" commit))
+      (source (origin
+                (method git-fetch)
+                (uri (git-reference
+                      (url "https://git.sr.ht/~pfr/neuwm")
+                      (commit commit)))
+                (file-name (git-file-name name version))
+                (sha256
+                 (base32
+                  "0l58h3zxa4aiglivvvakrwpfi8gpq9m0f5rkl7adfqzr7jdvknmh"))))
+      (build-system meson-build-system)
+      (arguments
+       (list #:tests? #f
+             #:phases
+             #~(modify-phases %standard-phases
+                 (add-after 'unpack 'patch-for-guix
+                   (lambda _
+                     ;; Install into the package prefix, not /usr/local.
+                     (substitute* "meson.build"
+                       (("install_dir : '/usr/local/bin',")
+                        ""))
+                     ;; Guix LuaJIT's pkg-config Cflags already point at
+                     ;; include/luajit-2.1, so the extra prefix breaks the build.
+                     (substitute* "source/lua-config.c"
+                       (("#include <luajit-2.1/lua.h>")
+                        "#include <lua.h>")
+                       (("#include <luajit-2.1/lauxlib.h>")
+                        "#include <lauxlib.h>")
+                       (("#include <luajit-2.1/lualib.h>")
+                        "#include <lualib.h>"))
+                     (setenv "NEUWM_SOURCE" (getcwd))))
+                 (add-after 'install 'install-launch-script
+                   (lambda _
+                     (let ((bin (string-append #$output "/bin"))
+                           (doc (string-append #$output "/share/doc/neuwm")))
+                       (mkdir-p doc)
+                       (install-file
+                        (string-append (getenv "NEUWM_SOURCE")
+                                       "/example/config.lua")
+                        doc)
+                       (let ((script (string-append bin "/neuwm-launch")))
+                         (call-with-output-file script
+                           (lambda (port)
+                             (display "#!/bin/sh
+# Upstream launch recipe.  Override WLD_DRM_DUMB=0 to use the Intel/Nouveau
+# driver instead of dumb buffers.
+export WLD_DRM_DUMB=\"${WLD_DRM_DUMB:-1}\"
+export XDG_SESSION_DESKTOP=\"${XDG_SESSION_DESKTOP:-neuwm}\"
+exec swc-launch neuwm \"$@\"
+" port)))
+                         (chmod script #o755)
+                         (patch-shebang script))))))))
+      (inputs
+       (list eudev
+             libdrm
+             libinput
+             libxcb
+             libxkbcommon
+             luajit
+             neuipc
+             neuswc
+             neuwld
+             pixman
+             wayland
+             xcb-util-wm))
+      (native-inputs
+       (list pkg-config))
+      (home-page "https://git.sr.ht/~pfr/neuwm")
+      (synopsis "Tiling and floating Wayland compositor")
+      (description
+       "neuwm is a Wayland compositor based on neuswc, forked from wsxwm and
+inspired by hevel.  It tiles and floats, zooms and pans a canvas, and reads
+@file{.config/neuwm/config.lua} in your home directory (an example is installed under
+@file{share/doc/neuwm}).  Start it from a text console with
+@command{neuwm-launch}, which runs the setuid @command{swc-launch}.
+@command{neuwmctl} talks to the compositor socket at @file{/tmp/neuwm.sock}.")
+      (license isc))))
+
 (operating-system
   (kernel linux)
   (initrd microcode-initrd)
@@ -1184,6 +1408,10 @@ fi
                           (specification->package "rawtherapee")
                           (specification->package "rxvt-unicode")
                           herbstluftwm
+                          neuipc
+                          neuwld
+                          neuswc
+                          neuwm
                           (specification->package "tmux")
                           (specification->package "vim")
                           (specification->package "xclock")
@@ -1194,6 +1422,14 @@ fi
                           font-ibm-plex
                           font-uw-ttyp0)
                     %base-packages))
+  ;; swc-launch must be setuid root so it can open DRM and input devices
+  ;; and then drop privileges.  Guix puts that copy on PATH via
+  ;; /run/privileged/bin, ahead of the non-setuid store binary.
+  (privileged-programs
+   (cons (privileged-program
+          (program (file-append neuswc "/bin/swc-launch"))
+          (setuid? #t))
+         %default-privileged-programs))
   (services
     (cons*
       (simple-service 'nonguix-substitutes guix-service-type
