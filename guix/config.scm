@@ -1325,6 +1325,13 @@ depends on.  It installs @command{swc-launch}, @command{swcsnap}, and the
 # driver instead of dumb buffers.
 export WLD_DRM_DUMB=\"${WLD_DRM_DUMB:-1}\"
 export XDG_SESSION_DESKTOP=\"${XDG_SESSION_DESKTOP:-neuwm}\"
+# swc-launch is setuid.  If XDG_RUNTIME_DIR is unset it mkdir's
+# /tmp/XDG_RUNTIME_DIR_$UID as root with mode 0700, and the compositor
+# cannot create the keymap file.  Create it as the user first.
+if [ -z \"$XDG_RUNTIME_DIR\" ]; then
+  export XDG_RUNTIME_DIR=\"/tmp/XDG_RUNTIME_DIR_$(id -u)\"
+  mkdir -p -m 0700 \"$XDG_RUNTIME_DIR\"
+fi
 exec swc-launch neuwm \"$@\"
 " port)))
                          (chmod script #o755)
