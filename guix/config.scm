@@ -1330,6 +1330,12 @@ export XDG_SESSION_DESKTOP=\"${XDG_SESSION_DESKTOP:-neuwm}\"
 # cannot create the keymap file.  Create it as the user first.
 if [ -z \"$XDG_RUNTIME_DIR\" ]; then
   export XDG_RUNTIME_DIR=\"/tmp/XDG_RUNTIME_DIR_$(id -u)\"
+  # A previous setuid launch may have created this as root.
+  if [ -d \"$XDG_RUNTIME_DIR\" ] && [ ! -w \"$XDG_RUNTIME_DIR\" ]; then
+    echo \"neuwm-launch: $XDG_RUNTIME_DIR exists but is not writable.\" >&2
+    echo \"Remove it (sudo rm -rf $XDG_RUNTIME_DIR) and try again.\" >&2
+    exit 1
+  fi
   mkdir -p -m 0700 \"$XDG_RUNTIME_DIR\"
 fi
 exec swc-launch neuwm \"$@\"
