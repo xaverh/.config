@@ -1136,9 +1136,11 @@ fi
               (file-name (string-append "herbstluftwm-" version ".tar.gz"))))))
 
 
-;; --- neuwm stack ---
+;; --- neuwm / hevel stack ---
 ;; neuwm needs the pfr forks of neuwld and neuswc (not upstream wld/swc)
-;; plus neuipc.  All four are defined here so the config stays a monofile.
+;; plus neuipc.  hevel is the scrollable floating compositor that inspired
+;; neuwm; it uses the same neuswc.  All are defined here so the config
+;; stays a monofile.
 
 (define neuipc
   (let ((commit "d654f2fa0013237f1681fd1d8c6653a38c3cc753"))
@@ -1371,6 +1373,81 @@ inspired by hevel.  It tiles and floats, zooms and pans a canvas, and reads
 @command{neuwmctl} talks to the compositor socket at @file{/tmp/neuwm.sock}.")
       (license isc))))
 
+(define hevel
+  (let ((commit "7ef61a5c0d4012417443734919ac723635cd5464"))
+    (package
+      (name "hevel")
+      (version (git-version "0.0" "0" commit))
+      (source (origin
+                (method git-fetch)
+                (uri (git-reference
+                      (url "https://git.sr.ht/~dlm/hevel")
+                      (commit commit)))
+                (file-name (git-file-name name version))
+                (sha256
+                 (base32
+                  "1bb1kg531ackh795n0rb7r5x063q5bg14mgsdmc8dbym54gbn23l"))))
+      (build-system gnu-build-system)
+      (arguments
+       (list #:tests? #f
+             #:configure? #f
+             ;; Makefile assigns CC = cc and PREFIX = /usr/local.
+             ;; Command-line variables override those.
+             #:make-flags
+             #~(list (string-append "PREFIX=" #$output)
+                     "CC=gcc")
+             #:phases
+             #~(modify-phases %standard-phases
+                 (add-after 'install 'install-launch-script
+                   (lambda _
+                     (let ((script (string-append #$output "/bin/hevel-launch")))
+                       (call-with-output-file script
+                         (lambda (port)
+                           (display "#!/bin/sh
+# hevel is started by the setuid swc-launch.  Create the runtime dir
+# as the user first, same reason as neuwm-launch.
+export WLD_DRM_DUMB=\"${WLD_DRM_DUMB:-1}\"
+export XDG_SESSION_DESKTOP=\"${XDG_SESSION_DESKTOP:-hevel}\"
+if [ -z \"$XDG_RUNTIME_DIR\" ]; then
+  export XDG_RUNTIME_DIR=\"/tmp/XDG_RUNTIME_DIR_$(id -u)\"
+  if [ -d \"$XDG_RUNTIME_DIR\" ] && [ ! -w \"$XDG_RUNTIME_DIR\" ]; then
+    echo \"hevel-launch: $XDG_RUNTIME_DIR exists but is not writable.\" >&2
+    echo \"Remove it (sudo rm -rf $XDG_RUNTIME_DIR) and try again.\" >&2
+    exit 1
+  fi
+  mkdir -p -m 0700 \"$XDG_RUNTIME_DIR\"
+fi
+exec swc-launch hevel \"$@\"
+" port)))
+                       (chmod script #o755)
+                       (patch-shebang script)))))))
+      (inputs
+       (list eudev
+             freetype
+             libdrm
+             libinput
+             libxcb
+             libxkbcommon
+             neuswc
+             neuwld
+             pixman
+             wayland
+             wayland-protocols
+             xcb-util-wm
+             xorg-server-xwayland))
+      (native-inputs
+       (list pkg-config))
+      (home-page "https://git.sr.ht/~dlm/hevel")
+      (synopsis "Scrollable floating Wayland compositor with mouse chords")
+      (description
+       "hevel is a floating Wayland compositor on neuswc.  The desktop is an
+infinite plane that scrolls on both axes, and commands are mouse chords
+rather than key bindings.  Configuration is compile-time via @file{config.h}
+(copied from @file{config.def.h}); the default terminal is @command{st-wl}.
+Start it from a text console with @command{hevel-launch}.")
+      (license isc))))
+
+
 (operating-system
   (kernel linux)
   (initrd microcode-initrd)
@@ -1432,6 +1509,7 @@ inspired by hevel.  It tiles and floats, zooms and pans a canvas, and reads
                           neuwld
                           neuswc
                           neuwm
+                          hevel
                           (specification->package "tmux")
                           (specification->package "vim")
                           (specification->package "xclock")
