@@ -1490,7 +1490,8 @@ Start it from a text console with @command{hevel-launch}.")
                        (("pkg-config --static --libs")
                         "pkg-config --libs"))
                      (substitute* "source/config.h"
-                       (("\"st-wl\"") "\"foot\""))))
+                       (("\"st-wl\"") "\"foot\"")
+                       (("gallant12x22:size=12") "Screen:size=12"))))
                  (replace 'build
                    (lambda _
                      (setenv "CC" "gcc")
@@ -1544,11 +1545,60 @@ exec swc-launch tohu \"$@\"
       (description
        "tohu is a small floating Wayland compositor on neuswc, forked from
 wsxwm.  It is the reference implementation for neuswc features, with
-server-side decorations.  Mod+Enter spawns @command{foot}; Mod+d runs
-@command{neumenu_run} (not packaged here).  Decor and binds are in
+server-side decorations.  Mod+Enter spawns @command{foot}; Mod+d runs @command{neumenu_run}.  Decor and binds are in
 @file{source/config.h}.  Start it from a text console with
 @command{tohu-launch}.")
       (license isc))))
+
+
+(define neumenu
+  (let ((commit "88d0bd8bb47a3bea4e806087b4be95af226d5bb3"))
+    (package
+      (name "neumenu")
+      (version (git-version "4.6" "0" commit))
+      (source (origin
+                (method git-fetch)
+                (uri (git-reference
+                      (url "https://git.sr.ht/~uint/neumenu")
+                      (commit commit)))
+                (file-name (git-file-name name version))
+                (sha256
+                 (base32
+                  "0b10cvbhjna7gv539wkxpwf91rjcslpkz3cza9hh9x7qkd5i5vpn"))))
+      (build-system gnu-build-system)
+      (arguments
+       (list #:tests? #f
+             #:make-flags
+             #~(list "CC=gcc"
+                     (string-append "PREFIX=" #$output)
+                     (string-append "SWCPROTO=" #$neuswc
+                                    "/share/swc/swc.xml"))
+             #:phases
+             #~(modify-phases %standard-phases
+                 (delete 'configure)
+                 ;; /bin/sh does not exist on Guix.
+                 (add-after 'unpack 'patch-shell
+                   (lambda _
+                     (substitute* "neumenu_run"
+                       (("\\$\\{SHELL:-\"/bin/sh\"\\}")
+                        "${SHELL:-sh}")))))))
+      (inputs
+       (list fontconfig
+             libxkbcommon
+             neuswc
+             neuwld
+             pixman
+             wayland))
+      (native-inputs
+       (list pkg-config
+             wayland))
+      (home-page "https://git.sr.ht/~uint/neumenu")
+      (synopsis "Dynamic menu for Wayland, on wld")
+      (description
+       "neumenu is a dmenu fork for Wayland compositors built on neuswc.
+It installs @command{neumenu}, @command{neumenu_run}, and
+@command{neumenu_path}.  Only works with swc-based compositors.")
+      (license expat))))
 
 
 (operating-system
@@ -1614,6 +1664,7 @@ server-side decorations.  Mod+Enter spawns @command{foot}; Mod+d runs
                           neuwm
                           hevel
                           tohu
+                          neumenu
                           (specification->package "foot")
                           (specification->package "tmux")
                           (specification->package "vim")
