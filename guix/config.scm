@@ -1390,7 +1390,6 @@ inspired by hevel.  It tiles and floats, zooms and pans a canvas, and reads
       (build-system gnu-build-system)
       (arguments
        (list #:tests? #f
-             #:configure? #f
              ;; Makefile assigns CC = cc and PREFIX = /usr/local.
              ;; Command-line variables override those.
              #:make-flags
@@ -1398,6 +1397,7 @@ inspired by hevel.  It tiles and floats, zooms and pans a canvas, and reads
                      "CC=gcc")
              #:phases
              #~(modify-phases %standard-phases
+                 (delete 'configure)
                  ;; Default terminal is st-wl.  Point the select-spawn
                  ;; at foot: execlp(term, term, term_flag, app_id) becomes
                  ;; "foot -a foot", and hevel matches that app-id.
