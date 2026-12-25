@@ -1474,7 +1474,7 @@ Start it from a text console with @command{hevel-launch}.")
                 (file-name (git-file-name name version))
                 (sha256
                  (base32
-                  "0rvb2m9wg59sx63wlqgnzrapngdxfy30a6nh1d7pxz4lqblbfiw6"))))
+                  "0ylmliryk3zh7abbhfrfcx3ji3kgiav37gqcw7brzvl38qpyw8ny"))))
       (build-system gnu-build-system)
       (arguments
        (list #:tests? #f
