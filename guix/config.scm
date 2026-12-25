@@ -1331,6 +1331,7 @@ exec swc-launch neuwm \"$@\"
                          (patch-shebang script))))))))
       (inputs
        (list eudev
+             freetype
              libdrm
              libinput
              libxcb
@@ -1341,7 +1342,9 @@ exec swc-launch neuwm \"$@\"
              neuwld
              pixman
              wayland
-             xcb-util-wm))
+             wayland-protocols
+             xcb-util-wm
+             xorg-server-xwayland))
       (native-inputs
        (list pkg-config))
       (home-page "https://git.sr.ht/~pfr/neuwm")
