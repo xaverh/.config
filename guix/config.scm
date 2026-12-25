@@ -1461,6 +1461,96 @@ Start it from a text console with @command{hevel-launch}.")
       (license isc))))
 
 
+(define tohu
+  (let ((commit "4e18c2f8f28fc548f8f8c9f91f253bd94c6ea47f"))
+    (package
+      (name "tohu")
+      (version (git-version "0.0" "0" commit))
+      (source (origin
+                (method git-fetch)
+                (uri (git-reference
+                      (url "https://git.sr.ht/~shrub900/tohu")
+                      (commit commit)))
+                (file-name (git-file-name name version))
+                (sha256
+                 (base32
+                  "0rvb2m9wg59sx63wlqgnzrapngdxfy30a6nh1d7pxz4lqblbfiw6"))))
+      (build-system gnu-build-system)
+      (arguments
+       (list #:tests? #f
+             #:phases
+             #~(modify-phases %standard-phases
+                 (delete 'configure)
+                 ;; build.ninja defaults to pkg-config --static, which fails
+                 ;; against the shared neuswc/neuwld.  Drop --static, and
+                 ;; point the terminal at foot.
+                 (add-after 'unpack 'patch-for-guix
+                   (lambda _
+                     (substitute* "build.ninja"
+                       (("pkg-config --static --libs")
+                        "pkg-config --libs"))
+                     (substitute* "source/config.h"
+                       (("\"st-wl\"") "\"foot\""))))
+                 (replace 'build
+                   (lambda _
+                     (setenv "CC" "gcc")
+                     (invoke "ninja")))
+                 (replace 'install
+                   (lambda _
+                     (setenv "PREFIX" #$output)
+                     (invoke "ninja" "install")))
+                 (add-after 'install 'install-launch-script
+                   (lambda _
+                     (let ((script (string-append #$output "/bin/tohu-launch")))
+                       (call-with-output-file script
+                         (lambda (port)
+                           (display "#!/bin/sh
+# tohu is started by the setuid swc-launch.  Create the runtime dir
+# as the user first, same reason as neuwm-launch.
+export WLD_DRM_DUMB=\"${WLD_DRM_DUMB:-1}\"
+export XDG_SESSION_DESKTOP=\"${XDG_SESSION_DESKTOP:-tohu}\"
+if [ -z \"$XDG_RUNTIME_DIR\" ]; then
+  export XDG_RUNTIME_DIR=\"/tmp/XDG_RUNTIME_DIR_$(id -u)\"
+  if [ -d \"$XDG_RUNTIME_DIR\" ] && [ ! -w \"$XDG_RUNTIME_DIR\" ]; then
+    echo \"tohu-launch: $XDG_RUNTIME_DIR exists but is not writable.\" >&2
+    echo \"Remove it (sudo rm -rf $XDG_RUNTIME_DIR) and try again.\" >&2
+    exit 1
+  fi
+  mkdir -p -m 0700 \"$XDG_RUNTIME_DIR\"
+fi
+exec swc-launch tohu \"$@\"
+" port)))
+                       (chmod script #o755)
+                       (patch-shebang script)))))))
+      (inputs
+       (list eudev
+             freetype
+             libdrm
+             libinput
+             libxcb
+             libxkbcommon
+             neuswc
+             neuwld
+             pixman
+             wayland
+             wayland-protocols
+             xcb-util-wm
+             xorg-server-xwayland))
+      (native-inputs
+       (list (@ (gnu packages ninja) ninja)
+             pkg-config))
+      (home-page "https://git.sr.ht/~shrub900/tohu")
+      (synopsis "Floating Wayland compositor, reference for neuswc")
+      (description
+       "tohu is a small floating Wayland compositor on neuswc, forked from
+wsxwm.  It is the reference implementation for neuswc features, with
+server-side decorations.  Mod+Enter spawns @command{foot}; Mod+d runs
+@command{neumenu_run} (not packaged here).  Decor and binds are in
+@file{source/config.h}.  Start it from a text console with
+@command{tohu-launch}.")
+      (license isc))))
+
+
 (operating-system
   (kernel linux)
   (initrd microcode-initrd)
@@ -1523,6 +1613,7 @@ Start it from a text console with @command{hevel-launch}.")
                           neuswc
                           neuwm
                           hevel
+                          tohu
                           (specification->package "foot")
                           (specification->package "tmux")
                           (specification->package "vim")
