@@ -1153,7 +1153,7 @@ fi
                 (file-name (git-file-name name version))
                 (sha256
                  (base32
-                  "12gy6b1fcq2x9jrcm9zbhb33cbjc9awxbbraj99v6ys4lrx77wx3"))))
+                  "1krs9nv50vnrxhkzdb7c72l5n49vnn7y2zmzm359v9ayff0ivy6q"))))
       (build-system meson-build-system)
       (arguments
        (list #:tests? #f))
@@ -1177,7 +1177,7 @@ Clients send one command per line and can subscribe to compositor events.")
                 (file-name (git-file-name name version))
                 (sha256
                  (base32
-                  "00c3qp51xx85m3zh462fss5qk4vx48lmgsmrh7c8lsmrsjcvy85h"))))
+                  "043am6hiaw3i4kl4jq3mminq1kkb8367r5smrizplb96151rzijd"))))
       (build-system meson-build-system)
       (arguments
        (list #:tests? #f
@@ -1188,11 +1188,14 @@ Clients send one command per line and can subscribe to compositor events.")
                      "-Ddrm=enabled"
                      "-Dwayland=enabled")))
       (inputs
-       (list fontconfig
-             freetype
+       (list freetype
              libdrm
-             pixman
              wayland))
+      ;; wld.pc Requires these, and wld.h includes their headers.  They must
+      ;; be propagated or dependents fail at `dependency('wld')`.
+      (propagated-inputs
+       (list fontconfig
+             pixman))
       (native-inputs
        (list pkg-config))
       (home-page "https://git.sr.ht/~pfr/neuwld")
@@ -1217,7 +1220,7 @@ file is named @code{wld}.")
                 (file-name (git-file-name name version))
                 (sha256
                  (base32
-                  "067rb168q4r1p4vrlri8sakppvwdr40kzrkcrwikfg1fdwxz0blw"))))
+                  "0q7h1jp2ykgzv8kinxbdgabxbvk5ipv2rsya18lnrrmjg096h69s"))))
       (build-system meson-build-system)
       (arguments
        (list #:tests? #f
@@ -1282,7 +1285,7 @@ depends on.  It installs @command{swc-launch}, @command{swcsnap}, and the
                 (file-name (git-file-name name version))
                 (sha256
                  (base32
-                  "10gv698adrpyvvmnskbmmwnyjkff6v6n52rxvb7brhvhy49mh2gx"))))
+                  "0l58h3zxa4aiglivvvakrwpfi8gpq9m0f5rkl7adfqzr7jdvknmh"))))
       (build-system meson-build-system)
       (arguments
        (list #:tests? #f
