@@ -1386,7 +1386,7 @@ inspired by hevel.  It tiles and floats, zooms and pans a canvas, and reads
                 (file-name (git-file-name name version))
                 (sha256
                  (base32
-                  "1bb1kg531ackh795n0rb7r5x063q5bg14mgsdmc8dbym54gbn23l"))))
+                  "0nizlwd3jrmlix3nnzy376rvqan8rbbzd3n6ww39d33y8nwixpk9"))))
       (build-system gnu-build-system)
       (arguments
        (list #:tests? #f
