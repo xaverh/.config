@@ -1398,6 +1398,19 @@ inspired by hevel.  It tiles and floats, zooms and pans a canvas, and reads
                      "CC=gcc")
              #:phases
              #~(modify-phases %standard-phases
+                 ;; Default terminal is st-wl.  Point the select-spawn
+                 ;; at foot: execlp(term, term, term_flag, app_id) becomes
+                 ;; "foot -a foot", and hevel matches that app-id.
+                 (add-after 'unpack 'use-foot
+                   (lambda _
+                     (substitute* "config.def.h"
+                       (("st-wl-256color") "foot")
+                       (("static const char \*const term = \"st-wl\";")
+                        "static const char *const term = \"foot\";")
+                       (("static const char \*const term_flag = \"-w\";")
+                        "static const char *const term_flag = \"-a\";")
+                       (("terminal_app_ids\[\] = \{\"st-wl\", \"havoc\", \"alacritty\",")
+                        "terminal_app_ids[] = {\"foot\", \"st-wl\", \"havoc\", \"alacritty\","))))
                  (add-after 'install 'install-launch-script
                    (lambda _
                      (let ((script (string-append #$output "/bin/hevel-launch")))
@@ -1443,7 +1456,7 @@ exec swc-launch hevel \"$@\"
        "hevel is a floating Wayland compositor on neuswc.  The desktop is an
 infinite plane that scrolls on both axes, and commands are mouse chords
 rather than key bindings.  Configuration is compile-time via @file{config.h}
-(copied from @file{config.def.h}); the default terminal is @command{st-wl}.
+(copied from @file{config.def.h}); the default terminal is @command{foot}.
 Start it from a text console with @command{hevel-launch}.")
       (license isc))))
 
@@ -1510,6 +1523,7 @@ Start it from a text console with @command{hevel-launch}.")
                           neuswc
                           neuwm
                           hevel
+                          (specification->package "foot")
                           (specification->package "tmux")
                           (specification->package "vim")
                           (specification->package "xclock")
