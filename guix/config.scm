@@ -1187,15 +1187,14 @@ Clients send one command per line and can subscribe to compositor events.")
              #~(list "-Ddefault_library=shared"
                      "-Ddrm=enabled"
                      "-Dwayland=enabled")))
-      (inputs
-       (list freetype
-             libdrm
-             wayland))
-      ;; wld.pc Requires these, and wld.h includes their headers.  They must
-      ;; be propagated or dependents fail at `dependency('wld')`.
+      ;; pkg-config loads Requires.private even when linking the shared
+      ;; library, so every name in wld.pc has to be visible to dependents.
       (propagated-inputs
        (list fontconfig
-             pixman))
+             freetype
+             libdrm
+             pixman
+             wayland))
       (native-inputs
        (list pkg-config))
       (home-page "https://git.sr.ht/~pfr/neuwld")
@@ -1247,7 +1246,9 @@ file is named @code{wld}.")
                          "execl(\""
                          (search-input-file inputs "bin/Xwayland")
                          "\", \"Xwayland\""))))))))
-      (inputs
+      ;; Same rule as neuwld: swc.pc's Requires.private (wayland-protocols,
+      ;; xwayland, wld, ...) must be on PKG_CONFIG_PATH for dependency('swc').
+      (propagated-inputs
        (list eudev
              libdrm
              libinput
