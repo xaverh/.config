@@ -1405,11 +1405,11 @@ inspired by hevel.  It tiles and floats, zooms and pans a canvas, and reads
                    (lambda _
                      (substitute* "config.def.h"
                        (("st-wl-256color") "foot")
-                       (("static const char \*const term = \"st-wl\";")
+                       (("static const char \\*const term = \"st-wl\";")
                         "static const char *const term = \"foot\";")
-                       (("static const char \*const term_flag = \"-w\";")
+                       (("static const char \\*const term_flag = \"-w\";")
                         "static const char *const term_flag = \"-a\";")
-                       (("terminal_app_ids\[\] = \{\"st-wl\", \"havoc\", \"alacritty\",")
+                       (("terminal_app_ids\\[\\] = \\{\"st-wl\", \"havoc\", \"alacritty\",")
                         "terminal_app_ids[] = {\"foot\", \"st-wl\", \"havoc\", \"alacritty\","))))
                  (add-after 'install 'install-launch-script
                    (lambda _
