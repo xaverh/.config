@@ -731,6 +731,223 @@ RDD and utility sandboxes allow the install directory, but not /gnu/store,
 so an rpath pointing at the store is not enough.")
       (license mpl2.0))))
 
+;; NEO Emacs 0.0.23, official x86_64 Linux release.
+;; A from-source build needs Rust 1.100.1 plus the Elisp bootstrap, so this
+;; follows firefox-bin: unpack the upstream tarball and point its interpreter
+;; and RUNPATH at Guix libraries.  The tree is relocatable (bin/ next to
+;; share/neomacs and libexec/neomacs), which is what the binary's runtime-root
+;; walk looks for.  GUI libraries are dlopen'd, not DT_NEEDED, so they go on
+;; the same RUNPATH.  The wrapper only supplies search paths Guix does not
+;; bake into those libraries (GStreamer plugins, Vulkan ICDs, EGL vendors).
+(define neomacs
+  (let* ((glibc            (@@ (gnu packages base) glibc))
+         (gcc              (@@ (gnu packages gcc) gcc))
+         (ncurses-tinfo    (@@ (gnu packages ncurses) ncurses/tinfo))
+         (gstreamer        (@@ (gnu packages gstreamer) gstreamer))
+         (gst-plugins-base (@@ (gnu packages gstreamer) gst-plugins-base))
+         (gst-plugins-good (@@ (gnu packages gstreamer) gst-plugins-good))
+         (gst-libav        (@@ (gnu packages gstreamer) gst-libav))
+         (glib             (@@ (gnu packages glib) glib))
+         (dbus             (@@ (gnu packages glib) dbus))
+         (zlib             (@@ (gnu packages compression) zlib))
+         (gzip             (@@ (gnu packages compression) gzip))
+         (fontconfig       (@@ (gnu packages fontutils) fontconfig))
+         (libx11           (@@ (gnu packages xorg) libx11))
+         (libxfixes        (@@ (gnu packages xorg) libxfixes))
+         (libxi            (@@ (gnu packages xorg) libxi))
+         (libxrender       (@@ (gnu packages xorg) libxrender))
+         (libxcb           (@@ (gnu packages xorg) libxcb))
+         (libxkbcommon     (@@ (gnu packages xdisorg) libxkbcommon))
+         (wayland          (@@ (gnu packages freedesktop) wayland))
+         (mesa             (@@ (gnu packages gl) mesa))
+         (libglvnd         (@@ (gnu packages gl) libglvnd))
+         (vulkan-loader    (@@ (gnu packages vulkan) vulkan-loader))
+         (lcms             (@@ (gnu packages ghostscript) lcms))
+         (wpewebkit        (@@ (gnu packages webkit) wpewebkit))
+         (tar              (@@ (gnu packages base) tar))
+         (coreutils        (@@ (gnu packages base) coreutils))
+         (bash             (@@ (gnu packages bash) bash-minimal))
+         (patchelf         patchelf-0.19))
+    (package
+      (name "neomacs")
+      (version "0.0.23")
+      (source
+       (origin
+         (method url-fetch)
+         (uri (string-append
+               "https://github.com/eval-exec/neomacs/releases/download/v"
+               version
+               "/neomacs-" version "-x86_64-unknown-linux-gnu.tar.gz"))
+         (sha256
+          (base32 "08k9d2ss6r167nbq5z7qx77n3h2pjq6ycyrn0ic9g0iiplhpa295"))))
+      (build-system trivial-build-system)
+      (arguments
+       (list
+        #:modules '((guix build utils)
+                    (srfi srfi-1)
+                    (srfi srfi-13))
+        #:builder
+        #~(begin
+            (use-modules (guix build utils)
+                         (srfi srfi-1)
+                         (srfi srfi-13))
+            (let* ((out         #$output)
+                   (version     #$(package-version this-package))
+                   (source      #$(package-source this-package))
+                   (patchelf-bin (string-append #$patchelf "/bin/patchelf"))
+                   (interpreter (string-append #$glibc "/lib/ld-linux-x86-64.so.2"))
+                   (gcc-lib     #$(gexp-input gcc "lib"))
+                   (lib-dirs
+                    (map (lambda (pkg)
+                           (string-append pkg "/lib"))
+                         (list #$glibc gcc-lib #$ncurses-tinfo
+                               #$gstreamer #$gst-plugins-base
+                               #$glib #$zlib #$fontconfig #$dbus
+                               #$libx11 #$libxfixes #$libxi #$libxrender #$libxcb
+                               #$libxkbcommon #$wayland
+                               #$mesa #$libglvnd #$vulkan-loader
+                               #$lcms #$wpewebkit)))
+                   (rpath (string-join lib-dirs ":"))
+                   (triple-dir (string-append
+                                out "/libexec/neomacs/" version
+                                "/x86_64-unknown-linux-gnu/"))
+                   (executables
+                    (append
+                     (list (string-append out "/bin/neomacs")
+                           (string-append out "/bin/neomacsclient"))
+                     (map (lambda (name)
+                            (string-append triple-dir name))
+                          '("neomacs-temacs" "bootstrap-neomacs")))))
+              (define (require-soname pkg soname)
+                (let ((path (string-append pkg "/lib/" soname)))
+                  (unless (file-exists? path)
+                    (error "neomacs input is missing a shared library" path))))
+              (setenv "PATH" (string-append #$coreutils "/bin:"
+                                            #$tar "/bin:"
+                                            #$gzip "/bin:"
+                                            #$bash "/bin:"
+                                            #$patchelf "/bin"))
+              (mkdir-p out)
+              (invoke (string-append #$tar "/bin/tar") "xf" source
+                      "-C" out "--strip-components=1")
+              (let ((doc (string-append out "/share/doc/neomacs-" version)))
+                (mkdir-p doc)
+                (for-each
+                 (lambda (file)
+                   (let ((src (string-append out "/" file)))
+                     (when (file-exists? src)
+                       (rename-file src (string-append doc "/" file)))))
+                 '("README.md" "COPYING" "VERSION")))
+              (for-each
+               (lambda (entry)
+                 (require-soname (car entry) (cadr entry)))
+               `((,#$glibc "libc.so.6")
+                 (,gcc-lib "libstdc++.so.6")
+                 (,gcc-lib "libgcc_s.so.1")
+                 (,#$ncurses-tinfo "libtinfo.so.6")
+                 (,#$gstreamer "libgstreamer-1.0.so.0")
+                 (,#$gstreamer "libgstbase-1.0.so.0")
+                 (,#$gst-plugins-base "libgstpbutils-1.0.so.0")
+                 (,#$gst-plugins-base "libgstvideo-1.0.so.0")
+                 (,#$gst-plugins-base "libgstapp-1.0.so.0")
+                 (,#$gst-plugins-base "libgstallocators-1.0.so.0")
+                 (,#$glib "libglib-2.0.so.0")
+                 (,#$glib "libgobject-2.0.so.0")
+                 (,#$glib "libgio-2.0.so.0")
+                 (,#$zlib "libz.so.1")
+                 (,#$fontconfig "libfontconfig.so.1")
+                 (,#$dbus "libdbus-1.so.3")
+                 (,#$libx11 "libX11.so.6")
+                 (,#$libx11 "libX11-xcb.so.1")
+                 (,#$libxfixes "libXfixes.so.3")
+                 (,#$libxi "libXi.so.6")
+                 (,#$libxrender "libXrender.so.1")
+                 (,#$libxcb "libxcb.so.1")
+                 (,#$libxkbcommon "libxkbcommon.so.0")
+                 (,#$libxkbcommon "libxkbcommon-x11.so.0")
+                 (,#$wayland "libwayland-client.so.0")
+                 (,#$vulkan-loader "libvulkan.so.1")
+                 (,#$lcms "liblcms2.so.2")
+                 (,#$wpewebkit "libWPEWebKit-2.0.so.1")))
+              ;; Mesa used to ship libEGL itself; newer Guix puts it in libglvnd.
+              (unless (or (file-exists? (string-append #$mesa "/lib/libEGL.so.1"))
+                          (file-exists? (string-append #$libglvnd "/lib/libEGL.so.1")))
+                (error "neomacs input is missing libEGL.so.1"))
+              ;; libwayland-egl moved between wayland and mesa; either is fine.
+              (unless (or (file-exists? (string-append #$wayland "/lib/libwayland-egl.so.1"))
+                          (file-exists? (string-append #$mesa "/lib/libwayland-egl.so.1")))
+                (error "neomacs input is missing libwayland-egl.so.1"))
+              (for-each
+               (lambda (file)
+                 (invoke patchelf-bin
+                         "--no-clobber-old-sections"
+                         "--set-interpreter" interpreter
+                         file)
+                 (invoke patchelf-bin
+                         "--no-clobber-old-sections"
+                         "--set-rpath" rpath
+                         file)
+                 (chmod file #o755))
+               executables)
+              (substitute* (string-append out "/share/applications/neomacs.desktop")
+                (("^Exec=.*")
+                 (string-append "Exec=" out "/bin/neomacs %F")))
+              (let* ((plugin-dirs
+                      (filter directory-exists?
+                              (list (string-append #$gstreamer "/lib/gstreamer-1.0")
+                                    (string-append #$gst-plugins-base "/lib/gstreamer-1.0")
+                                    (string-append #$gst-plugins-good "/lib/gstreamer-1.0")
+                                    (string-append #$gst-libav "/lib/gstreamer-1.0"))))
+                     (icd-dir (string-append #$mesa "/share/vulkan/icd.d"))
+                     (icds (if (directory-exists? icd-dir)
+                               (find-files icd-dir "\\.json$")
+                               '()))
+                     (vendor-dir (string-append #$mesa "/share/glvnd/egl_vendor.d"))
+                     (dri-dir (string-append #$mesa "/lib/dri"))
+                     (wrap-vars
+                      (filter
+                       values
+                       (list
+                        (and (not (null? plugin-dirs))
+                             `("GST_PLUGIN_SYSTEM_PATH_1_0" ":" prefix ,plugin-dirs))
+                        (and (not (null? plugin-dirs))
+                             `("GST_PLUGIN_SYSTEM_PATH" ":" prefix ,plugin-dirs))
+                        (and (not (null? icds))
+                             `("VK_ICD_FILENAMES" ":" = (,(string-join icds ":"))))
+                        (and (not (null? icds))
+                             `("VK_DRIVER_FILES" ":" = (,(string-join icds ":"))))
+                        `("XDG_DATA_DIRS" ":" prefix
+                          (,(string-append #$mesa "/share")
+                           ,(string-append #$vulkan-loader "/share")))
+                        (and (directory-exists? vendor-dir)
+                             `("__EGL_VENDOR_LIBRARY_DIRS" ":" prefix (,vendor-dir)))
+                        (and (directory-exists? dri-dir)
+                             `("LIBGL_DRIVERS_PATH" ":" prefix (,dri-dir)))))))
+                (apply wrap-program
+                       (string-append out "/bin/neomacs")
+                       wrap-vars))))))
+      (inputs
+       (list glibc
+             (list gcc "lib")
+             ncurses-tinfo
+             gstreamer gst-plugins-base gst-plugins-good gst-libav
+             glib dbus zlib fontconfig
+             libx11 libxfixes libxi libxrender libxcb libxkbcommon
+             wayland mesa libglvnd vulkan-loader lcms wpewebkit))
+      (native-inputs
+       (list tar gzip patchelf coreutils bash))
+      (supported-systems '("x86_64-linux"))
+      (home-page "https://github.com/eval-exec/neomacs")
+      (synopsis "GPU-accelerated Emacs, official 0.0.23 binary")
+      (description
+       "NEO Emacs (neomacs) is a Rust reimplementation of Emacs with a GPU
+display engine.  This package installs the official v0.0.23
+x86_64-unknown-linux-gnu release and retargets it at Guix's glibc, GStreamer,
+Mesa, and related libraries with patchelf.  The terminal interface does not
+need a GPU (@command{neomacs -nw}); the GUI dlopens EGL or Vulkan.  Inline
+WPE webviews use Guix's wpewebkit.")
+      (license gpl3+))))
+
 
 ;; redSGI cursor theme extracted from MaXX Interactive Desktop 2.2.0
 (define redsgi-cursors
@@ -1666,6 +1883,7 @@ It installs @command{neumenu}, @command{neumenu_run}, and
                           (specification->package "hsetroot")
                           (specification->package "htop")
                           firefox-bin
+                          neomacs
                           redsgi-cursors
                           (specification->package "nnn")
                           (specification->package "nsxiv")

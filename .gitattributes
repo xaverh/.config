@@ -1,10 +1,11 @@
 *.conf linguist-detectable
 *.json linguist-detectable
 *.jsonc linguist-detectable
+*.kdl linguist-detectable
 *.toml linguist-detectable
 *.yaml linguist-detectable
 config linguist-detectable
-ignore linguist-detectable
+git/ignore linguist-detectable
 gvimrc linguist-language=vim9
 vimrc linguist-language=vim9
 .editorconfig linguist-detectable

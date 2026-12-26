@@ -26,10 +26,6 @@ URxvt.cursorBlink:       true
 ! URxvt.scrollWithBuffer:  true
 ! URxvt.scrollTtyKeypress: true
 
-
-Xcursor.theme: whiteglass
-Xcursor.size: 16
-
 XTerm*utf8: always
 XTerm*metaSendsEscape: true
 
