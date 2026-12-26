@@ -1,6 +1,7 @@
 *.conf linguist-detectable
 *.json linguist-detectable
 *.jsonc linguist-detectable
+*.kdl linguist-detectable
 *.toml linguist-detectable
 *.yaml linguist-detectable
 config linguist-detectable
