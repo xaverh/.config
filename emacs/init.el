@@ -1,7 +1,7 @@
 ;; -*- lexical-binding: t -*-
 
 ;; Packages are provided by Guix (system profile).
-;; On non-Guix systems (e.g. Windows) fall back to package.el + MELPA.
+;; On Windows fall back to package.el + MELPA.
 
 (when (eq system-type 'windows-nt)
   (require 'package)
@@ -21,6 +21,14 @@
 (require 'avy)
 (global-set-key (kbd "C-:") 'avy-goto-char)
 (setq avy-timeout-seconds 0.3)
+
+(ido-mode 1)
+(save-place-mode 1)
+(show-paren-mode 1)
+
+(setq visible-bell t)
+
+(require 'uniquify)
 
 (require 'meow)
 (setq meow-cheatsheet-layout meow-cheatsheet-layout-qwerty)
@@ -105,7 +113,7 @@
  '("Y" . meow-sync-grab)
  '("z" . meow-pop-selection)
  '("." . repeat)
- '("/" . avy-isearch)
+ '("/" . avy-goto-char-timer)
  '("<" . beginning-of-buffer)
  '(">" . end-of-buffer)
  '("<escape>" . ignore))
@@ -113,6 +121,9 @@
 
 (require 'meow-tree-sitter)
 (meow-tree-sitter-register-defaults)
+
+(global-set-key (kbd "C-x C-b") #'ibuffer)
+(global-set-key (kbd "M-/") #'hippie-expand)
 
 ;; Fossil VC backend (emacs-vc-fossil).
 ;; Register it and autoload so VC loads the backend only when needed.
@@ -214,21 +225,31 @@
  ;; If you edit it by hand, you could mess it up, so be careful.
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
+ '(apropos-do-all t)
  '(column-number-mode t)
+ '(completion-ignore-case t)
  '(cua-mode t)
+ '(ediff-window-setup-function 'ediff-setup-windows-plain)
+ '(frame-inhibit-implied-resize t)
  '(global-display-line-numbers-mode nil)
  '(history-delete-duplicates t)
  '(history-length 1024)
+ '(ido-enable-flex-matching t)
  '(indicate-empty-lines t)
  '(menu-bar-mode nil)
+ '(mouse-yank-at-point t)
  '(package-selected-packages '(avy meow meow-tree-sitter))
+ '(read-buffer-completion-ignore-case t)
+ '(read-file-name-completion-ignore-case t)
  '(recentf-auto-cleanup 300)
  '(recentf-max-menu-items 100)
  '(recentf-max-saved-items 128)
  '(recentf-mode t)
+ '(require-final-newline t)
+ '(save-interprogram-paste-before-kill)
  '(savehist-mode t)
  '(scroll-bar-mode nil)
+ '(search-default-mode t)
  '(size-indication-mode t)
- '(tool-bar-mode nil)
- '(visual-bell-mode t))
+ '(tool-bar-mode nil))
 
