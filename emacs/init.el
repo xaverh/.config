@@ -158,7 +158,7 @@
  ;; If you edit it by hand, you could mess it up, so be careful.
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
- '(default ((t (:inherit nil :extend nil :stipple nil :inverse-video nil :box nil :strike-through nil :overline nil :underline nil :slant normal :weight regular :height 140 :width normal :family "Ttyp0 OTB" :foundry "UW  "))))
+ '(default ((t (:inherit nil :extend nil :stipple nil :inverse-video nil :box nil :strike-through nil :overline nil :underline nil :slant normal :weight regular :height 128 :width normal :family "Monaspace Neon Var" :foundry "UKWN"))))
  '(completions-common-part ((t (:weight bold :underline t))))
  '(diff-hl-change ((((type tty) (min-colors 256) (background dark)) (:background "color-214" :foreground "color-214")) (t (:background "#fda50f" :foreground "#fda50f"))))
  '(diff-hl-delete ((((type tty) (min-colors 256) (background dark)) (:background "color-9" :foreground "color-9")) (t (:background "#ff0000" :foreground "#ff0000"))))
@@ -227,11 +227,10 @@
  ;; If there is more than one, they won't work right.
  '(apropos-do-all t)
  '(column-number-mode t)
- '(completion-ignore-case t)
+ '(completion-ignore-case t t)
  '(cua-mode t)
  '(ediff-window-setup-function 'ediff-setup-windows-plain)
  '(frame-inhibit-implied-resize t)
- '(global-display-line-numbers-mode nil)
  '(history-delete-duplicates t)
  '(history-length 1024)
  '(ido-enable-flex-matching t)
@@ -246,7 +245,7 @@
  '(recentf-max-saved-items 128)
  '(recentf-mode t)
  '(require-final-newline t)
- '(save-interprogram-paste-before-kill)
+ '(save-interprogram-paste-before-kill t)
  '(savehist-mode t)
  '(scroll-bar-mode nil)
  '(search-default-mode t)
