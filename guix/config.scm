@@ -18,12 +18,24 @@
              (gnu packages freedesktop)
              (gnu packages fontutils)
              (gnu packages xorg)
+             (gnu packages package-management)
              (gnu system linux-initrd)
              (guix modules)
-             (guix transformations)          ; for options->transformation / --tune
+             (guix transformations)
              (srfi srfi-1)
              (ice-9 binary-ports)
              (guix build utils))
+             (guix build-system zig)
+             (gnu packages zig)
+             (gnu packages gtk)
+             (gnu packages gnome)
+             (gnu packages pkg-config)
+             (gnu packages ncurses)
+             (gnu packages gl)
+             (gnu packages image)
+             (gnu packages xml)
+             (gnu packages gettext)
+             (gnu packages wayland)
 
 (use-service-modules dbus desktop networking sound)
 
@@ -398,6 +410,27 @@ MICROCODE-PACKAGES."
       (home-page "https://github.com/NixOS/patchelf")
       (license gpl3+)
       (supported-systems '("x86_64-linux")))))
+
+
+;; --- Zig 0.17.1 binary polyfill (for Ghostty tip) ---
+(define zig-0.17
+  (package
+    (name "zig")
+    (version "0.17.1")
+    (source (origin
+              (method url-fetch)
+              (uri "https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz")
+              (sha256
+               (base32 "gwaympr4xt6q7tqo7ruczz7j5e62sztivf3xshjvnitnfj7jwf5a"))))
+    (build-system copy-build-system)
+    (arguments
+     (list #:install-plan
+           #~(list '("zig" "bin/zig")
+                   '("lib" "lib"))))
+    (home-page "https://ziglang.org")
+    (synopsis "General-purpose programming language and toolchain (0.17.1 binary)")
+    (description "Zig 0.17.1 official Linux x86_64 binary release, packaged for use as a build tool.")
+    (license license:expat)))
 
 (define firefox-bin
   (let* ((glibc         (@@ (gnu packages base) glibc))
@@ -1024,6 +1057,85 @@ Xcursor.theme: redSGI
 </fontconfig>
 "))
 
+
+;; --- Ghostty terminal (tip / nightly, Wayland-only) ---
+;; Requires Zig 0.17.0 (not yet in Guix).
+;; Note: Zig dependencies still require offline cache handling for a fully
+;; sandboxed build. See comments in the package.
+(define ghostty
+  (package
+    (name "ghostty")
+    (version "1.4.1-dev")          ; matches tip's build.zig.zon
+    (source (origin
+              (method url-fetch)
+              (uri "https://github.com/ghostty-org/ghostty/archive/refs/tags/tip.tar.gz")
+              (sha256
+               (base32 "ulucst7geknziwd2o4mwb6c64mewhkijcnid6kxdnghvjkgnmdyq"))
+              (file-name (string-append name "-" version ".tar.gz"))))
+    (build-system zig-build-system)
+    (arguments
+     (list #:zig zig-0.17
+           #:tests? #f
+           #:install-source? #f
+           #:zig-release-type "fast"
+           #:zig-build-flags
+           #~(list "-Dcpu=baseline"
+                   "-Doptimize=ReleaseFast"
+                   "--prefix" "."
+                   ;; Wayland-only
+                   "-Dgtk-x11=false"
+                   "-Dgtk-wayland=true"
+                   "--search-prefix" #$(this-package-input "gtk")
+                   "--search-prefix" #$(this-package-input "libadwaita")
+                   "--search-prefix" #$(this-package-input "fontconfig")
+                   "--search-prefix" #$(this-package-input "freetype")
+                   "--search-prefix" #$(this-package-input "harfbuzz")
+                   "--search-prefix" #$(this-package-input "libpng")
+                   "--search-prefix" #$(this-package-input "zlib")
+                   "--search-prefix" #$(this-package-input "bzip2")
+                   "--search-prefix" #$(this-package-input "wayland")
+                   "--search-prefix" #$(this-package-input "wayland-protocols"))
+           #:phases
+           #~(modify-phases %standard-phases
+               (add-after 'unpack 'prepare-zig-cache
+                 (lambda _
+                   (mkdir-p "/tmp/zig-cache/p")
+                   ;; TODO: populate Zig --system cache for offline builds
+                   )))))
+    (native-inputs
+     (list pkg-config
+           ncurses
+           pandoc
+           gettext-minimal
+           (list glib "bin")))
+    (inputs
+     (list gtk
+           libadwaita
+           fontconfig
+           freetype
+           harfbuzz
+           libpng
+           zlib
+           bzip2
+           wayland
+           wayland-protocols
+           libglvnd
+           libxml2))
+    ;; X11 libraries removed for Wayland-only build
+    (native-search-paths
+     (list (search-path-specification
+            (variable "TERMINFO_DIRS")
+            (files '("share/terminfo")))))
+    (home-page "https://ghostty.org")
+    (synopsis "Fast, native, feature-rich terminal emulator (tip, Wayland-only)")
+    (description
+     "Ghostty is a terminal emulator that differentiates itself by being
+fast, feature-rich, and native. This package tracks the tip (nightly) branch
+and is built for Wayland only.")
+    (license license:expat)))
+
+
+
 ;; --- Emacs packages ---
 ;; Use latest commits from https://github.com/akirakyle/guix-emacs-latest
 ;; for packages where Guix lags behind (avy, meow).
@@ -1138,6 +1250,7 @@ Xcursor.theme: redSGI
                           (specification->package "rawtherapee")
                           (specification->package "niri")
                           (specification->package "foot")
+                          ghostty
                           (specification->package "tmux")
                           (specification->package "vim")
                           (specification->package "zsh")
