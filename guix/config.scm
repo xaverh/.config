@@ -3,9 +3,6 @@
              (guix build-system gnu)
              (guix build-system copy)
              (guix build-system linux-module)
-             (guix build-system font)
-             (guix build-system emacs)
-             (guix build-system meson)
              (guix download)
              (guix git-download)
              (guix licenses)
@@ -20,20 +17,15 @@
              (gnu packages emacs-xyz)
              (gnu packages freedesktop)
              (gnu packages fontutils)
-             (gnu packages lua)
-             (gnu packages pkg-config)
-             (gnu packages xdisorg)
              (gnu packages xorg)
              (gnu system linux-initrd)
-             (gnu system privilege)
              (guix modules)
              (guix transformations)          ; for options->transformation / --tune
              (srfi srfi-1)
-             (ice-9 match)
              (ice-9 binary-ports)
              (guix build utils))
 
-(use-service-modules cups dbus desktop networking ssh sound xorg)
+(use-service-modules dbus desktop networking sound)
 
 ;; Set this to the hostname of the machine you are configuring.
 ;; "azealia" = 2013 Mac Pro (broadcom-sta, XFS root, swap)

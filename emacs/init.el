@@ -249,6 +249,5 @@
  '(savehist-mode t)
  '(scroll-bar-mode nil)
  '(search-default-mode t)
- '(size-indication-mode t)
- '(tool-bar-mode nil))
+ '(size-indication-mode t))
 

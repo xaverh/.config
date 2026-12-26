@@ -10,6 +10,7 @@
  load-prefer-newer t
  menu-bar-mode nil
  scroll-bar-mode nil
- size-indication-mode t
- tool-bar-mode nil)
+ size-indication-mode t)
+
+(push '(tool-bar-lines . 0) default-frame-alist)
 
