@@ -26,7 +26,7 @@
 (save-place-mode 1)
 (show-paren-mode 1)
 
-(setq visible-bell t)
+(setq visible-bell nil)
 
 (require 'uniquify)
 
@@ -78,6 +78,7 @@
  '("e" . meow-next-word)
  '("E" . meow-next-symbol)
  '("f" . meow-find)
+ '("F" . meow-swap-grab)
  '("g" . meow-cancel-selection)
  '("G" . meow-grab)
  '("h" . meow-left)
@@ -98,7 +99,7 @@
  '("q" . meow-quit)
  '("Q" . meow-goto-line)
  '("r" . meow-replace)
- '("R" . meow-swap-grab)
+ '("R" . overwrite-mode)
  '("s" . meow-inner-of-thing)
  '("t" . meow-till)
  '("u" . meow-undo)
@@ -152,6 +153,53 @@
                 graphql-mode
                 mdx-mode))
   (add-hook (intern (format "%s-hook" mode)) #'my/prettier-js-maybe-enable))
+
+(defun my/linux-console-p (&optional frame)
+  "Return non-nil if FRAME is running on a raw Linux virtual console."
+  (and (not (display-graphic-p frame))
+       (string-prefix-p "linux" (or (getenv "TERM" frame) ""))))
+
+(defun my/update-overwrite-cursor (&rest _)
+  "Set a blinking cursor (underline in `overwrite-mode', block otherwise)."
+  (let ((frame (selected-frame)))
+    ;; 1. GUI and modern Xterm-compatible TTYs (Emacs 28+):
+    ;; `blink-cursor-mode' makes Emacs emit blinking DECSCUSR codes (\e[3 q / \e[1 q)
+    (setq cursor-type (if overwrite-mode 'hbar 'box))
+
+    ;; 2. Raw Linux virtual console (Ctrl+Alt+F1..F6):
+    ;; Note: Linux VT hardware/VGA cursors blink by default unless disabled via escape codes.
+    (when (my/linux-console-p frame)
+      (send-string-to-terminal
+       (if overwrite-mode "\e[?2c" "\e[?8c")
+       frame))
+
+    (when (and (not (display-graphic-p frame))
+               (not (my/linux-console-p frame)))
+      (send-string-to-terminal
+       (if overwrite-mode "\e[3 q" "\e[1 q") ;; \e[3 q = blinking underline, \e[1 q = blinking block
+       frame))
+    ))
+
+(defun my/reset-tty-cursor ()
+  "Restore the terminal cursor when leaving Emacs or suspending."
+  (let ((frame (selected-frame)))
+    (cond
+     ((my/linux-console-p frame)
+      (send-string-to-terminal "\e[?0c" frame)) ;; Reset to Linux console default
+     ((not (display-graphic-p frame))
+      (send-string-to-terminal "\e[0 q" frame))))) ;; Reset to terminal emulator default
+
+;; Update when toggling overwrite-mode
+(add-hook 'overwrite-mode-hook #'my/update-overwrite-cursor)
+
+;; Update when switching buffers or windows
+(add-hook 'window-buffer-change-functions #'my/update-overwrite-cursor)
+(add-hook 'window-selection-change-functions #'my/update-overwrite-cursor)
+
+;; Clean up cursor state when exiting or suspending TTY Emacs
+(add-hook 'kill-emacs-hook #'my/reset-tty-cursor)
+(add-hook 'suspend-hook #'my/reset-tty-cursor)
+(add-hook 'suspend-resume-hook #'my/update-overwrite-cursor)
 
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
