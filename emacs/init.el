@@ -1,26 +1,46 @@
 ;; -*- lexical-binding: t -*-
 
-;; Packages are provided by Guix (system profile).
-;; On Windows fall back to package.el + MELPA.
-
-(when (eq system-type 'windows-nt)
-  (require 'package)
-  (setq package-archives
-        '(("gnu" . "https://elpa.gnu.org/packages/")
-          ("melpa" . "https://melpa.org/packages/")))
-  (package-initialize)
-  (unless package-archive-contents
-    (package-refresh-contents))
-  (dolist (pkg '(avy meow meow-tree-sitter prettier-js))
-    (unless (package-installed-p pkg)
-      (package-install pkg))))
+(defvar elpaca-installer-version 0.12)
+(defvar elpaca-directory (expand-file-name "elpaca/" user-emacs-directory))
+(defvar elpaca-builds-directory (expand-file-name "builds/" elpaca-directory))
+(defvar elpaca-sources-directory (expand-file-name "sources/" elpaca-directory))
+(defvar elpaca-order '(elpaca :repo "https://github.com/progfolio/elpaca.git"
+                              :ref nil :depth 1 :inherit ignore
+                              :files (:defaults "elpaca-test.el" (:exclude "extensions"))
+                              :build (:not elpaca-activate)))
+(let* ((repo  (expand-file-name "elpaca/" elpaca-sources-directory))
+       (build (expand-file-name "elpaca/" elpaca-builds-directory))
+       (order (cdr elpaca-order))
+       (default-directory repo))
+  (add-to-list 'load-path (if (file-exists-p build) build repo))
+  (unless (file-exists-p repo)
+    (make-directory repo t)
+    (when (<= emacs-major-version 28) (require 'subr-x))
+    (condition-case-unless-debug err
+        (if-let* ((buffer (pop-to-buffer-same-window "*elpaca-bootstrap*"))
+                  ((zerop (apply #'call-process `("git" nil ,buffer t "clone"
+                                                  ,@(when-let* ((depth (plist-get order :depth)))
+                                                      (list (format "--depth=%d" depth) "--no-single-branch"))
+                                                  ,(plist-get order :repo) ,repo))))
+                  ((zerop (call-process "git" nil buffer t "checkout"
+                                        (or (plist-get order :ref) "--"))))
+                  (emacs (concat invocation-directory invocation-name))
+                  ((zerop (call-process emacs nil buffer nil "-Q" "-L" "." "--batch"
+                                        "--eval" "(byte-recompile-directory \".\" 0 'force)")))
+                  ((require 'elpaca))
+                  ((elpaca-generate-autoloads "elpaca" repo)))
+            (progn (message "%s" (buffer-string)) (kill-buffer buffer))
+          (error "%s" (with-current-buffer buffer (buffer-string))))
+      ((error) (warn "%s" err) (delete-directory repo 'recursive))))
+  (unless (require 'elpaca-autoloads nil t)
+    (require 'elpaca)
+    (elpaca-generate-autoloads "elpaca" repo)
+    (let ((load-source-file-function nil)) (load "./elpaca-autoloads"))))
+(add-hook 'after-init-hook #'elpaca-process-queues)
+(elpaca `(,@elpaca-order))
 
 (require 'which-key)
 (which-key-mode)
-
-(require 'avy)
-(global-set-key (kbd "C-:") 'avy-goto-char)
-(setq avy-timeout-seconds 0.3)
 
 (ido-mode 1)
 (save-place-mode 1)
@@ -30,129 +50,152 @@
 
 (require 'uniquify)
 
-(require 'meow)
-(setq meow-cheatsheet-layout meow-cheatsheet-layout-qwerty)
-
-(meow-motion-overwrite-define-key
- '("j" . meow-next)
- '("k" . meow-prev)
- '("<escape>" . ignore))
-
-(meow-leader-define-key
- '("1" . meow-digit-argument)
- '("2" . meow-digit-argument)
- '("3" . meow-digit-argument)
- '("4" . meow-digit-argument)
- '("5" . meow-digit-argument)
- '("6" . meow-digit-argument)
- '("7" . meow-digit-argument)
- '("8" . meow-digit-argument)
- '("9" . meow-digit-argument)
- '("0" . meow-digit-argument)
- '("/" . meow-keypad-describe-key)
- '("?" . meow-cheatsheet))
-
-(meow-normal-define-key
- '("0" . meow-expand-0)
- '("9" . meow-expand-9)
- '("8" . meow-expand-8)
- '("7" . meow-expand-7)
- '("6" . meow-expand-6)
- '("5" . meow-expand-5)
- '("4" . meow-expand-4)
- '("3" . meow-expand-3)
- '("2" . meow-expand-2)
- '("1" . meow-expand-1)
- '("-" . negative-argument)
- '(";" . meow-reverse)
- '("'" . meow-bounds-of-thing)
- '("[" . meow-beginning-of-thing)
- '("]" . meow-end-of-thing)
- '("a" . meow-append)
- '("A" . meow-block)
- '("b" . meow-back-word)
- '("B" . meow-back-symbol)
- '("c" . meow-change)
- '("d" . meow-kill)
- '("D" . meow-backward-delete)
- '("e" . meow-next-word)
- '("E" . meow-next-symbol)
- '("f" . meow-find)
- '("F" . meow-swap-grab)
- '("g" . meow-cancel-selection)
- '("G" . meow-grab)
- '("h" . meow-left)
- '("H" . meow-left-expand)
- '("i" . meow-insert)
- '("I" . meow-to-block)
- '("j" . meow-next)
- '("J" . meow-next-expand)
- '("k" . meow-prev)
- '("K" . meow-prev-expand)
- '("l" . meow-right)
- '("L" . meow-right-expand)
- '("m" . meow-join)
- '("n" . meow-search)
- '("o" . meow-open-below)
- '("O" . meow-open-above)
- '("p" . meow-yank)
- '("q" . meow-quit)
- '("Q" . meow-goto-line)
- '("r" . meow-replace)
- '("R" . overwrite-mode)
- '("s" . meow-inner-of-thing)
- '("t" . meow-till)
- '("u" . meow-undo)
- '("U" . meow-undo-in-selection)
- '("v" . meow-visit)
- '("V" . meow-line)
- '("w" . meow-mark-word)
- '("W" . meow-mark-symbol)
- '("x" . meow-delete)
- '("X" . avy-goto-line)
- '("y" . meow-save)
- '("Y" . meow-sync-grab)
- '("z" . meow-pop-selection)
- '("." . repeat)
- '("/" . avy-goto-char-timer)
- '("<" . beginning-of-buffer)
- '(">" . end-of-buffer)
- '("<escape>" . ignore))
-(meow-global-mode 1)
-
-(require 'meow-tree-sitter)
-(meow-tree-sitter-register-defaults)
-
 (global-set-key (kbd "C-x C-b") #'ibuffer)
 (global-set-key (kbd "M-/") #'hippie-expand)
 
-;; Fossil VC backend (emacs-vc-fossil).
-;; Register it and autoload so VC loads the backend only when needed.
-(add-to-list 'vc-handled-backends 'Fossil t)
-(autoload 'vc-fossil-registered "vc-fossil")
+(elpaca elpaca-use-package
+  (elpaca-use-package-mode))
 
-;; Prettier (formats on save). Only enable for languages it supports
-;; and only when a prettier binary can be found (local node_modules
-;; or on PATH). See https://prettier.io/docs/en/index.html.
-(require 'prettier-js)
-(setq prettier-js-use-modules-bin t)
+(use-package avy
+  :ensure t
+  :config
+  (global-set-key (kbd "C-:") 'avy-goto-char)
+  (setq avy-timeout-seconds 0.4))
 
-(defun my/prettier-js-maybe-enable ()
-  "Enable `prettier-js-mode' only if a prettier executable is available."
-  (when (or (prettier-js--find-node-modules-bin)
-            (executable-find prettier-js-command))
-    (prettier-js-mode 1)))
+(use-package meow
+  :ensure t
+  :demand t
+  :config
 
-(dolist (mode '(js-mode js2-mode rjsx-mode
-                typescript-mode typescript-ts-mode tsx-ts-mode
-                json-mode json-ts-mode
-                css-mode scss-mode less-css-mode
-                html-mode mhtml-mode web-mode vue-mode
-                markdown-mode gfm-mode
-                yaml-mode
-                graphql-mode
-                mdx-mode))
-  (add-hook (intern (format "%s-hook" mode)) #'my/prettier-js-maybe-enable))
+  (setq meow-cheatsheet-layout meow-cheatsheet-layout-qwerty)
+
+  (meow-motion-overwrite-define-key
+   '("j" . meow-next)
+   '("k" . meow-prev)
+   '("<escape>" . ignore))
+
+  (meow-leader-define-key
+   '("1" . meow-digit-argument)
+   '("2" . meow-digit-argument)
+   '("3" . meow-digit-argument)
+   '("4" . meow-digit-argument)
+   '("5" . meow-digit-argument)
+   '("6" . meow-digit-argument)
+   '("7" . meow-digit-argument)
+   '("8" . meow-digit-argument)
+   '("9" . meow-digit-argument)
+   '("0" . meow-digit-argument)
+   '("/" . meow-keypad-describe-key)
+   '("?" . meow-cheatsheet))
+
+  (meow-normal-define-key
+   '("0" . meow-expand-0)
+   '("9" . meow-expand-9)
+   '("8" . meow-expand-8)
+   '("7" . meow-expand-7)
+   '("6" . meow-expand-6)
+   '("5" . meow-expand-5)
+   '("4" . meow-expand-4)
+   '("3" . meow-expand-3)
+   '("2" . meow-expand-2)
+   '("1" . meow-expand-1)
+   '("-" . negative-argument)
+   '(";" . meow-reverse)
+   '("'" . meow-bounds-of-thing)
+   '("[" . meow-beginning-of-thing)
+   '("]" . meow-end-of-thing)
+   '("a" . meow-append)
+   '("A" . meow-block)
+   '("b" . meow-back-word)
+   '("B" . meow-back-symbol)
+   '("c" . meow-change)
+   '("d" . meow-kill)
+   '("D" . meow-backward-delete)
+   '("e" . meow-next-word)
+   '("E" . meow-next-symbol)
+   '("f" . meow-find)
+   '("F" . meow-swap-grab)
+   '("g" . meow-cancel-selection)
+   '("G" . meow-grab)
+   '("h" . meow-left)
+   '("H" . meow-left-expand)
+   '("i" . meow-insert)
+   '("I" . meow-to-block)
+   '("j" . meow-next)
+   '("J" . meow-next-expand)
+   '("k" . meow-prev)
+   '("K" . meow-prev-expand)
+   '("l" . meow-right)
+   '("L" . meow-right-expand)
+   '("m" . meow-join)
+   '("n" . meow-search)
+   '("o" . meow-open-below)
+   '("O" . meow-open-above)
+   '("p" . meow-yank)
+   '("q" . meow-quit)
+   '("Q" . meow-goto-line)
+   '("r" . meow-replace)
+   '("R" . overwrite-mode)
+   '("s" . meow-inner-of-thing)
+   '("t" . meow-till)
+   '("u" . meow-undo)
+   '("U" . meow-undo-in-selection)
+   '("v" . meow-visit)
+   '("V" . meow-line)
+   '("w" . meow-mark-word)
+   '("W" . meow-mark-symbol)
+   '("x" . meow-delete)
+   '("X" . avy-goto-line)
+   '("y" . meow-save)
+   '("Y" . meow-sync-grab)
+   '("z" . meow-pop-selection)
+   '("." . repeat)
+   '("/" . avy-goto-char-timer)
+   '("<" . beginning-of-buffer)
+   '(">" . end-of-buffer)
+   '("<escape>" . ignore))
+  (meow-global-mode 1))
+
+(use-package meow-tree-sitter
+  :ensure t
+  :after meow
+  :config
+  (meow-tree-sitter-register-defaults))
+
+(use-package prettier-js
+  :ensure (:host github
+		 :repo "prettier/prettier-emacs"
+		 :branch "main"
+		 :config
+
+		 ;; Prettier (formats on save). Only enable for languages it supports
+		 ;; and only when a prettier binary can be found (local node_modules
+		 ;; or on PATH). See https://prettier.io/docs/en/index.html.
+		 (require 'prettier-js)
+		 (setq prettier-js-use-modules-bin t)
+
+		 (defun my/prettier-js-maybe-enable ()
+		   "Enable `prettier-js-mode' only if a prettier executable is available."
+		   (when (or (prettier-js--find-node-modules-bin)
+			     (executable-find prettier-js-command))
+		     (prettier-js-mode 1)))
+
+		 (dolist (mode '(js-mode js2-mode rjsx-mode
+					 typescript-mode typescript-ts-mode tsx-ts-mode
+					 json-mode json-ts-mode
+					 css-mode scss-mode less-css-mode
+					 html-mode mhtml-mode web-mode vue-mode
+					 markdown-mode gfm-mode
+					 yaml-mode
+					 graphql-mode
+					 mdx-mode))
+		   (add-hook (intern (format "%s-hook" mode)) #'my/prettier-js-maybe-enable))))
+
+(use-package vc-fossil
+  :ensure t
+  :defer t
+  :init
+  (add-to-list 'vc-handled-backends 'Fossil t))
 
 (defun my/linux-console-p (&optional frame)
   "Return non-nil if FRAME is running on a raw Linux virtual console."
